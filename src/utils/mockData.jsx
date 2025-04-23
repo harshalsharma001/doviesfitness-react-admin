@@ -1,0 +1,116 @@
+import { FiBell, FiLifeBuoy } from "react-icons/fi";
+import { BiHomeAlt } from "react-icons/bi";
+import { LuAirplay } from "react-icons/lu";
+import { FiHash } from "react-icons/fi";
+import { CiApple } from "react-icons/ci";
+import { FiSettings } from "react-icons/fi";
+import { FiUser } from "react-icons/fi";
+import { ROUTES } from "./constants";
+
+export const sidebarOptions = [
+  {
+    label: "Dashboard",
+    icon: <FiLifeBuoy />,
+    link: ROUTES.DASHBOARD,
+  },
+  {
+    label: "News feed",
+    // suffix: 6,
+    children: [
+      { label: "Create New Feed", link: ROUTES.NEW_FEED },
+      { label: "News feed", link: ROUTES.NEWS_FEED },
+    ],
+    icon: <BiHomeAlt />,
+  },
+  {
+    label: "Exercise",
+    children: [
+      { label: "Create New Exercise" },
+      { label: "Exercise Library" },
+      { label: "Quick View Exercise Library" },
+      { label: "Exercise Category" },
+    ],
+    icon: <i class="flaticon-gym-2"></i>,
+  },
+  {
+    label: "Workouts",
+    children: [
+      { label: "Create New Workout" },
+      { label: "Workouts" },
+      { label: "Workout collections" },
+    ],
+    icon: <i class="flaticon-gym"></i>,
+  },
+  {
+    label: "Workout Plan",
+    children: [
+      { label: "Create New Workout Plan" },
+      { label: "All Workout Plan" },
+    ],
+    icon: <i class="flaticon-weekly"></i>,
+  },
+  {
+    label: "Diet Plan",
+    children: [
+      { label: "Create New Diet Plan" },
+      { label: "Diet Plans" },
+      { label: "Diet Plan Category" },
+    ],
+    icon: <CiApple />,
+  },
+  {
+    label: "Stream",
+    children: [
+      { label: "Video Title List" },
+      { label: "Other Media Title List" },
+      { label: "New Tags" },
+      { label: "Video Category" },
+      { label: "Add Video" },
+      { label: "Create Stream" },
+      { label: "Stream List" },
+      { label: "Stream Collection" },
+      { label: "Other PDF" },
+    ],
+    icon: <LuAirplay />,
+  },
+  {
+    label: "Masters",
+    children: [
+      { label: "Equipment Master" },
+      { label: "Bodypart Master" },
+      { label: "Tag Master" },
+      { label: "Goodfor Master" },
+      { label: "Created By" },
+      { label: "Sliders" },
+    ],
+    icon: <FiHash />,
+  },
+  {
+    label: "Subscription",
+    children: [
+      { label: "App Subscription" },
+      { label: "Website Subscription" },
+    ],
+    icon: <i class="flaticon-bill"></i>,
+  },
+  {
+    label: "Users",
+    children: [{ label: "User List" }, { label: "Delete Users List" }],
+    icon: <FiUser />,
+  },
+  {
+    label: "Notification",
+    children: [{ label: "Send Notification" }, { label: "Notification List" }],
+    icon: <FiBell />,
+  },
+  {
+    label: "Settings",
+    children: [
+      { label: "Static Pages" },
+      { label: "FAQs" },
+      { label: "Appearance" },
+      { label: "Packages Overview" },
+    ],
+    icon: <FiSettings />,
+  },
+];
