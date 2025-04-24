@@ -25,7 +25,7 @@ export const sidebarOptions = [
   {
     label: "Exercise",
     children: [
-      { label: "Create New Exercise" },
+      { label: "Create New Exercise", link: ROUTES.EXERCISE_ADD },
       { label: "Exercise Library" },
       { label: "Quick View Exercise Library" },
       { label: "Exercise Category" },

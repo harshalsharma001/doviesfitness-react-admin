@@ -24,7 +24,7 @@ export default function Header({
 
   return (
     <div
-      className="h-[65px] flex justify-between items-center p-6 w-full sticky top-0"
+      className="h-[65px] flex justify-between items-center p-8 w-full sticky top-0"
       style={{
         backgroundImage: "linear-gradient(to right, #9f78ff, #32cafe)",
       }}
