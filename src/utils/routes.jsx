@@ -7,6 +7,7 @@ import Dashboard from "@/pages/components/dashboard/Dashboard";
 import AddFeed from "@/pages/components/newsFeed/AddFeed";
 import NewsFeed from "@/pages/components/newsFeed/NewsFeed";
 import Layout from "@/pages/layout/Layout";
+import AddExercise from "@/pages/components/exercise/AddExercise";
 
 const routes = [
   {
@@ -49,6 +50,16 @@ const routes = [
       {
         index: true,
         element: <NewsFeed />,
+      },
+    ],
+  },
+  {
+    path: ROUTES.EXERCISE_ADD,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <AddExercise />,
       },
     ],
   },

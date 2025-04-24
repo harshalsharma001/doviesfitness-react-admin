@@ -1,21 +1,5 @@
-// import { Button } from "@/components/ui/button";
-// import React from "react";
-// import { useNavigate } from "react-router-dom";
-
-// export default function Login() {
-//   const navigate = useNavigate();
-//   return (
-//     <div className="flex justify-center flex-col items-center gap-9 mt-7">
-//       <div>Login Page</div>
-//       <Button onClick={() => navigate("/admin/dashboard")}>
-//         Enter to dashboard
-//       </Button>
-//     </div>
-//   );
-// }
-
 import React from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { User, Lock } from "lucide-react";
@@ -94,22 +78,8 @@ export default function Login() {
             <div className="text-[#6B6F80] text-3xl text-center font-normal leading-[1.45rem]">
               Admin Login
             </div>
-            {/* <div
-              className={`overflow-hidden text-sm text-center text-[#fa626b] font-medium rounded-md shadow-sm transition-[opacity,transform,max-height,padding] duration-700 
-    ${
-      formError
-        ? "opacity-100 scale-y-100 max-h-24 py-2"
-        : "opacity-0 scale-y-[0.98] max-h-0 py-0"
-    }`}
-              style={{
-                transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-                transformOrigin: "top",
-              }}
-            >
-              {formError}
-            </div> */}
             <div
-              className={`overflow-hidden text-sm text-center text-[#fa626b] font-medium rounded-md shadow-sm transform transition-[transform,max-height,padding] duration-700 
+              className={`overflow-hidden text-sm text-center text-[#fa626b] font-medium rounded-md  transform transition-[transform,max-height,padding] duration-700 
     ${formErrorFlag ? "max-h-24 py-2" : "  max-h-0 py-0"}`}
               style={{
                 transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
