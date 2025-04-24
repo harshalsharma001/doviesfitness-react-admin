@@ -111,7 +111,7 @@ const Layout = () => {
         }),
 
       ...(level > 0 && {
-        height: "35px",
+        height: "40px",
         fontSize: "13px",
         "& .ps-menu-label": {
           transition: "margin 0.2s ease",
@@ -198,7 +198,7 @@ const Layout = () => {
           }
           style={{
             gap: "10px",
-            margin: "6px 0px",
+            margin: "0px 0px",
             display: "flex",
             background: `${
               ROUTES.DASHBOARD == pathname && activePath ? "#f0f0f0" : ""
