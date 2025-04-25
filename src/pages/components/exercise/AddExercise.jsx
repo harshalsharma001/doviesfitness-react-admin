@@ -42,6 +42,8 @@ export default function AddExercise() {
     }),
   };
 
+  const animatedComponents = makeAnimated();
+
   return (
     <div className="mx-auto bg-[#f4f5fa]">
       {/* Header */}
