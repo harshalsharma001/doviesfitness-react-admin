@@ -9,7 +9,7 @@ export default function addfeed() {
   return (
     <>
       <div
-        className="h-[120px] flex justify-start sm:justify-end gap-4 items-center top-0 w-full z-0 p-6"
+        className="h-[120px] flex justify-start sm:justify-end gap-4 items-center top-0 w-full z-0 p-8"
         style={{
           backgroundImage: "linear-gradient(to right, #9f78ff, #32cafe)",
         }}
@@ -36,19 +36,19 @@ export default function addfeed() {
         <>
           <div className="flex justify-center flex-col gap-7 -mt-6 sm:flex-row px-6">
             <div
-              className="py-5 px-16 rounded bg-white cursor-pointer flex justify-center"
+              className="py-5 px-16 rounded bg-white cursor-pointer flex justify-center shadow"
               onClick={() => setActiveFeed("image")}
             >
               <FiImage color="#2b335e" size={98} />
             </div>
             <div
-              className="py-5 px-16 rounded bg-white cursor-pointer flex justify-center"
+              className="py-5 px-16 rounded bg-white cursor-pointer flex justify-center "
               onClick={() => setActiveFeed("video")}
             >
               <FiVideo color="#2b335e" size={98} />
             </div>
           </div>
-          <div className="flex justify-center items-center mt-10 p-6">
+          <div className="flex justify-center items-center mt-8 p-6">
             <div className="font-muli text-[19px] text-[#6b6f80] font-normal">
               Whatever you will upload from here this will show on your news
               feeds

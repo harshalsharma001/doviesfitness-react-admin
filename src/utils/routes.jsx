@@ -1,13 +1,15 @@
 // Routes.js
 
 import { Navigate } from "react-router-dom";
-import Login from "@/pages/components/login/login";
+import Login from "@/pages/components/login/Login";
 import { ROUTES } from "./constants";
-import Dashboard from "@/pages/components/dashboard/dashboard";
-import AddFeed from "@/pages/components/newsFeed/addfeed";
-import NewsFeed from "@/pages/components/newsFeed/newsfeed";
+import Dashboard from "@/pages/components/dashboard/Dashboard";
+import AddFeed from "@/pages/components/newsFeed/AddFeed";
+import NewsFeed from "@/pages/components/newsFeed/NewsFeed";
 import Layout from "@/pages/layout/Layout";
-import AddExercise from "@/pages/components/exercise/addexercise";
+import AddExercise from "@/pages/components/exercise/AddExercise";
+import NotFoundPage from "@/pages/components/notFound/NotFoundPage";
+import NewsFeedDetail from "@/pages/components/newsFeed/NewsFeedDetail";
 
 const routes = [
   {
@@ -54,6 +56,16 @@ const routes = [
     ],
   },
   {
+    path: ROUTES.NEWS_FEED_DETAIL,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <NewsFeedDetail />,
+      },
+    ],
+  },
+  {
     path: ROUTES.EXERCISE_ADD,
     element: <Layout />,
     children: [
@@ -62,6 +74,12 @@ const routes = [
         element: <AddExercise />,
       },
     ],
+  },
+
+  // Catch-all route for unmatched paths
+  {
+    path: "*",
+    element: <NotFoundPage />,
   },
 ];
 

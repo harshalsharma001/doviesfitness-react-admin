@@ -24,11 +24,14 @@ const Layout = () => {
   const [openTooltip, setOpenTooltip] = useState(null); // null or label
 
   useEffect(() => {
-    const getActiveRoute = sidebarOptions?.find((val) =>
-      val?.children?.some((el) => el.link === pathname)
-    );
-    setOpenSubMenu(getActiveRoute?.label);
-  }, [pathname]);
+    const getActiveRoute = sidebarOptions?.find((item) => {
+      return item?.children?.some((el) =>
+        pathname?.toLowerCase()?.startsWith(el.link?.toLowerCase())
+      );
+    });
+
+    setOpenSubMenu(getActiveRoute?.label || null);
+  }, [pathname, sidebarOptions]);
 
   const menuItemStyles = {
     root: {
@@ -133,6 +136,9 @@ const Layout = () => {
           backgroundColor: "#fa626b",
           borderRadius: "50%",
         },
+        ...(active && {
+          color: "#fa626b",
+        }),
       }),
     }),
 
@@ -186,6 +192,7 @@ const Layout = () => {
           key={idx}
           suffix={item.suffix}
           disabled={item.disabled}
+          active={item.link == pathname}
           icon={
             item.icon && (
               <div
@@ -218,7 +225,9 @@ const Layout = () => {
   const renderCollapsedMenu = (items) =>
     items.map((item, idx) => {
       if (item.children) {
-        var activePath = item.children?.some((val) => val.link == pathname);
+        var activePath = item.children?.some((val) =>
+          pathname.startsWith(val.link)
+        );
       } else {
         var activePath = items?.some((val) => val.link == pathname);
       }
@@ -257,7 +266,9 @@ const Layout = () => {
                 {item.children.map((subItem, subIdx) => (
                   <div
                     key={subIdx}
-                    className="text-[#2b345f] font-light cursor-pointer rounded text-sm p-2 pl-5 hoverTooltipOption"
+                    className={`text-[#2b345f] font-light cursor-pointer rounded text-sm p-2 pl-5 hoverTooltipOption ${
+                      subItem.link == pathname ? "text-[red]" : ""
+                    }`}
                     title={subItem.label}
                     onClick={() => {
                       navigate(subItem.link);
@@ -325,7 +336,7 @@ const Layout = () => {
           setToggled={setToggled}
           broken={broken}
         />
-        <div className="font-Comfortaa">
+        <div className="font-Comfortaa mb-5">
           <Outlet />
         </div>
       </main>
