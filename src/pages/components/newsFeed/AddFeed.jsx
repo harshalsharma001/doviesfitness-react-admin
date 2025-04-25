@@ -4,7 +4,7 @@ import { FiVideo } from "react-icons/fi";
 import ImageType from "./ImageType";
 import VideoType from "./VideoType";
 
-export default function AddFeed() {
+export default function addfeed() {
   const [activeFeed, setActiveFeed] = useState("");
   return (
     <>
