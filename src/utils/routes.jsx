@@ -1,13 +1,13 @@
 // Routes.js
 
 import { Navigate } from "react-router-dom";
-import Login from "@/pages/components/login/Login";
+import Login from "@/pages/components/login/login";
 import { ROUTES } from "./constants";
-import Dashboard from "@/pages/components/dashboard/Dashboard";
-import AddFeed from "@/pages/components/newsFeed/AddFeed";
-import NewsFeed from "@/pages/components/newsFeed/NewsFeed";
+import Dashboard from "@/pages/components/dashboard/dashboard";
+import AddFeed from "@/pages/components/newsFeed/addfeed";
+import NewsFeed from "@/pages/components/newsFeed/newsfeed";
 import Layout from "@/pages/layout/Layout";
-import AddExercise from "@/pages/components/exercise/AddExercise";
+import AddExercise from "@/pages/components/exercise/addexercise";
 
 const routes = [
   {

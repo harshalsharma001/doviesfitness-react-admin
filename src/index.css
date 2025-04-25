@@ -224,7 +224,7 @@ i {
 }
 
 input:checked + .slider {
-  background-color: #6d8cff; /* Change to whatever theme color you like */
+  background-color: #6d8cff;
 }
 
 input:checked + .slider:before {
