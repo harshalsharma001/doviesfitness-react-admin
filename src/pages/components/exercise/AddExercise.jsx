@@ -1,15 +1,50 @@
-import React from "react";
+import React, { useState } from "react";
 import thumbnail from "../../../assets/thumbnail.png";
 import { MdOutlineArrowDropDown } from "react-icons/md";
 import { FiUploadCloud } from "react-icons/fi";
 import { Input } from "@/components/ui/input";
 import Select, { components } from "react-select";
 import makeAnimated from "react-select/animated";
+import { Button } from "@/components/ui/button";
 export default function AddExercise() {
+  const [selectedLevel, setSelectedLevel] = useState("");
+  const [selectedAccessLevel, setSelectedAccessLevel] = useState("");
+  const [selectedStatus, setSelectedStatus] = useState("");
+  const [selectedNotification, setSelectedNotification] = useState("");
+  const handleLevelChange = (e) => {
+    setSelectedLevel(e.target.value);
+  };
+  const handleAccessLevelChange = (e) => {
+    setSelectedAccessLevel(e.target.value);
+  };
+  const handleStatusChange = (e) => {
+    setSelectedStatus(e.target.value);
+  };
+  const handleNotificationChange = (e) => {
+    setSelectedNotification(e.target.value);
+  };
+
   const options = [
     { value: "chocolate", label: "Chocolate" },
-    { value: "strawberry", label: "Strawberry" },
+    { value: "fruit", label: "Fruit" },
     { value: "vanilla", label: "Vanilla" },
+    { value: "mango", label: "Mango" },
+    { value: "strawberry", label: "Strawberry" },
+    { value: "darkchocolate", label: "DarkChocolate" },
+    { value: "kuafachocolate", label: "KunafaChocolate" },
+    { value: "food", label: "Food" },
+    { value: "icecake", label: "IceCake" },
+  ];
+  const equipment = [
+    { value: "Abdominal Bench", label: "abdominalBench" },
+    { value: "fruit", label: "Fruit" },
+    { value: "vanilla", label: "Vanilla" },
+    { value: "mango", label: "Mango" },
+    { value: "strawberry", label: "Strawberry" },
+    { value: "darkchocolate", label: "DarkChocolate" },
+    { value: "kuafachocolate", label: "KunafaChocolate" },
+    { value: "food", label: "Food" },
+    { value: "icecake", label: "IceCake" },
   ];
   const DropdownIndicator = (props) => {
     return (
@@ -19,6 +54,27 @@ export default function AddExercise() {
     );
   };
   const customStyles = {
+    control: (base, state) => ({
+      ...base,
+      boxShadow: "none",
+      borderColor: state.isFocused ? "#cacfe7" : base.borderColor,
+      "&:hover": {
+        borderColor: "#cacfe7",
+      },
+      padding: "none",
+    }),
+    option: (base, state) => ({
+      ...base,
+      backgroundColor: state.isFocused ? "#E0E0E0" : "white",
+      color: state.isFocused ? "#424242" : "#6B6F80",
+      cursor: "pointer",
+    }),
+    menu: (base) => ({
+      ...base,
+      border: "1px solid #6B6F80",
+      borderRadius: "4px",
+      padding: "4px 0",
+    }),
     multiValue: (base) => ({
       ...base,
       backgroundColor: "#000000",
@@ -101,7 +157,7 @@ export default function AddExercise() {
           </div>
         </div>
       </div>
-      <div className="bg-[#f4f5fa] rounded shadow-md p-6 my-5  mx-6 ">
+      <div className="bg-[#f4f5fa] rounded  p-6 my-5  mx-6 ">
         <div
           className="text-[#2b335e] font-muli"
           style={{ fontSize: "18.8px", fontWeight: "400" }}
@@ -129,7 +185,7 @@ export default function AddExercise() {
         >
           Category
         </div>
-        <div className="p-8">
+        <div className="mt-2">
           <Select
             closeMenuOnSelect={true}
             components={{
@@ -142,6 +198,7 @@ export default function AddExercise() {
             options={options}
             isMulti
             styles={customStyles}
+            menuPlacement="auto"
           />
         </div>
         <div className="mt-4" />
@@ -151,19 +208,206 @@ export default function AddExercise() {
         >
           Description{" "}
         </div>
-        <Input
-          // {...register("username")}
-          // onClick={() => setShadowVisible(true)}
-          id="username"
-          type="text"
-          className="pl-10 py-5 text-base border-[#cacfe7] mt-2 rounded
-            text-slate-950 placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none"
+        <textarea
+          id="description"
+          placeholder=""
+          className="pl-5 py-2 w-full border-[#cacfe7] mt-2 rounded text-sm
+    text-[#3b4781] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none
+    resize-none overflow-y-auto h-12"
+          rows={3} // Start with 3 lines of height
         />
         {/* {errors.username && (
           <p className="text-[#fa626b] text-sm mt-1">
             {errors.username.message}
           </p>
         )} */}
+        <div className="mt-4" />
+        <div
+          className="text-[#2b335e] font-muli"
+          style={{ fontSize: "18.8px", fontWeight: "400" }}
+        >
+          Equipment
+        </div>
+        <div className="mt-2">
+          <Select
+            closeMenuOnSelect={true}
+            components={{
+              ...animatedComponents,
+              DropdownIndicator,
+              ClearIndicator: null,
+              IndicatorSeparator: null,
+            }}
+            placeholder=""
+            options={equipment}
+            isMulti
+            styles={customStyles}
+            menuPlacement="auto"
+          />
+        </div>
+        <div className="mt-4" />
+        <div
+          className="text-[#2b335e] font-muli"
+          style={{ fontSize: "18.8px", fontWeight: "400" }}
+        >
+          Level
+        </div>
+        <div className="flex gap-6 mt-2">
+          {["Basic", "Moderate", "Advance", "All Levels"].map((level) => (
+            <label
+              key={level}
+              className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+         font-muli"
+            >
+              <input
+                type="radio"
+                value={level}
+                checked={selectedLevel === level}
+                onChange={handleLevelChange}
+                className="accent-[#007bff] w-3.5 h-3.5"
+              />
+              <span>{level}</span>
+            </label>
+          ))}
+        </div>
+        <div className="mt-4" />
+        <div
+          className="text-[#2b335e] font-muli"
+          style={{ fontSize: "18.8px", fontWeight: "400" }}
+        >
+          Body Part
+        </div>
+        <div className="mt-2">
+          <Select
+            closeMenuOnSelect={true}
+            components={{
+              ...animatedComponents,
+              DropdownIndicator,
+              ClearIndicator: null,
+              IndicatorSeparator: null,
+            }}
+            placeholder=""
+            options={equipment}
+            isMulti
+            styles={customStyles}
+            menuPlacement="auto"
+          />
+        </div>
+        <div className="mt-4" />
+        <div
+          className="text-[#2b335e] font-muli"
+          style={{ fontSize: "18.8px", fontWeight: "400" }}
+        >
+          Access Level
+        </div>
+        <div className="flex gap-6 mt-2">
+          {["Subscribers", "Free"].map((level) => (
+            <label
+              key={level}
+              className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+         font-muli"
+            >
+              <input
+                type="radio"
+                value={level}
+                checked={selectedAccessLevel === level}
+                onChange={handleAccessLevelChange}
+                className="accent-[#007bff] w-3.5 h-3.5"
+              />
+              <span>{level}</span>
+            </label>
+          ))}
+        </div>
+        <div className="mt-4" />
+        <div
+          className="text-[#2b335e] font-muli"
+          style={{ fontSize: "18.8px", fontWeight: "400" }}
+        >
+          Tag
+        </div>
+        <div className="mt-2">
+          <Select
+            closeMenuOnSelect={true}
+            components={{
+              ...animatedComponents,
+              DropdownIndicator,
+              ClearIndicator: null,
+              IndicatorSeparator: null,
+            }}
+            placeholder=""
+            options={equipment}
+            isMulti
+            styles={customStyles}
+            menuPlacement="auto"
+          />
+        </div>
+        <div className="mt-4" />
+        <div
+          className="text-[#2b335e] font-muli"
+          style={{ fontSize: "18.8px", fontWeight: "400" }}
+        >
+          Status
+        </div>
+        <div className="flex gap-6 mt-2">
+          {["Active", "Inactive"].map((level) => (
+            <label
+              key={level}
+              className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+         font-muli"
+            >
+              <input
+                type="radio"
+                value={level}
+                checked={selectedStatus === level}
+                onChange={handleStatusChange}
+                className="accent-[#007bff] w-3.5 h-3.5"
+              />
+              <span>{level}</span>
+            </label>
+          ))}
+        </div>
+        <div className="mt-4" />
+        <div
+          className="text-[#2b335e] font-muli"
+          style={{ fontSize: "18.8px", fontWeight: "400" }}
+        >
+          Allow Notification?
+        </div>
+        <div className="flex gap-6 mt-2">
+          {["Yes", "No"].map((level) => (
+            <label
+              key={level}
+              className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+         font-muli"
+            >
+              <input
+                type="radio"
+                value={level}
+                checked={selectedNotification === level}
+                onChange={handleNotificationChange}
+                className="accent-[#007bff] w-3.5 h-3.5"
+              />
+              <span>{level}</span>
+            </label>
+          ))}
+        </div>
+        <div className="mt-8" />
+        <Button
+          type="submit"
+          className={` p-5
+                  text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
+                focus:shadow-none hover:bg-[#5ED84F]  rounded-sm`}
+        >
+          Save
+        </Button>
+
+        <Button
+          type="submit"
+          className={` p-5 ml-1
+                  text-[#fff] text-[14px] font-semibold bg-[#FA626B]
+                 focus:shadow-none hover:bg-[#FA626B]  rounded-sm`}
+        >
+          Cancel
+        </Button>
       </div>
     </div>
   );
