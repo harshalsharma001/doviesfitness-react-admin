@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { FiUploadCloud } from "react-icons/fi";
 import { IoMdCheckmark } from "react-icons/io";
 import { RxCross2 } from "react-icons/rx";
+import CustomSelect from "../common/CustomSelect";
 
 export default function ImageType() {
   const [options, setOptions] = useState({
@@ -12,7 +13,15 @@ export default function ImageType() {
     featured: "Yes",
   });
 
-  console.log(options, "options");
+  const [selected, setSelected] = useState([]);
+
+  const createdOptions = [
+    { value: "fruit", label: "3fitstyle" },
+    { value: "vanilla", label: "Dovies" },
+    { value: "mango", label: "MIX MAX TEAM" },
+    { value: "strawberry", label: "mindiii" },
+    { value: "food", label: "Doviesfitness" },
+  ];
 
   return (
     <div className="-mt-6 mx-8 my-8">
@@ -116,13 +125,26 @@ export default function ImageType() {
               </div>
             ))}
 
-            {/* <div>
-              <label className="block font-medium text-[18px] text-[#2b335e] font-muli mb-1">
-                Created By
-              </label>
-              <select className="w-full border rounded p-2">
-                <option>Select creator</option>
-              </select>
+            <div>
+              <CustomSelect
+                label={"Created By"}
+                placeholder={"Please select creator"}
+                isMulti
+                options={selected.length >= 1 ? [] : createdOptions}
+                value={selected}
+                onChange={(selectedOptions) => {
+                  setSelected(
+                    Array.isArray(selectedOptions)
+                      ? selectedOptions.slice(0, 1)
+                      : [selectedOptions]
+                  );
+                }}
+                noOptionsMessage={() =>
+                  selected.length >= 1
+                    ? "You can select only 1 item"
+                    : "No options"
+                }
+              />
             </div>
 
             <div>
@@ -143,9 +165,7 @@ export default function ImageType() {
               <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
                 Cancel <RxCross2 size={22} />
               </button>
-            </div> */}
-
-            <div className="min-w-2xl">{JSON.stringify(options)}</div>
+            </div>
           </div>
         </div>
       </div>
