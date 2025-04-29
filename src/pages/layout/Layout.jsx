@@ -25,7 +25,9 @@ const Layout = () => {
 
   useEffect(() => {
     const getActiveRoute = sidebarOptions?.find((item) => {
-      return item?.children?.some((el) => pathname.startsWith(el.link));
+      return item?.children?.some((el) =>
+        pathname?.toLowerCase()?.startsWith(el.link?.toLowerCase())
+      );
     });
 
     setOpenSubMenu(getActiveRoute?.label || null);

@@ -53,7 +53,7 @@ const NewsFeedDetail = () => {
               <img
                 src="https://d1n9vl26vbyc5s.cloudfront.net/news_feed_image/mindiii-20241219095132.jpeg"
                 alt="News Feed"
-                className="w-full max-w-[775px] h-[640px] object-contain"
+                className="w-full max-w-[775px] max-h-[640px] object-contain"
               />
             </div>
 
@@ -104,7 +104,7 @@ const NewsFeedDetail = () => {
                 </div>
               </div>
 
-              {/* <div className="flex gap-4 border-t p-4 text-[#6b6f80] text-[18px]">
+              <div className="flex gap-4 border-t p-4 text-[#6b6f80] text-[18px]">
                 <div className="flex flex-col items-center gap-1">
                   <span>
                     <FiHeart size={20} />
@@ -176,7 +176,7 @@ const NewsFeedDetail = () => {
                     </PopoverContent>
                   </Popover>
                 </div>
-              </div> */}
+              </div>
             </div>
           </div>
         </div>
