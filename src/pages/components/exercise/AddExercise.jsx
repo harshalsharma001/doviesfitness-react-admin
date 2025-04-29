@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import Select, { components } from "react-select";
 import makeAnimated from "react-select/animated";
 import { Button } from "@/components/ui/button";
+import { RxCross2 } from "react-icons/rx";
 export default function AddExercise() {
   const [selectedLevel, setSelectedLevel] = useState("");
   const [selectedAccessLevel, setSelectedAccessLevel] = useState("");
@@ -395,7 +396,7 @@ export default function AddExercise() {
           type="submit"
           className={` p-5
                   text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
-                focus:shadow-none hover:bg-[#5ED84F]  rounded-sm`}
+                focus:shadow-none hover:bg-[#5ED84F]   rounded-sm`}
         >
           Save
         </Button>
@@ -407,6 +408,7 @@ export default function AddExercise() {
                  focus:shadow-none hover:bg-[#FA626B]  rounded-sm`}
         >
           Cancel
+          <RxCross2 />
         </Button>
       </div>
     </div>
