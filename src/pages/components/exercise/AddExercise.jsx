@@ -10,10 +10,10 @@ import { RxCross2 } from "react-icons/rx";
 import { LiaCheckSolid } from "react-icons/lia";
 
 export default function AddExercise() {
-  const [selectedLevel, setSelectedLevel] = useState("");
-  const [selectedAccessLevel, setSelectedAccessLevel] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState("");
-  const [selectedNotification, setSelectedNotification] = useState("");
+  const [selectedLevel, setSelectedLevel] = useState("Basic");
+  const [selectedAccessLevel, setSelectedAccessLevel] = useState("Subscribers");
+  const [selectedStatus, setSelectedStatus] = useState("Active");
+  const [selectedNotification, setSelectedNotification] = useState("No");
   const handleLevelChange = (e) => {
     setSelectedLevel(e.target.value);
   };
@@ -162,286 +162,280 @@ export default function AddExercise() {
       </div>
 
       <div className="bg-[#fff] rounded shadow-xl  p-6 my-5  mx-6 ">
-        <div className="lg:flex ">
-          <div>
-            <div
-              className="text-[#2b335e] font-muli"
-              style={{ fontSize: "18.8px", fontWeight: "400" }}
-            >
-              Exercise Name<span className="text-red-500 ml-1.5">*</span>
-            </div>
-            <Input
-              id="username"
-              type="text"
-              placeholder="Exercise Name"
-              className=" py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded
+        <div className="grid grid-cols-12 gap-x-12 gap-y-4">
+          <div className="col-span-12 lg:col-span-5">
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Exercise Name<span className="text-red-500 ml-1.5">*</span>
+              </div>
+              <Input
+                id="username"
+                type="text"
+                placeholder="Exercise Name"
+                className=" py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded
             text-slate-950 placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none"
-            />
-          </div>
-
-          <div className="  mt-4 lg:ml-8" />
-          <div>
-            <div
-              className="text-[#2b335e] font-muli"
-              style={{ fontSize: "18.8px", fontWeight: "400" }}
-            >
-              Category<span className="text-red-500 ml-1.5">*</span>
-            </div>
-            <div className="mt-2">
-              <Select
-                closeMenuOnSelect={true}
-                components={{
-                  ...animatedComponents,
-                  DropdownIndicator,
-                  ClearIndicator: null,
-                  IndicatorSeparator: null,
-                }}
-                placeholder=""
-                options={options}
-                isMulti
-                styles={customStyles}
-                menuPlacement="auto"
               />
             </div>
-          </div>
-        </div>
 
-        <div className="mt-4 " />
+            <div className="  mt-4 " />
 
-        <div className="lg:flex ">
-          <div>
-            <div
-              className="text-[#2b335e] font-muli "
-              style={{ fontSize: "18.8px", fontWeight: "400" }}
-            >
-              Description{" "}
-            </div>
-            <textarea
-              id="description"
-              placeholder=""
-              className="pl-5 py-2 w-full border-[#cacfe7] mt-2 rounded text-sm
+            <div>
+              <div
+                className="text-[#2b335e] font-muli "
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Description{" "}
+              </div>
+              <textarea
+                id="description"
+                placeholder=""
+                className="pl-5 py-2 w-full border-[#cacfe7] mt-2 rounded text-sm
     text-[#3b4781] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none
     resize-none overflow-y-auto h-12"
-              rows={3} // Start with 3 lines of height
-            />
-            {/* {errors.username && (
+                rows={3} // Start with 3 lines of height
+              />
+              {/* {errors.username && (
           <p className="text-[#fa626b] text-sm mt-1">
             {errors.username.message}
           </p>
         )} */}
-          </div>
+            </div>
+            <div className="mt-4 " />
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Level<span className="text-red-500 ml-1.5">*</span>
+              </div>
+              <div className="flex gap-2 flex-wrap mt-2">
+                {["Basic", "Moderate", "Advance", "All Levels"].map((level) => (
+                  <label
+                    key={level}
+                    className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+         font-muli"
+                  >
+                    <input
+                      type="radio"
+                      value={level}
+                      checked={selectedLevel === level}
+                      onChange={handleLevelChange}
+                      className="accent-[#007bff] w-3.5 h-3.5"
+                    />
+                    <span>{level}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 " />
 
-          <div className="mt-4 lg:ml-8" />
+            <div className="mt-4" />
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Access Level<span className="text-red-500 ml-1.5">*</span>
+              </div>
+              <div className="flex gap-6 mt-2">
+                {["Subscribers", "Free"].map((level) => (
+                  <label
+                    key={level}
+                    className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+         font-muli"
+                  >
+                    <input
+                      type="radio"
+                      value={level}
+                      checked={selectedAccessLevel === level}
+                      onChange={handleAccessLevelChange}
+                      className="accent-[#007bff] w-3.5 h-3.5"
+                    />
+                    <span>{level}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
 
-          <div>
+            <div className="mt-4 " />
             <div
               className="text-[#2b335e] font-muli"
               style={{ fontSize: "18.8px", fontWeight: "400" }}
             >
-              Equipment<span className="text-red-500 ml-1.5">*</span>
-            </div>
-            <div className="mt-2">
-              <Select
-                closeMenuOnSelect={true}
-                components={{
-                  ...animatedComponents,
-                  DropdownIndicator,
-                  ClearIndicator: null,
-                  IndicatorSeparator: null,
-                }}
-                placeholder=""
-                options={equipment}
-                isMulti
-                styles={customStyles}
-                menuPlacement="auto"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4" />
-        <div className="lg:flex">
-          <div>
-            <div
-              className="text-[#2b335e] font-muli"
-              style={{ fontSize: "18.8px", fontWeight: "400" }}
-            >
-              Level<span className="text-red-500 ml-1.5">*</span>
+              Status<span className="text-red-500 ml-1.5">*</span>
             </div>
             <div className="flex gap-6 mt-2">
-              {["Basic", "Moderate", "Advance", "All Levels"].map((level) => (
+              {["Active", "Inactive"].map((level) => (
                 <label
                   key={level}
                   className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
-         font-muli"
-                >
-                  <input
-                    type="radio"
-                    value={level}
-                    checked={selectedLevel === level}
-                    onChange={handleLevelChange}
-                    className="accent-[#007bff] w-3.5 h-3.5"
-                  />
-                  <span>{level}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-4 lg:ml-8" />
-
-          <div>
-            <div
-              className="text-[#2b335e] font-muli"
-              style={{ fontSize: "18.8px", fontWeight: "400" }}
-            >
-              Body Part<span className="text-red-500 ml-1.5">*</span>
-            </div>
-            <div className="mt-2">
-              <Select
-                closeMenuOnSelect={true}
-                components={{
-                  ...animatedComponents,
-                  DropdownIndicator,
-                  ClearIndicator: null,
-                  IndicatorSeparator: null,
-                }}
-                placeholder=""
-                options={equipment}
-                isMulti
-                styles={customStyles}
-                menuPlacement="auto"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-4" />
-        <div className="lg:flex">
-          <div>
-            <div
-              className="text-[#2b335e] font-muli"
-              style={{ fontSize: "18.8px", fontWeight: "400" }}
-            >
-              Access Level<span className="text-red-500 ml-1.5">*</span>
-            </div>
-            <div className="flex gap-6 mt-2">
-              {["Subscribers", "Free"].map((level) => (
-                <label
-                  key={level}
-                  className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
-         font-muli"
-                >
-                  <input
-                    type="radio"
-                    value={level}
-                    checked={selectedAccessLevel === level}
-                    onChange={handleAccessLevelChange}
-                    className="accent-[#007bff] w-3.5 h-3.5"
-                  />
-                  <span>{level}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-          <div className="mt-4 lg:ml-8" />
-          <div>
-            <div
-              className="text-[#2b335e] font-muli"
-              style={{ fontSize: "18.8px", fontWeight: "400" }}
-            >
-              Tag<span className="text-red-500 ml-1.5">*</span>
-            </div>
-            <div className="mt-2">
-              <Select
-                closeMenuOnSelect={true}
-                components={{
-                  ...animatedComponents,
-                  DropdownIndicator,
-                  ClearIndicator: null,
-                  IndicatorSeparator: null,
-                }}
-                placeholder=""
-                options={equipment}
-                isMulti
-                styles={customStyles}
-                menuPlacement="auto"
-              />
-            </div>
-          </div>
-        </div>
-        <div className="mt-4" />
-        <div
-          className="text-[#2b335e] font-muli"
-          style={{ fontSize: "18.8px", fontWeight: "400" }}
-        >
-          Status<span className="text-red-500 ml-1.5">*</span>
-        </div>
-        <div className="flex gap-6 mt-2">
-          {["Active", "Inactive"].map((level) => (
-            <label
-              key={level}
-              className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
              font-muli"
+                >
+                  <input
+                    type="radio"
+                    value={level}
+                    checked={selectedStatus === level}
+                    onChange={handleStatusChange}
+                    className="accent-[#007bff] w-3.5 h-3.5"
+                  />
+                  <span>{level}</span>
+                </label>
+              ))}
+            </div>
+            <div className="mt-4" />
+            <div
+              className="text-[#2b335e] font-muli"
+              style={{ fontSize: "18.8px", fontWeight: "400" }}
             >
-              <input
-                type="radio"
-                value={level}
-                checked={selectedStatus === level}
-                onChange={handleStatusChange}
-                className="accent-[#007bff] w-3.5 h-3.5"
-              />
-              <span>{level}</span>
-            </label>
-          ))}
-        </div>
-        <div className="mt-4" />
-        <div
-          className="text-[#2b335e] font-muli"
-          style={{ fontSize: "18.8px", fontWeight: "400" }}
-        >
-          Allow Notification?<span className="text-red-500 ml-1.5">*</span>
-        </div>
-        <div className="flex gap-6 mt-2">
-          {["Yes", "No"].map((level) => (
-            <label
-              key={level}
-              className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+              Allow Notification?<span className="text-red-500 ml-1.5">*</span>
+            </div>
+            <div className="flex gap-6 mt-2">
+              {["Yes", "No"].map((level) => (
+                <label
+                  key={level}
+                  className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
          font-muli"
-            >
-              <input
-                type="radio"
-                value={level}
-                checked={selectedNotification === level}
-                onChange={handleNotificationChange}
-                className="accent-[#007bff] w-3.5 h-3.5"
-              />
-              <span>{level}</span>
-            </label>
-          ))}
-        </div>
-        <div className="mt-8" />
-        <Button
-          type="submit"
-          className={` !px-6 !py-6  gap-2
+                >
+                  <input
+                    type="radio"
+                    value={level}
+                    checked={selectedNotification === level}
+                    onChange={handleNotificationChange}
+                    className="accent-[#007bff] w-3.5 h-3.5"
+                  />
+                  <span>{level}</span>
+                </label>
+              ))}
+            </div>
+            <div className="mt-8" />
+            <Button
+              type="submit"
+              className={` !px-6 !py-6  gap-2
                   text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
                 focus:shadow-none hover:bg-[#5ED84F] font-muli  rounded`}
-        >
-          Save
-          <LiaCheckSolid />
-        </Button>
+            >
+              Save
+              <LiaCheckSolid />
+            </Button>
 
-        <Button
-          type="submit"
-          className={` !px-6 !py-6 ml-1 gap-2
+            <Button
+              type="submit"
+              className={` !px-6 !py-6 ml-1 gap-2
                   text-[#fff] text-[14px] font-semibold bg-[#FA626B]
                  focus:shadow-none hover:bg-[#FA626B] font-muli   rounded`}
-        >
-          Cancel
-          <RxCross2 />
-        </Button>
+            >
+              Cancel
+              <RxCross2 />
+            </Button>
+          </div>
+          <div className="col-span-12 lg:col-span-3">
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Category<span className="text-red-500 ml-1.5">*</span>
+              </div>
+              <div className="mt-2">
+                <Select
+                  closeMenuOnSelect={true}
+                  components={{
+                    ...animatedComponents,
+                    DropdownIndicator,
+                    ClearIndicator: null,
+                    IndicatorSeparator: null,
+                  }}
+                  placeholder=""
+                  options={options}
+                  isMulti
+                  styles={customStyles}
+                  menuPlacement="auto"
+                />
+              </div>
+            </div>
+            <div className="mt-4 " />
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Equipment<span className="text-red-500 ml-1.5">*</span>
+              </div>
+              <div className="mt-2">
+                <Select
+                  closeMenuOnSelect={true}
+                  components={{
+                    ...animatedComponents,
+                    DropdownIndicator,
+                    ClearIndicator: null,
+                    IndicatorSeparator: null,
+                  }}
+                  placeholder=""
+                  options={equipment}
+                  isMulti
+                  styles={customStyles}
+                  menuPlacement="auto"
+                />
+              </div>
+            </div>
+            <div className="mt-4 " />
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Body Part<span className="text-red-500 ml-1.5">*</span>
+              </div>
+              <div className="mt-2">
+                <Select
+                  closeMenuOnSelect={true}
+                  components={{
+                    ...animatedComponents,
+                    DropdownIndicator,
+                    ClearIndicator: null,
+                    IndicatorSeparator: null,
+                  }}
+                  placeholder=""
+                  options={equipment}
+                  isMulti
+                  styles={customStyles}
+                  menuPlacement="auto"
+                />
+              </div>
+            </div>
+            <div className="mt-4 " />
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Tag<span className="text-red-500 ml-1.5">*</span>
+              </div>
+              <div className="mt-2">
+                <Select
+                  closeMenuOnSelect={true}
+                  components={{
+                    ...animatedComponents,
+                    DropdownIndicator,
+                    ClearIndicator: null,
+                    IndicatorSeparator: null,
+                  }}
+                  placeholder=""
+                  options={equipment}
+                  isMulti
+                  styles={customStyles}
+                  menuPlacement="auto"
+                />
+              </div>
+            </div>
+            <div className="mt-4" />
+            <div className="mb-16" />
+          </div>
+        </div>
       </div>
-      <div className="mb-16" />
     </div>
   );
 }

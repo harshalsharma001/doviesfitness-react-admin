@@ -28,7 +28,7 @@ export const sidebarOptions = [
       { label: "Create New Exercise", link: ROUTES.EXERCISE_ADD },
       { label: "Exercise Library" },
       { label: "Quick View Exercise Library" },
-      { label: "Exercise Category" },
+      { label: "Exercise Category", link: ROUTES.EXERCISE_CATEGORY },
     ],
     icon: <i class="flaticon-gym-2"></i>,
   },
