@@ -129,6 +129,8 @@
 
 body {
   background-color: #f4f5fa;
+  font-family: "Mulish", "-apple-system", "BlinkMacSystemFont", "Segoe UI",
+    "Roboto", "Helvetica Neue", Arial, sans-serif;
 }
 
 .scrollable-menu::-webkit-scrollbar {
@@ -183,6 +185,12 @@ i {
 .collapsedIcons.active i,
 .collapsedIcons.active svg {
   color: #fa626b;
+}
+
+/* Pace progress topbar CSS */
+.pace .pace-progress {
+  background: #fa626b !important;
+  height: 3px !important;
 }
 
 /* Toggle switch CSS */
