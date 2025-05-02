@@ -180,7 +180,7 @@ const Layout = () => {
                 : setOpenSubMenu(isOpen ? item.label : null)
             }
             className="font-comfortaa text-[#2b345f]"
-            onClick={() => navigate(item.link)}
+            // onClick={() => navigate(item.link)}
           >
             <span>{renderMenuItems(item.children)}</span>
           </SubMenu>
@@ -246,7 +246,9 @@ const Layout = () => {
                     ? "active bg-[#f0f0f0]"
                     : ""
                 }`}
-                onClick={() => navigate(item.link)}
+                onClick={() => {
+                  item.link == ROUTES.DASHBOARD && navigate(item.link);
+                }}
               >
                 <div className="rounded-[4px] h-[38px] w-[35px] flex justify-center items-center font-bold">
                   {item.icon}

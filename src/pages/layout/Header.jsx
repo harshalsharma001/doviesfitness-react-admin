@@ -61,14 +61,17 @@ export default function Header({
               align="start"
               side="bottom"
               sideOffset={8}
-              className="relative w-[150px] bg-white border border-gray-300 shadow-md rounded-md right-[12px] top-1 p-0"
+              className="relative w-[150px] bg-white border border-gray-300 shadow-md rounded-md right-[12px] top-2 p-0 -left-6"
             >
               {/* Triangle/Arrow */}
-              <div className="absolute top-[-6px] right-[16px] w-3 h-3 bg-white border-gray-300 rotate-45 z-10"></div>
+              <div className="absolute top-[-6px] right-[26px] w-3 h-3 bg-white border-gray-300 rotate-45 z-10"></div>
 
               {/* Content */}
               <div className="flex flex-col text-[#2a2e30] font-normal text-[14px] font-comfortaa">
-                <div className="flex items-center gap-2 cursor-pointer p-3 rounded">
+                <div
+                  className="flex items-center gap-2 cursor-pointer p-3 rounded"
+                  onClick={() => navigate(ROUTES.PROFILE)}
+                >
                   <div className="ml-2">
                     <FiUser size={14} className="cursor-pointer" />
                   </div>

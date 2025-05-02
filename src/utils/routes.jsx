@@ -10,6 +10,7 @@ import Layout from "@/pages/layout/Layout";
 import AddExercise from "@/pages/components/exercise/AddExercise";
 import NotFoundPage from "@/pages/components/notFound/NotFoundPage";
 import NewsFeedDetail from "@/pages/components/newsFeed/NewsFeedDetail";
+import EditProfile from "@/pages/components/profile/EditProfile";
 
 const routes = [
   {
@@ -32,6 +33,16 @@ const routes = [
       {
         index: true,
         element: <Login />,
+      },
+    ],
+  },
+  {
+    path: ROUTES.PROFILE,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <EditProfile />,
       },
     ],
   },
