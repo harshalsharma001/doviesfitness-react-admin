@@ -1,11 +1,13 @@
-import React from "react";
+import React, { useState } from "react";
 import { FaPlus, FaTrash } from "react-icons/fa6";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { BiEdit } from "react-icons/bi";
 import dummyExerciseImg from "../../../assets/dummyExerciseImg.jpeg";
 import { Card } from "@/components/ui/card";
+import { BsCheckLg } from "react-icons/bs";
 
 export default function ExerciseCategory() {
+  const [clicked, setClicked] = useState(false);
   const categoryData = [
     {
       exerciseImg: dummyExerciseImg,
@@ -44,19 +46,19 @@ export default function ExerciseCategory() {
     <div className="mx-auto">
       {/* Header */}
       <div
-        className="h-[120px] items-center p-8 flex justify-between"
+        className="h-[120px] items-center md:flex lg:flex lg:p-8 md:p-8 sm:p-4 p-4 justify-between"
         style={{
           backgroundImage: "linear-gradient(to right, #9f78ff, #32cafe)",
         }}
       >
         <div
-          className="text-white font-comfortaa text-[20px] sm:text-[24px]"
+          className="text-white font-comfortaa text-[20px] mb-3 md:mb-1 lg:mb-1 "
           style={{ fontWeight: "700" }}
         >
           Exercise Category
         </div>
         <button>
-          <div className="flex justify-between items-center bg-[#6967ce] text-white font-muli px-[22px] py-[8px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
+          <div className="flex justify-between items-center bg-[#6967ce]  text-white font-muli px-[22px] py-[8px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
             <div>
               <FaPlus />
             </div>
@@ -64,34 +66,50 @@ export default function ExerciseCategory() {
           </div>
         </button>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-6 p-6">
+      <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-7 md:p-6 lg:p-6 p-2 ml-2 z-30 lg:-mt-10 md:-mt-10">
         {categoryData.map((category, index) => (
-          <Card key={index} className="shadow-lg rounded relative group">
-            <div className="aspect-square mb-4 overflow-hidden rounded">
+          <Card
+            key={index}
+            className="shadow-lg rounded-t relative group  border-0"
+          >
+            <div className=" mb-2 overflow-hidden rounded-t">
               <img
                 src={category.exerciseImg}
                 alt={category.exercisename}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover "
               />
             </div>
-            <div
-              className=" text-[#464855]  font-comfortaa  mb-4"
-              style={{ fontSize: "17px", fontWeight: 700 }}
-            >
-              {category.exercisename}
-            </div>
 
-            {/* Actions */}
-            {/* <div className="absolute bottom-4 left-4 flex items-center gap-2">
-              <div className="w-4 h-4 rounded-full bg-green-500 border border-white" />
-            </div> */}
-            <div className="absolute bottom-4 right-4 flex gap-2">
-              <button className="p-3 rounded bg-[#FA626B] text-white hover:bg-[#FA626B]">
-                <RiDeleteBinLine size={16} />
-              </button>
-              <button className="p-3 rounded bg-[#464855] text-white hover:bg-[#464855]">
-                <BiEdit size={16} />
-              </button>
+            <div className="p-3">
+              <div
+                className=" text-[#464855]  font-comfortaa  mb-4"
+                style={{ fontSize: "17px", fontWeight: 700 }}
+              >
+                {category.exercisename}
+              </div>
+
+              <div className="flex justify-between">
+                <div
+                  onClick={() => setClicked(!clicked)}
+                  className="ml-3 flex items-center gap-2"
+                >
+                  <div
+                    className={`w-7 h-7 border-2 rounded-full border-[#5ed84f] flex items-center justify-center cursor-pointer group
+      ${clicked ? "bg-[#5ed84f]" : "bg-white"}`}
+                  >
+                    <BsCheckLg className="text-[#5ed84f] text-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                  </div>
+                </div>
+
+                <div className=" right-4 flex gap-1">
+                  <button className="p-3 rounded bg-[#FA626B] text-white hover:brightness-120">
+                    <RiDeleteBinLine size={16} />
+                  </button>
+                  <button className="p-3 rounded bg-[#464855] text-white hover:brightness-120">
+                    <BiEdit size={16} />
+                  </button>
+                </div>
+              </div>
             </div>
           </Card>
         ))}
