@@ -11,6 +11,7 @@ import AddExercise from "@/pages/components/exercise/AddExercise";
 import NotFoundPage from "@/pages/components/notFound/NotFoundPage";
 import NewsFeedDetail from "@/pages/components/newsFeed/NewsFeedDetail";
 import EditProfile from "@/pages/components/profile/EditProfile";
+import ExerciseCategory from "@/pages/components/exercise/ExerciseCategory";
 
 const routes = [
   {
@@ -86,8 +87,17 @@ const routes = [
       },
     ],
   },
+  {
+    path: ROUTES.EXERCISE_CATEGORY,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <ExerciseCategory />,
+      },
+    ],
+  },
 
-  // Catch-all route for unmatched paths
   {
     path: "*",
     element: <NotFoundPage />,
