@@ -95,6 +95,7 @@ const CustomSelect = ({
   hideSelectedOptions = false,
   noOptionsMessage,
   isAstrick = false,
+  menuPlacement = "auto",
   ...rest
 }) => {
   return (
@@ -114,6 +115,7 @@ const CustomSelect = ({
         noOptionsMessage={noOptionsMessage}
         styles={customStyles}
         maxMenuHeight={180}
+        menuPlacement={menuPlacement}
         components={{
           ...animatedComponents,
           MenuList: CustomMenuList,
