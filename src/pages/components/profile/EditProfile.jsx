@@ -23,9 +23,9 @@ export default function EditProfile() {
   const [imageSrc, setImageSrc] = useState(null);
 
   useEffect(() => {
-    // setValue("fullName", "Doviesfitness");
-    // setValue("loginName", "dovies");
-    // setValue("email", "doviesfitness@gmail.com");
+    setValue("fullName", "Doviesfitness");
+    setValue("loginName", "dovies");
+    setValue("email", "doviesfitness@gmail.com");
     setValue("paypalId", "payment.doviesworkout@gmail.com");
   }, []);
 
@@ -201,11 +201,11 @@ export default function EditProfile() {
                   value="password"
                   className="flex flex-col gap-2 p-3"
                 >
-                  {/* <Password /> */}
+                  <Password />
                 </TabsContent>
 
                 <TabsContent value="payment">
-                  {/* <form
+                  <form
                     onSubmit={handleSubmit(onSubmitPayment)}
                     className="flex flex-col gap-2 p-3"
                   >
@@ -227,7 +227,7 @@ export default function EditProfile() {
                     <button className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer w-min text-sm font-semibold">
                       Submit <IoMdCheckmark size={22} />
                     </button>
-                  </form> */}
+                  </form>
                 </TabsContent>
               </Tabs>
             </div>

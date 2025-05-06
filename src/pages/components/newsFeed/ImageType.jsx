@@ -1,8 +1,13 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FiUploadCloud } from "react-icons/fi";
 import { IoMdCheckmark } from "react-icons/io";
 import { RxCross2 } from "react-icons/rx";
 import CustomSelect from "../common/CustomSelect";
+import Cropper from "react-easy-crop";
+import "react-easy-crop/react-easy-crop.css";
+import CropperModal from "../common/CropperModal";
+
+// import CropperModal from "../common/CropperModal";
 
 export default function ImageType() {
   const [options, setOptions] = useState({
@@ -13,7 +18,26 @@ export default function ImageType() {
     featured: "Yes",
   });
 
+  const [crop, setCrop] = useState({ x: 0, y: 0 });
+  const [zoom, setZoom] = useState(1);
+
+  const onCropComplete = (croppedArea, croppedAreaPixels) => {
+    console.log(croppedArea, croppedAreaPixels);
+  };
+
+  const [showCropper, setShowCropper] = useState({
+    show: false,
+    imageSrc: "",
+    type: "",
+  });
+
+  useEffect(() => {
+    setImageSrc(null);
+  }, [options.type]);
+
   const [selected, setSelected] = useState([]);
+  const fileInputRef = useRef(null);
+  const [imageSrc, setImageSrc] = useState(null);
 
   const createdOptions = [
     { value: "fruit", label: "3fitstyle" },
@@ -23,152 +47,255 @@ export default function ImageType() {
     { value: "food", label: "Doviesfitness" },
   ];
 
+  const handleImageChange = (event) => {
+    const fileInput = event.target;
+    const file = fileInput.files[0];
+
+    if (file) {
+      const fileUrl = URL.createObjectURL(file);
+      setImageSrc(fileUrl);
+
+      // Run only in the browser
+      if (typeof window !== "undefined") {
+        const img = document.createElement("img");
+        img.src = fileUrl;
+
+        img.onload = () => {
+          const { width, height } = img;
+
+          // Validate image dimensions
+          // if (width < 320 || height < 380) {
+          //   Toster(t("FILE_SIZE_DIMENSIONS"), "error");
+          //   setShowCropper({
+          //     show: false,
+          //     imageSrc: "",
+          //   });
+          //   fileInput.value = "";
+          //   return;
+          // }
+
+          // Set the image for cropping or further processing
+          setShowCropper({
+            show: true,
+            imageSrc: fileUrl,
+          });
+
+          // Reset file input value to allow reselecting the same file
+          fileInput.value = "";
+        };
+
+        img.onerror = () => {
+          fileInput.value = "";
+        };
+      }
+    } else {
+      fileInput.value = "";
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImageSrc(null);
+  };
+
+  const handleCropDone = async (croppedImage) => {};
+
   return (
-    <div className="-mt-6 mx-8 my-8">
-      <div className="grid grid-cols-12 gap-x-6 gap-y-4">
-        {/* Left Section - Image Upload (4 columns on md+, full width on mobile) */}
-        <div className="col-span-12 lg:col-span-4">
-          <div className="bg-white p-5 rounded shadow w-full">
-            <div className="border-2 border-dashed border-[#0500ff] bg-[#f4f5fa] flex items-center justify-center rounded cursor-pointer w-full max-w-[320px] mx-auto">
+    <>
+      <div className="-mt-6 mx-8 my-8">
+        <div className="grid grid-cols-12 gap-x-6 gap-y-4">
+          {/* Left Section - Image Upload (4 columns on md+, full width on mobile) */}
+          <div className="col-span-12 lg:col-span-4">
+            <div className="bg-white p-5 rounded shadow w-full">
               <div
-                className={`text-gray-500 flex flex-col gap-3 items-center justify-center ${
-                  options.type == "square" ? "aspect-[1/1]" : "aspect-[3/4]"
-                }`}
-              >
-                <FiUploadCloud size={70} color="#6967ce" />
-                <p className="text-center font-comfortaa text-[18px] text-[#464855] font-normal mx-2">
-                  Please select image to upload
-                </p>
-              </div>
-            </div>
-            <p className="font-muli text-[14px] mt-0.5 mb-6 text-[#6b6f80] mx-auto max-w-[320px]">
-              Please upload at least 444x444 dimensions image.
-            </p>
-          </div>
-        </div>
-
-        {/* Right Section - Form (8 columns on md+, full width on mobile) */}
-        <div className="col-span-12 lg:col-span-8 text-[#2b335e] font-muli">
-          <div className="bg-white p-4 rounded shadow space-y-4">
-            <div className="flex gap-4 text-[14px]">
-              <label className="flex items-center gap-2 text-[#2b335e] cursor-pointer">
-                <input
-                  type="radio"
-                  name="type"
-                  value="square"
-                  checked={options.type === "square"}
-                  onChange={(e) =>
-                    setOptions((prev) => ({ ...prev, type: e.target.value }))
-                  }
-                />
-                Square
-              </label>
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="type"
-                  value="portrait"
-                  checked={options.type === "portrait"}
-                  onChange={(e) =>
-                    setOptions((prev) => ({ ...prev, type: e.target.value }))
-                  }
-                />
-                Portrait
-              </label>
-            </div>
-
-            {[
-              { key: "allowComment", label: "Allow Comment" },
-              { key: "newTag", label: "Display New Tag?" },
-              { key: "allowNotification", label: "Allow Notification?" },
-              { key: "featured", label: "Featured?" },
-            ].map(({ key, label }, idx) => (
-              <div key={idx}>
-                <p className="text-[#2b335e] font-muli font-normal text-[18px]">
-                  {label}
-                  {key === "featured" && (
-                    <span className="text-[#fa626b]"> *</span>
-                  )}
-                </p>
-                <div className="flex gap-4 mt-1">
-                  <label className="flex items-center gap-2 text-[14px] cursor-pointer">
-                    <input
-                      type="radio"
-                      name={key}
-                      value="Yes"
-                      checked={options[key] === "Yes"}
-                      onChange={(e) =>
-                        setOptions((prev) => ({
-                          ...prev,
-                          [key]: e.target.value,
-                        }))
-                      }
-                    />
-                    Yes
-                  </label>
-                  <label className="flex items-center gap-2 text-[14px] cursor-pointer">
-                    <input
-                      type="radio"
-                      name={key}
-                      value="No"
-                      checked={options[key] === "No"}
-                      onChange={(e) =>
-                        setOptions((prev) => ({
-                          ...prev,
-                          [key]: e.target.value,
-                        }))
-                      }
-                    />
-                    No
-                  </label>
-                </div>
-              </div>
-            ))}
-
-            <div>
-              <CustomSelect
-                label={"Created By"}
-                placeholder={"Please select creator"}
-                isMulti
-                options={selected.length >= 1 ? [] : createdOptions}
-                value={selected}
-                onChange={(selectedOptions) => {
-                  setSelected(
-                    Array.isArray(selectedOptions)
-                      ? selectedOptions.slice(0, 1)
-                      : [selectedOptions]
-                  );
-                }}
-                noOptionsMessage={() =>
-                  selected.length >= 1
-                    ? "You can select only 1 item"
-                    : "No options"
+                className="border-2 border-dashed border-[#0500ff] bg-[#f4f5fa] flex items-center justify-center rounded cursor-pointer w-full max-w-[320px] mx-auto"
+                onClick={() =>
+                  !imageSrc ? fileInputRef.current?.click() : null
                 }
-              />
-            </div>
+              >
+                {!imageSrc ? (
+                  <div
+                    className={`text-gray-500 flex flex-col gap-3 items-center justify-center ${
+                      options.type == "square" ? "aspect-[1/1]" : "aspect-[3/4]"
+                    }`}
+                  >
+                    <FiUploadCloud size={70} color="#6967ce" />
+                    <p className="text-center font-comfortaa text-[18px] text-[#464855] font-normal mx-2">
+                      Please select image to upload
+                    </p>
+                  </div>
+                ) : (
+                  <img src={imageSrc} alt="loading" />
+                )}
 
-            <div>
-              <label className="block font-medium text-[18px] text-[#2b335e] font-muli mb-1">
-                Description
-              </label>
-              <textarea
-                className="w-full border rounded p-2 min-h-[60px] focus:border-[#6967ce] focus:outline-none"
-                placeholder="Description"
-                rows="4"
-              />
+                {/* Hidden file input */}
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef}
+                  onChange={handleImageChange}
+                  style={{ display: "none" }}
+                />
+              </div>
+              {!imageSrc && (
+                <p className="font-muli text-[14px] mt-0.5 mb-6 text-[#6b6f80] mx-auto max-w-[320px]">
+                  Please upload at least 444x444 dimensions image.
+                </p>
+              )}
+              {imageSrc && (
+                <div className="flex justify-end mt-2">
+                  <button
+                    className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 cursor-pointer text-sm font-semibold justify-end"
+                    onClick={handleRemoveImage}
+                  >
+                    <RxCross2 size={16} /> Remove Image
+                  </button>
+                </div>
+              )}
             </div>
+          </div>
 
-            <div className="flex gap-2 mt-4 font-muli text-[14px] text-[#fff] font-semibold">
-              <button className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
-                Save <IoMdCheckmark size={22} />
-              </button>
-              <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
-                Cancel <RxCross2 size={22} />
-              </button>
+          {/* Right Section - Form (8 columns on md+, full width on mobile) */}
+          <div className="col-span-12 lg:col-span-8 text-[#2b335e] font-muli">
+            <div className="bg-white p-4 rounded shadow space-y-4">
+              <div className="flex gap-4 text-[14px]">
+                <label className="flex items-center gap-2 text-[#2b335e] cursor-pointer">
+                  <input
+                    type="radio"
+                    name="type"
+                    value="square"
+                    checked={options.type === "square"}
+                    onChange={(e) =>
+                      setOptions((prev) => ({ ...prev, type: e.target.value }))
+                    }
+                  />
+                  Square
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="type"
+                    value="portrait"
+                    checked={options.type === "portrait"}
+                    onChange={(e) =>
+                      setOptions((prev) => ({ ...prev, type: e.target.value }))
+                    }
+                  />
+                  Portrait
+                </label>
+              </div>
+
+              {[
+                { key: "allowComment", label: "Allow Comment" },
+                { key: "newTag", label: "Display New Tag?" },
+                { key: "allowNotification", label: "Allow Notification?" },
+                { key: "featured", label: "Featured?" },
+              ].map(({ key, label }, idx) => (
+                <div key={idx}>
+                  <p className="text-[#2b335e] font-muli font-normal text-[18px]">
+                    {label}
+                    {key === "featured" && (
+                      <span className="text-[#fa626b]"> *</span>
+                    )}
+                  </p>
+                  <div className="flex gap-4 mt-1">
+                    <label className="flex items-center gap-2 text-[14px] cursor-pointer">
+                      <input
+                        type="radio"
+                        name={key}
+                        value="Yes"
+                        checked={options[key] === "Yes"}
+                        onChange={(e) =>
+                          setOptions((prev) => ({
+                            ...prev,
+                            [key]: e.target.value,
+                          }))
+                        }
+                      />
+                      Yes
+                    </label>
+                    <label className="flex items-center gap-2 text-[14px] cursor-pointer">
+                      <input
+                        type="radio"
+                        name={key}
+                        value="No"
+                        checked={options[key] === "No"}
+                        onChange={(e) =>
+                          setOptions((prev) => ({
+                            ...prev,
+                            [key]: e.target.value,
+                          }))
+                        }
+                      />
+                      No
+                    </label>
+                  </div>
+                </div>
+              ))}
+
+              <div>
+                <CustomSelect
+                  label={"Created By"}
+                  placeholder={"Please select creator"}
+                  isMulti
+                  options={selected.length >= 1 ? [] : createdOptions}
+                  value={selected}
+                  onChange={(selectedOptions) => {
+                    setSelected(
+                      Array.isArray(selectedOptions)
+                        ? selectedOptions.slice(0, 1)
+                        : [selectedOptions]
+                    );
+                  }}
+                  noOptionsMessage={() =>
+                    selected.length >= 1
+                      ? "You can select only 1 item"
+                      : "No options"
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="block font-medium text-[18px] text-[#2b335e] font-muli mb-1">
+                  Description
+                </label>
+                <textarea
+                  className="w-full border rounded p-2 min-h-[60px] focus:border-[#6967ce] focus:outline-none"
+                  placeholder="Description"
+                  rows="4"
+                />
+              </div>
+
+              <div className="flex gap-2 mt-4 font-muli text-[14px] text-[#fff] font-semibold">
+                <button className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
+                  Save <IoMdCheckmark size={22} />
+                </button>
+                <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
+                  Cancel <RxCross2 size={22} />
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+      {/* <CropperModal
+        showCropper={showCropper}
+        setShowCropper={setShowCropper}
+        handleCropDone={handleCropDone}
+      /> */}
+      {/* {showCropper.imageSrc && (
+        <div className="crop-container">
+          <Cropper
+            image={showCropper.imageSrc}
+            crop={crop}
+            zoom={zoom}
+            aspect={1}
+            onCropChange={setCrop}
+            onCropComplete={onCropComplete}
+            onZoomChange={setZoom}
+            className="!min-h-[49px]"
+          />
+        </div>
+      )} */}
+    </>
   );
 }
