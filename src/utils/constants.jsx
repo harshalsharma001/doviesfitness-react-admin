@@ -11,3 +11,15 @@ export const ROUTES = {
   EXERCISE_QUICK_VIEW: "/exercise/quick-view",
   EXERCISE_CATEGORY: "/exercise/category",
 };
+
+export const cleanInputSpaces = (e) => {
+  let value = e.target.value;
+
+  // Remove leading spaces
+  value = value.replace(/^\s+/, "");
+
+  // Replace multiple consecutive spaces with a single space
+  value = value.replace(/\s{2,}/g, " ");
+
+  e.target.value = value;
+};

@@ -1,13 +1,11 @@
 import React, { useState } from "react";
 import thumbnail from "../../../assets/thumbnail.png";
-import { MdOutlineArrowDropDown } from "react-icons/md";
 import { FiUploadCloud } from "react-icons/fi";
 import { Input } from "@/components/ui/input";
-import Select, { components } from "react-select";
-import makeAnimated from "react-select/animated";
 import { Button } from "@/components/ui/button";
 import { RxCross2 } from "react-icons/rx";
 import { LiaCheckSolid } from "react-icons/lia";
+import CustomSelect from "../common/CustomSelect";
 
 export default function AddExercise() {
   const [selectedLevel, setSelectedLevel] = useState("Basic");
@@ -49,59 +47,6 @@ export default function AddExercise() {
     { value: "food", label: "Food" },
     { value: "icecake", label: "IceCake" },
   ];
-  const DropdownIndicator = (props) => {
-    return (
-      <components.DropdownIndicator {...props}>
-        <MdOutlineArrowDropDown className="text-[#464855]" size={25} />
-      </components.DropdownIndicator>
-    );
-  };
-  const customStyles = {
-    control: (base, state) => ({
-      ...base,
-      boxShadow: "none",
-      borderColor: state.isFocused ? "#cacfe7" : base.borderColor,
-      "&:hover": {
-        borderColor: "#cacfe7",
-      },
-      padding: "none",
-    }),
-    option: (base, state) => ({
-      ...base,
-      backgroundColor: state.isFocused ? "#E0E0E0" : "white",
-      color: state.isFocused ? "#424242" : "#6B6F80",
-      cursor: "pointer",
-    }),
-    menu: (base) => ({
-      ...base,
-      border: "1px solid #6B6F80",
-      borderRadius: "4px",
-      padding: "4px 0",
-    }),
-    multiValue: (base) => ({
-      ...base,
-      backgroundColor: "#000000",
-      borderRadius: "6px",
-      border: "1.5px solid #6967ce",
-    }),
-    multiValueLabel: (base) => ({
-      ...base,
-      color: "#FFFFFF",
-      fontWeight: "600",
-      padding: "6px 6px",
-    }),
-    multiValueRemove: (base) => ({
-      ...base,
-      color: "#FFFFFF",
-      ":hover": {
-        backgroundColor: "#000000",
-        color: "white",
-        borderRadius: "6px",
-      },
-    }),
-  };
-
-  const animatedComponents = makeAnimated();
 
   return (
     <div className="mx-auto">
@@ -333,101 +278,53 @@ export default function AddExercise() {
           </div>
           <div className="col-span-12 lg:col-span-3">
             <div>
-              <div
-                className="text-[#2b335e] font-muli"
-                style={{ fontSize: "18.8px", fontWeight: "400" }}
-              >
-                Category<span className="text-red-500 ml-1.5">*</span>
-              </div>
               <div className="mt-2">
-                <Select
-                  closeMenuOnSelect={true}
-                  components={{
-                    ...animatedComponents,
-                    DropdownIndicator,
-                    ClearIndicator: null,
-                    IndicatorSeparator: null,
-                  }}
-                  placeholder=""
+                <CustomSelect
+                  label="Category"
+                  placeholder="Please Select Category"
                   options={options}
                   isMulti
-                  styles={customStyles}
-                  menuPlacement="auto"
+                  hideSelectedOptions={false}
+                  isAstrick
                 />
               </div>
             </div>
             <div className="mt-4 " />
             <div>
-              <div
-                className="text-[#2b335e] font-muli"
-                style={{ fontSize: "18.8px", fontWeight: "400" }}
-              >
-                Equipment<span className="text-red-500 ml-1.5">*</span>
-              </div>
               <div className="mt-2">
-                <Select
-                  closeMenuOnSelect={true}
-                  components={{
-                    ...animatedComponents,
-                    DropdownIndicator,
-                    ClearIndicator: null,
-                    IndicatorSeparator: null,
-                  }}
-                  placeholder=""
+                <CustomSelect
+                  label="Equipment"
+                  placeholder="Please Select Equipment"
                   options={equipment}
                   isMulti
-                  styles={customStyles}
-                  menuPlacement="auto"
+                  hideSelectedOptions={false}
+                  isAstrick
                 />
               </div>
             </div>
             <div className="mt-4 " />
             <div>
-              <div
-                className="text-[#2b335e] font-muli"
-                style={{ fontSize: "18.8px", fontWeight: "400" }}
-              >
-                Body Part<span className="text-red-500 ml-1.5">*</span>
-              </div>
               <div className="mt-2">
-                <Select
-                  closeMenuOnSelect={true}
-                  components={{
-                    ...animatedComponents,
-                    DropdownIndicator,
-                    ClearIndicator: null,
-                    IndicatorSeparator: null,
-                  }}
-                  placeholder=""
+                <CustomSelect
+                  label="Body Part"
+                  placeholder="Please Select Body Part"
                   options={equipment}
                   isMulti
-                  styles={customStyles}
-                  menuPlacement="auto"
+                  hideSelectedOptions={false}
+                  isAstrick
                 />
               </div>
             </div>
             <div className="mt-4 " />
             <div>
-              <div
-                className="text-[#2b335e] font-muli"
-                style={{ fontSize: "18.8px", fontWeight: "400" }}
-              >
-                Tag<span className="text-red-500 ml-1.5">*</span>
-              </div>
               <div className="mt-2">
-                <Select
-                  closeMenuOnSelect={true}
-                  components={{
-                    ...animatedComponents,
-                    DropdownIndicator,
-                    ClearIndicator: null,
-                    IndicatorSeparator: null,
-                  }}
-                  placeholder=""
+                <CustomSelect
+                  label="Tag"
+                  placeholder="Please Select Tag"
                   options={equipment}
                   isMulti
-                  styles={customStyles}
-                  menuPlacement="auto"
+                  hideSelectedOptions={false}
+                  isAstrick
                 />
               </div>
             </div>
