@@ -35,7 +35,7 @@ export const sidebarOptions = [
   {
     label: "Workouts",
     children: [
-      { label: "Create New Workout" },
+      { label: "Create New Workout", link: ROUTES.WORKOUT_ADD },
       { label: "Workouts" },
       { label: "Workout collections" },
     ],
