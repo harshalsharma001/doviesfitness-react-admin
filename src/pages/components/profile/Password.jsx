@@ -1,5 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cleanInputSpaces } from "@/utils/constants";
 import { validationRules } from "@/utils/validationRules";
 import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
@@ -32,6 +33,7 @@ export default function Password() {
               type="password"
               placeholder="Enter Old Password"
               {...register("oldPassword", validationRules.oldPassword)}
+              onInput={cleanInputSpaces}
               className="py-5 border-[#babfc7] mt-2 pl-5 rounded
               text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
             />
@@ -48,6 +50,7 @@ export default function Password() {
               type="password"
               placeholder="Enter New Password"
               {...register("newPassword", validationRules.newPassword)}
+              onInput={cleanInputSpaces}
               className="py-5 border-[#babfc7] mt-2 pl-5 rounded
               text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
             />
@@ -69,6 +72,7 @@ export default function Password() {
                   value === getValues("newPassword") ||
                   "Confirm password does not match the new password!",
               })}
+              onInput={cleanInputSpaces}
               className="py-5 border-[#babfc7] mt-2 pl-5 rounded
               text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
             />

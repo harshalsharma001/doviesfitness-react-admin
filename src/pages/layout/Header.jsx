@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Popover,
@@ -21,6 +21,7 @@ export default function Header({
   broken,
 }) {
   const navigate = useNavigate();
+  const [openPopover, setOpenPopover] = useState(false);
 
   return (
     <div
@@ -49,7 +50,7 @@ export default function Header({
           <FiBell color="white" size={22} className="cursor-pointer" />
         </div>
         <div>
-          <Popover>
+          <Popover open={openPopover} onOpenChange={setOpenPopover}>
             <PopoverTrigger asChild>
               <Avatar className="cursor-pointer h-[36px] w-[36px]">
                 <AvatarImage src={doviesFly} alt="doviesFly" />
@@ -70,12 +71,15 @@ export default function Header({
               <div className="flex flex-col text-[#2a2e30] font-normal text-[14px] font-comfortaa">
                 <div
                   className="flex items-center gap-2 cursor-pointer p-3 rounded"
-                  onClick={() => navigate(ROUTES.PROFILE)}
+                  onClick={() => {
+                    setOpenPopover(false);
+                    navigate(ROUTES.PROFILE);
+                  }}
                 >
                   <div className="ml-2">
                     <FiUser size={14} className="cursor-pointer" />
                   </div>
-                  <div> Edit Profile</div>
+                  <div>Edit Profile</div>
                 </div>
                 <div className="border-t border-[#e4e5ec] border-1" />
 

@@ -1,6 +1,9 @@
 import React from "react";
 import Select, { components } from "react-select";
 import { MdOutlineArrowDropDown } from "react-icons/md";
+import makeAnimated from "react-select/animated";
+
+const animatedComponents = makeAnimated();
 
 const CustomMenuList = (props) => {
   // const selectedValue = props.selectProps.value;
@@ -31,19 +34,27 @@ const customStyles = {
     "&:hover": {
       borderColor: "#cacfe7",
     },
-    maxHeight: "45px",
+    // maxHeight: "45px",
   }),
   option: (base, state) => ({
     ...base,
-    backgroundColor: state.isFocused ? "#E0E0E0" : "white",
-    color: state.isFocused ? "#424242" : "#6B6F80",
+    backgroundColor: state.isSelected ? "#6967CE" : "white",
+    color: state.isSelected ? "white" : "#6B6F80",
     cursor: "pointer",
     fontSize: "14px",
+    ":hover": {
+      backgroundColor: !state.isSelected && "#E0E0E0",
+      color: !state.isSelected && "#424242",
+    },
   }),
   placeholder: (provided) => ({
     ...provided,
     color: "#9CA3AF",
     fontSize: "14px",
+    // maxWidth: "150px",
+    whiteSpace: "nowrap",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
   }),
   menu: (base) => ({
     ...base,
@@ -83,12 +94,14 @@ const CustomSelect = ({
   isDisabled = false,
   hideSelectedOptions = false,
   noOptionsMessage,
+  isAstrick = false,
   ...rest
 }) => {
   return (
     <>
       <label className="block font-medium text-[18px] text-[#2b335e] font-muli mb-1">
         {label}
+        {isAstrick && <span className="text-[#fa626b] ml-1.5">*</span>}
       </label>
       <Select
         options={options}
@@ -102,6 +115,7 @@ const CustomSelect = ({
         styles={customStyles}
         maxMenuHeight={180}
         components={{
+          ...animatedComponents,
           MenuList: CustomMenuList,
           DropdownIndicator,
           ClearIndicator: null,

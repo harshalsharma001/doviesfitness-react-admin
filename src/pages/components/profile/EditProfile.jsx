@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import doviesFly from "../../../assets/doviesFly.png";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -9,6 +9,7 @@ import { IoMdCheckmark } from "react-icons/io";
 import Password from "./Password";
 import { useForm } from "react-hook-form";
 import { validationRules } from "@/utils/validationRules";
+import { cleanInputSpaces } from "@/utils/constants";
 
 export default function EditProfile() {
   const {
@@ -17,6 +18,9 @@ export default function EditProfile() {
     setValue,
     formState: { errors },
   } = useForm();
+
+  const fileInputRef = useRef(null);
+  const [imageSrc, setImageSrc] = useState(null);
 
   useEffect(() => {
     // setValue("fullName", "Doviesfitness");
@@ -31,6 +35,17 @@ export default function EditProfile() {
 
   const onSubmitPayment = (data) => {
     console.log("Form data:", data);
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setImageSrc(event.target.result); // Set base64 preview
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   return (
@@ -68,20 +83,20 @@ export default function EditProfile() {
                   >
                     Edit Profile
                   </TabsTrigger>
-                  {/* <TabsTrigger
+                  <TabsTrigger
                     value="password"
                     className="px-4 py-3 rounded bg-white text-[#6967ce] transition-all 
     data-[state=active]:bg-[#6967ce] data-[state=active]:text-white cursor-pointer text-[14px]"
                   >
                     Change Password
-                  </TabsTrigger> */}
-                  {/* <TabsTrigger
+                  </TabsTrigger>
+                  <TabsTrigger
                     value="payment"
                     className="px-4 py-3 rounded bg-white text-[#6967ce] transition-all 
     data-[state=active]:bg-[#6967ce] data-[state=active]:text-white cursor-pointer text-[14px]"
                   >
                     Payment Settings
-                  </TabsTrigger> */}
+                  </TabsTrigger>
                 </TabsList>
 
                 <TabsContent
@@ -91,12 +106,28 @@ export default function EditProfile() {
                   <div className="flex justify-center items-center">
                     <div className="relative w-[150px] h-[150px]">
                       <Avatar className="w-full h-full">
-                        <AvatarImage src={doviesFly} alt="doviesFly" />
+                        <AvatarImage
+                          src={imageSrc || doviesFly}
+                          alt="doviesFly"
+                          className="object-cover"
+                        />
                         <AvatarFallback>Loading</AvatarFallback>
                       </Avatar>
-                      <div className="absolute bottom-1 right-1 bg-black p-2.5 rounded-full cursor-pointer">
+                      <div
+                        className="absolute bottom-1 right-1 bg-black p-2.5 rounded-full cursor-pointer"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
                         <FiCamera color="white" size={18} />
                       </div>
+
+                      {/* Hidden file input */}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        ref={fileInputRef}
+                        onChange={handleImageChange}
+                        style={{ display: "none" }}
+                      />
                     </div>
                   </div>
                   <form onSubmit={handleSubmit(onSubmit)}>
@@ -111,6 +142,7 @@ export default function EditProfile() {
                           className="py-5 border-[#babfc7] mt-2 pl-5 rounded
               text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
                           {...register("fullName", validationRules.fullName)}
+                          onInput={cleanInputSpaces}
                         />
                         {errors.fullName && (
                           <p className="text-red-500 text-sm mt-1">
@@ -127,6 +159,7 @@ export default function EditProfile() {
                           type="text"
                           placeholder="Admin Login Name"
                           {...register("loginName", validationRules.loginName)}
+                          onInput={cleanInputSpaces}
                           className="py-5 border-[#babfc7] mt-2 pl-5 rounded
               text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
                         />
@@ -143,6 +176,7 @@ export default function EditProfile() {
                           type="email"
                           placeholder="Email Id"
                           {...register("email", validationRules.email)}
+                          onInput={cleanInputSpaces}
                           className="py-5 border-[#babfc7] mt-2 pl-5 rounded
               text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
                         />
@@ -167,11 +201,11 @@ export default function EditProfile() {
                   value="password"
                   className="flex flex-col gap-2 p-3"
                 >
-                  <Password />
+                  {/* <Password /> */}
                 </TabsContent>
 
                 <TabsContent value="payment">
-                  <form
+                  {/* <form
                     onSubmit={handleSubmit(onSubmitPayment)}
                     className="flex flex-col gap-2 p-3"
                   >
@@ -180,6 +214,7 @@ export default function EditProfile() {
                       id="username"
                       type="text"
                       {...register("paypalId", validationRules.paypalId)}
+                      onInput={cleanInputSpaces}
                       placeholder="Enter Paypal Id"
                       className="py-5 border-[#babfc7] mt-2 pl-5 rounded
             text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
@@ -192,7 +227,7 @@ export default function EditProfile() {
                     <button className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer w-min text-sm font-semibold">
                       Submit <IoMdCheckmark size={22} />
                     </button>
-                  </form>
+                  </form> */}
                 </TabsContent>
               </Tabs>
             </div>
