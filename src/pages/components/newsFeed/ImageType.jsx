@@ -3,11 +3,8 @@ import { FiUploadCloud } from "react-icons/fi";
 import { IoMdCheckmark } from "react-icons/io";
 import { RxCross2 } from "react-icons/rx";
 import CustomSelect from "../common/CustomSelect";
-import Cropper from "react-easy-crop";
-import "react-easy-crop/react-easy-crop.css";
 import CropperModal from "../common/CropperModal";
-
-// import CropperModal from "../common/CropperModal";
+import { showAlert } from "@/utils/sweetAlert";
 
 export default function ImageType() {
   const [options, setOptions] = useState({
@@ -18,13 +15,6 @@ export default function ImageType() {
     featured: "Yes",
   });
 
-  const [crop, setCrop] = useState({ x: 0, y: 0 });
-  const [zoom, setZoom] = useState(1);
-
-  const onCropComplete = (croppedArea, croppedAreaPixels) => {
-    console.log(croppedArea, croppedAreaPixels);
-  };
-
   const [showCropper, setShowCropper] = useState({
     show: false,
     imageSrc: "",
@@ -33,11 +23,19 @@ export default function ImageType() {
 
   useEffect(() => {
     setImageSrc(null);
+
+    if (options.type == "portrait") {
+      setAspectRatio(3 / 4);
+    } else {
+      setAspectRatio(1 / 1);
+    }
   }, [options.type]);
 
   const [selected, setSelected] = useState([]);
   const fileInputRef = useRef(null);
   const [imageSrc, setImageSrc] = useState(null);
+  const [aspectRatio, setAspectRatio] = useState(1 / 1);
+  const [selectError, setSelectError] = useState("");
 
   const createdOptions = [
     { value: "fruit", label: "3fitstyle" },
@@ -53,7 +51,6 @@ export default function ImageType() {
 
     if (file) {
       const fileUrl = URL.createObjectURL(file);
-      setImageSrc(fileUrl);
 
       // Run only in the browser
       if (typeof window !== "undefined") {
@@ -64,15 +61,20 @@ export default function ImageType() {
           const { width, height } = img;
 
           // Validate image dimensions
-          // if (width < 320 || height < 380) {
-          //   Toster(t("FILE_SIZE_DIMENSIONS"), "error");
-          //   setShowCropper({
-          //     show: false,
-          //     imageSrc: "",
-          //   });
-          //   fileInput.value = "";
-          //   return;
-          // }
+          if (width < 444 || height < 444) {
+            showAlert({
+              title: "Oops!",
+              text: "Image dimensions is not acceptable. Please upload at least 444 X 444 dimensions image.",
+              icon: "error",
+            });
+
+            setShowCropper({
+              show: false,
+              imageSrc: "",
+            });
+            fileInput.value = "";
+            return;
+          }
 
           // Set the image for cropping or further processing
           setShowCropper({
@@ -97,7 +99,29 @@ export default function ImageType() {
     setImageSrc(null);
   };
 
-  const handleCropDone = async (croppedImage) => {};
+  const handleCropDone = async (file, url) => {
+    setImageSrc(url);
+    setShowCropper(() => ({
+      show: false,
+      imageSrc: "",
+    }));
+  };
+
+  const handleAddFeed = () => {
+    if (!imageSrc) {
+      showAlert({
+        title: "Oops!",
+        text: "Please Select Image",
+        icon: "error",
+      });
+      return;
+    }
+    if (!selected || selected.length === 0) {
+      setSelectError("Please select creator");
+      return;
+    }
+    alert("all done...");
+  };
 
   return (
     <>
@@ -235,16 +259,18 @@ export default function ImageType() {
               <div>
                 <CustomSelect
                   label={"Created By"}
-                  placeholder={"Please select creator"}
+                  placeholder={"Select creator"}
                   isMulti
                   options={selected.length >= 1 ? [] : createdOptions}
                   value={selected}
                   onChange={(selectedOptions) => {
-                    setSelected(
-                      Array.isArray(selectedOptions)
-                        ? selectedOptions.slice(0, 1)
-                        : [selectedOptions]
-                    );
+                    const value = Array.isArray(selectedOptions)
+                      ? selectedOptions.slice(0, 1)
+                      : [selectedOptions];
+
+                    setSelected(value);
+                    // ✅ Clear error on selection
+                    if (value.length > 0) setSelectError("");
                   }}
                   noOptionsMessage={() =>
                     selected.length >= 1
@@ -252,6 +278,9 @@ export default function ImageType() {
                       : "No options"
                   }
                 />
+                {selectError && (
+                  <p className="text-sm text-red-500 mt-1">{selectError}</p>
+                )}
               </div>
 
               <div>
@@ -266,7 +295,10 @@ export default function ImageType() {
               </div>
 
               <div className="flex gap-2 mt-4 font-muli text-[14px] text-[#fff] font-semibold">
-                <button className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
+                <button
+                  className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer"
+                  onClick={handleAddFeed}
+                >
                   Save <IoMdCheckmark size={22} />
                 </button>
                 <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
@@ -277,25 +309,12 @@ export default function ImageType() {
           </div>
         </div>
       </div>
-      {/* <CropperModal
+      <CropperModal
         showCropper={showCropper}
         setShowCropper={setShowCropper}
         handleCropDone={handleCropDone}
-      /> */}
-      {/* {showCropper.imageSrc && (
-        <div className="crop-container">
-          <Cropper
-            image={showCropper.imageSrc}
-            crop={crop}
-            zoom={zoom}
-            aspect={1}
-            onCropChange={setCrop}
-            onCropComplete={onCropComplete}
-            onZoomChange={setZoom}
-            className="!min-h-[49px]"
-          />
-        </div>
-      )} */}
+        aspectRatio={aspectRatio}
+      />
     </>
   );
 }

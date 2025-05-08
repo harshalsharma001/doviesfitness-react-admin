@@ -4,6 +4,13 @@ import { IoMdCheckmark } from "react-icons/io";
 import { RxCross2 } from "react-icons/rx";
 import CustomSelect from "../common/CustomSelect";
 import thumbnail from "../../../assets/thumbnail.png";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 export default function VideoType() {
   const [options, setOptions] = useState({
@@ -95,6 +102,7 @@ export default function VideoType() {
 
   const handleRemoveVideo = () => {
     setVideoSrc(null);
+    setThumbSrc(null);
     setThumbnails([]);
   };
 
@@ -217,17 +225,35 @@ export default function VideoType() {
             </div>
           </div>
 
-          {/* {thumbnails.map((thumb, idx) => (
-            <img
-              key={idx}
-              src={thumb}
-              alt={`Thumbnail ${idx}`}
-              className="w-32 h-auto border"
-            />
-          ))} */}
+          {thumbnails.length > 0 && (
+            <Carousel
+              opts={{
+                align: "start",
+                loop: false,
+              }}
+              className="mt-4"
+            >
+              <CarouselContent className="flex-nowrap">
+                {thumbnails.map((thumb, index) => (
+                  <CarouselItem key={index} className="flex-none">
+                    <img
+                      src={thumb}
+                      alt={`Thumbnail ${index}`}
+                      className="w-[110px] h-auto aspect-[1/1] border-1 rounded border-black p-0.5 object-cover cursor-pointer"
+                    />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="left-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4] data-[disabled=true]:hidden" />
+              <CarouselNext className="right-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4]" />
+            </Carousel>
+          )}
 
-          <div className="flex flex-col justify-center items-center text-center gap-3 mt-8 font-comfortaa font-bold text-[18.2px] text-[#464855]">
-            <div>Select a poster image from generated thumbnails</div>
+          <div className="flex flex-col justify-center items-center text-center gap-3 mt-5 font-comfortaa font-bold text-[18.2px] text-[#464855]">
+            <div>
+              {thumbnails.length} Select a poster image from generated
+              thumbnails
+            </div>
             <div>OR</div>
             <div>Upload a poster image</div>
             <div
