@@ -21,7 +21,7 @@ const CustomMenuList = (props) => {
 const DropdownIndicator = (props) => {
   return (
     <components.DropdownIndicator {...props}>
-      <MdOutlineArrowDropDown className="text-[#464855]" size={25} />
+      <MdOutlineArrowDropDown className="text-[#464855] ml-0 " size={20} />
     </components.DropdownIndicator>
   );
 };
@@ -30,43 +30,36 @@ const customStyles = {
   control: (base, state) => ({
     ...base,
     boxShadow: "none",
-    borderColor: state.isFocused ? "#6967CE" : base.borderColor,
-    borderWidth: "1.5px",
+    minHeight: 36,
+    width: "100%",
+    flex: "wrap",
+    minWidth: "70px",
+    borderColor: state.isFocused ? "#cacfe7" : base.borderColor,
     "&:hover": {
-      borderColor: "",
+      borderColor: "#cacfe7",
     },
-    // maxHeight: "45px",
+    valueContainer: (base) => ({
+      ...base,
+      paddingLeft: 6, // controls spacing inside the input area
+      paddingRight: 6,
+      gap: 0,
+    }),
   }),
   option: (base, state) => ({
     ...base,
-    backgroundColor: "#6B6F80",
-    color: "#FFFFFF",
+    backgroundColor: state.isSelected ? "#6967CE" : "white",
+    color: state.isSelected ? "white" : "#6B6F80",
     cursor: "pointer",
     fontSize: "12px",
+    width: "100%",
     ":hover": {
-      backgroundColor: !state.isSelected && "#3D90D7",
-      color: !state.isSelected && "#FFFFFF",
+      backgroundColor: !state.isSelected && "#E0E0E0",
+      color: !state.isSelected && "#424242",
     },
   }),
 
   menu: (base) => ({
     ...base,
-    maxHeight: "none",
-    overflowY: "visible",
-  }),
-  menuList: (base) => ({
-    ...base,
-    maxHeight: "400px",
-    overflowY: "auto",
-    scrollbarWidth: "none",
-    "&::-webkit-scrollbar": {
-      display: "none",
-    },
-  }),
-
-  noOptionsMessage: (base) => ({
-    ...base,
-    fontSize: "14px",
   }),
 };
 
@@ -86,7 +79,10 @@ const CustomSelectTime = ({
 }) => {
   return (
     <>
-      <label className="block font-medium text-[18px] text-[#2b335e] font-muli mb-1">
+      <label
+        className="block  text-[18px] text-[#2b335e] font-muli mb-1"
+        style={{ fontWeight: 400 }}
+      >
         {label}
         {isAstrick && <span className="text-[#fa626b] ml-1.5">*</span>}
       </label>
@@ -94,13 +90,14 @@ const CustomSelectTime = ({
         options={options}
         value={value}
         onChange={onChange}
+        isMulti={isMulti}
         isDisabled={isDisabled}
         placeholder={placeholder}
         hideSelectedOptions={hideSelectedOptions}
         noOptionsMessage={noOptionsMessage}
         styles={customStyles}
+        maxMenuHeight={180}
         menuPlacement={menuPlacement}
-        menuPosition="absolute"
         components={{
           ...animatedComponents,
           MenuList: CustomMenuList,

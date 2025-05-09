@@ -30,4 +30,7 @@ export const validationRules = {
   paypalId: {
     required: commonMsg,
   },
+  workoutName: {
+    required: "Please fill Workout Name",
+  },
 };
