@@ -9,6 +9,7 @@ import { IoMdCheckmark } from "react-icons/io";
 import { useForm } from "react-hook-form";
 import { validationRules } from "@/utils/validationRules";
 import { cleanInputSpaces } from "@/utils/constants";
+import Password from "./Password";
 
 export default function EditProfile() {
   const {
