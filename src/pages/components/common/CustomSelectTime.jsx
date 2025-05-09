@@ -32,7 +32,7 @@ const customStyles = {
     boxShadow: "none",
     minHeight: 36,
     width: "100%",
-    flex: "wrap",
+    flex: 1,
     minWidth: "70px",
     borderColor: state.isFocused ? "#cacfe7" : base.borderColor,
     "&:hover": {
