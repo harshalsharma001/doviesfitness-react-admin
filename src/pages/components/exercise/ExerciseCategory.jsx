@@ -7,7 +7,8 @@ import { Card } from "@/components/ui/card";
 import { BsCheckLg } from "react-icons/bs";
 
 export default function ExerciseCategory() {
-  const [clicked, setClicked] = useState(false);
+  const [selectedIndexes, setSelectedIndexes] = useState([]);
+
   const categoryData = [
     {
       exerciseImg: dummyExerciseImg,
@@ -68,10 +69,7 @@ export default function ExerciseCategory() {
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-7 md:p-6 lg:p-6 p-2 ml-2 z-30 lg:-mt-10 md:-mt-10">
         {categoryData.map((category, index) => (
-          <Card
-            key={index}
-            className="shadow-lg rounded-t relative group  border-0"
-          >
+          <Card key={index} className="shadow-lg rounded-t relative   border-0">
             <div className=" mb-2 overflow-hidden rounded-t">
               <img
                 src={category.exerciseImg}
@@ -90,17 +88,31 @@ export default function ExerciseCategory() {
 
               <div className="flex justify-between">
                 <div
-                  onClick={() => setClicked(!clicked)}
+                  onClick={() => {
+                    if (selectedIndexes.includes(index)) {
+                      setSelectedIndexes(
+                        selectedIndexes.filter((i) => i !== index)
+                      );
+                    } else {
+                      setSelectedIndexes([...selectedIndexes, index]);
+                    }
+                  }}
                   className="ml-3 flex items-center gap-2"
                 >
                   <div
                     className={`w-7 h-7 border-2 rounded-full border-[#5ed84f] flex items-center justify-center cursor-pointer group
-      ${clicked ? "bg-[#5ed84f]" : "bg-white"}`}
+      ${selectedIndexes.includes(index) ? "bg-[#5ed84f]" : "bg-white"}`}
                   >
-                    <BsCheckLg className="text-[#5ed84f] text-xl opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                    <BsCheckLg
+                      className={`text-base transition-opacity duration-200 
+        ${
+          selectedIndexes.includes(index)
+            ? "text-white opacity-100"
+            : "text-[#5ed84f] opacity-0 group-hover:opacity-100"
+        }`}
+                    />
                   </div>
                 </div>
-
                 <div className=" right-4 flex gap-1">
                   <button className="p-3 rounded bg-[#FA626B] text-white hover:brightness-120">
                     <RiDeleteBinLine size={16} />

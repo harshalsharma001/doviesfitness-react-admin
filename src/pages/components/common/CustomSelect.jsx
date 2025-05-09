@@ -34,7 +34,6 @@ const customStyles = {
     "&:hover": {
       borderColor: "#cacfe7",
     },
-    // maxHeight: "45px",
   }),
   option: (base, state) => ({
     ...base,
@@ -63,6 +62,7 @@ const customStyles = {
     ...base,
     backgroundColor: "#000000",
     borderRadius: "4px",
+    border: "1.5px solid #6967ce",
     padding: "2px",
   }),
   multiValueLabel: (base) => ({
@@ -95,11 +95,15 @@ const CustomSelect = ({
   hideSelectedOptions = false,
   noOptionsMessage,
   isAstrick = false,
+  menuPlacement = "auto",
   ...rest
 }) => {
   return (
     <>
-      <label className="block font-medium text-[18px] text-[#2b335e] font-muli mb-1">
+      <label
+        className="block  text-[18px] text-[#2b335e] font-muli mb-1"
+        style={{ fontWeight: 400 }}
+      >
         {label}
         {isAstrick && <span className="text-[#fa626b] ml-1.5">*</span>}
       </label>
@@ -114,6 +118,7 @@ const CustomSelect = ({
         noOptionsMessage={noOptionsMessage}
         styles={customStyles}
         maxMenuHeight={180}
+        menuPlacement={menuPlacement}
         components={{
           ...animatedComponents,
           MenuList: CustomMenuList,

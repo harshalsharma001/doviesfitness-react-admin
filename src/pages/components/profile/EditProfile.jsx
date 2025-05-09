@@ -6,7 +6,6 @@ import { FiCamera } from "react-icons/fi";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { IoMdCheckmark } from "react-icons/io";
-import Password from "./Password";
 import { useForm } from "react-hook-form";
 import { validationRules } from "@/utils/validationRules";
 import { cleanInputSpaces } from "@/utils/constants";
@@ -42,7 +41,7 @@ export default function EditProfile() {
     if (file) {
       const reader = new FileReader();
       reader.onload = (event) => {
-        setImageSrc(event.target.result); // Set base64 preview
+        setImageSrc(event.target.result);
       };
       reader.readAsDataURL(file);
     }

@@ -114,7 +114,7 @@ export default function AddExercise() {
                 className="text-[#2b335e] font-muli"
                 style={{ fontSize: "18.8px", fontWeight: "400" }}
               >
-                Exercise Name<span className="text-red-500 ml-1.5">*</span>
+                Exercise Name<span className="text-[#FA626B] ml-1.5">*</span>
               </div>
               <Input
                 id="username"
@@ -154,7 +154,7 @@ export default function AddExercise() {
                 className="text-[#2b335e] font-muli"
                 style={{ fontSize: "18.8px", fontWeight: "400" }}
               >
-                Level<span className="text-red-500 ml-1.5">*</span>
+                Level<span className="text-[#FA626B] ml-1.5">*</span>
               </div>
               <div className="flex gap-2 flex-wrap mt-2">
                 {["Basic", "Moderate", "Advance", "All Levels"].map((level) => (
@@ -183,7 +183,7 @@ export default function AddExercise() {
                 className="text-[#2b335e] font-muli"
                 style={{ fontSize: "18.8px", fontWeight: "400" }}
               >
-                Access Level<span className="text-red-500 ml-1.5">*</span>
+                Access Level<span className="text-[#FA626B] ml-1.5">*</span>
               </div>
               <div className="flex gap-6 mt-2">
                 {["Subscribers", "Free"].map((level) => (
@@ -210,7 +210,7 @@ export default function AddExercise() {
               className="text-[#2b335e] font-muli"
               style={{ fontSize: "18.8px", fontWeight: "400" }}
             >
-              Status<span className="text-red-500 ml-1.5">*</span>
+              Status<span className="text-[#FA626B] ml-1.5">*</span>
             </div>
             <div className="flex gap-6 mt-2">
               {["Active", "Inactive"].map((level) => (
@@ -235,7 +235,8 @@ export default function AddExercise() {
               className="text-[#2b335e] font-muli"
               style={{ fontSize: "18.8px", fontWeight: "400" }}
             >
-              Allow Notification?<span className="text-red-500 ml-1.5">*</span>
+              Allow Notification?
+              <span className="text-[#FA626B] ml-1.5">*</span>
             </div>
             <div className="flex gap-6 mt-2">
               {["Yes", "No"].map((level) => (

@@ -12,7 +12,7 @@ import NotFoundPage from "@/pages/components/notFound/NotFoundPage";
 import NewsFeedDetail from "@/pages/components/newsFeed/NewsFeedDetail";
 import EditProfile from "@/pages/components/profile/EditProfile";
 import ExerciseCategory from "@/pages/components/exercise/ExerciseCategory";
-
+import AddWorkout from "@/pages/components/Workouts/AddWorkout";
 const routes = [
   {
     path: ROUTES.HOME,
@@ -94,6 +94,16 @@ const routes = [
       {
         index: true,
         element: <ExerciseCategory />,
+      },
+    ],
+  },
+  {
+    path: ROUTES.WORKOUT_ADD,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <AddWorkout />,
       },
     ],
   },

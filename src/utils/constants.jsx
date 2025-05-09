@@ -10,6 +10,7 @@ export const ROUTES = {
   EXERCISE_LIBRARY: "/exercise/library",
   EXERCISE_QUICK_VIEW: "/exercise/quick-view",
   EXERCISE_CATEGORY: "/exercise/category",
+  WORKOUT_ADD: "/workout/addworkout",
 };
 
 export const cleanInputSpaces = (e) => {
