@@ -1,9 +1,16 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FiUploadCloud } from "react-icons/fi";
 import { IoMdCheckmark } from "react-icons/io";
 import { RxCross2 } from "react-icons/rx";
 import CustomSelect from "../common/CustomSelect";
 import thumbnail from "../../../assets/thumbnail.png";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 export default function VideoType() {
   const [options, setOptions] = useState({
@@ -14,7 +21,16 @@ export default function VideoType() {
     featured: "Yes",
   });
 
+  useEffect(() => {
+    setThumbSrc(null);
+  }, [options.type]);
+
   const [selected, setSelected] = useState([]);
+  const fileInputRef = useRef(null);
+  const fileInputThumbRef = useRef(null);
+  const [videoSrc, setVideoSrc] = useState(null);
+  const [thumbSrc, setThumbSrc] = useState(null);
+  const [thumbnails, setThumbnails] = useState([]);
 
   const createdOptions = [
     { value: "fruit", label: "3fitstyle" },
@@ -23,6 +39,72 @@ export default function VideoType() {
     { value: "strawberry", label: "mindiii" },
     { value: "food", label: "Doviesfitness" },
   ];
+
+  const handleVideoChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const videoURL = URL.createObjectURL(file);
+    const video = document.createElement("video");
+    video.src = videoURL;
+    video.crossOrigin = "anonymous";
+    video.preload = "metadata";
+
+    setVideoSrc(videoURL);
+
+    video.onloadedmetadata = async () => {
+      const duration = video.duration;
+
+      // Set desired interval in seconds (e.g., every 2.5 seconds)
+      const interval = 3;
+
+      // Calculate how many thumbnails we'll generate
+      const totalThumbnails = Math.floor(duration / interval);
+
+      const generateThumbnail = (time) =>
+        new Promise((resolve) => {
+          video.currentTime = time;
+          video.onseeked = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/png"));
+          };
+        });
+
+      const thumbnails = [];
+
+      for (let i = 1; i <= totalThumbnails; i++) {
+        const time = i * interval;
+        if (time < duration) {
+          const thumb = await generateThumbnail(time);
+          thumbnails.push(thumb);
+        }
+      }
+
+      setThumbnails(thumbnails);
+      URL.revokeObjectURL(videoURL);
+    };
+  };
+
+  const handleThumbChange = (e) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        setThumbSrc(event.target.result); // Set base64 preview
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveVideo = () => {
+    setVideoSrc(null);
+    setThumbSrc(null);
+    setThumbnails([]);
+  };
 
   return (
     <div>
@@ -38,9 +120,10 @@ export default function VideoType() {
                       ? "text-white bg-[#5e5bca]"
                       : "text-[#5e5bca]"
                   }`}
-                  onClick={() =>
-                    setOptions((prev) => ({ ...prev, type: "square" }))
-                  }
+                  onClick={() => {
+                    setOptions((prev) => ({ ...prev, type: "square" }));
+                    handleRemoveVideo();
+                  }}
                 >
                   Square
                 </button>
@@ -50,9 +133,10 @@ export default function VideoType() {
                       ? "text-white bg-[#5e5bca]"
                       : "text-[#5e5bca]"
                   }`}
-                  onClick={() =>
-                    setOptions((prev) => ({ ...prev, type: "full" }))
-                  }
+                  onClick={() => {
+                    setOptions((prev) => ({ ...prev, type: "full" }));
+                    handleRemoveVideo();
+                  }}
                 >
                   Full
                 </button>
@@ -64,18 +148,56 @@ export default function VideoType() {
                     ? "max-w-[421px] aspect-[1/1]"
                     : "max-w-[800px] aspect-[16/9]"
                 } mx-auto`}
+                onClick={() =>
+                  !videoSrc ? fileInputRef.current?.click() : null
+                }
               >
+                {!videoSrc ? (
+                  <div
+                    className={`text-gray-500 flex flex-col gap-3 items-center justify-center ${
+                      options.type == "square" ? "" : ""
+                    }`}
+                  >
+                    <FiUploadCloud size={70} color="#6967ce" />
+                    <p className="text-center font-comfortaa text-[18px] text-[#464855] font-normal mx-2">
+                      Drag and Drop a Media Files
+                    </p>
+                  </div>
+                ) : (
+                  <video
+                    src={videoSrc}
+                    controls
+                    autoPlay
+                    className={`${
+                      options.type == "square"
+                    }?"aspect-[1/1]":"aspect-[16/9]"`}
+                  />
+                )}
+              </div>
+
+              {videoSrc && (
                 <div
-                  className={`text-gray-500 flex flex-col gap-3 items-center justify-center ${
-                    options.type == "square" ? "" : ""
+                  className={`flex justify-end mt-3 mx-auto ${
+                    options.type == "square" ? "max-w-[421px]" : "max-w-[800px]"
                   }`}
                 >
-                  <FiUploadCloud size={70} color="#6967ce" />
-                  <p className="text-center font-comfortaa text-[18px] text-[#464855] font-normal mx-2">
-                    Drag and Drop a Media Files
-                  </p>
+                  <button
+                    className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 cursor-pointer text-sm font-semibold justify-end"
+                    onClick={handleRemoveVideo}
+                  >
+                    <RxCross2 size={16} /> Remove Video
+                  </button>
                 </div>
-              </div>
+              )}
+
+              {/* Hidden file input */}
+              <input
+                type="file"
+                accept="video/*"
+                ref={fileInputRef}
+                onChange={handleVideoChange}
+                style={{ display: "none" }}
+              />
             </div>
 
             {/* Right Section */}
@@ -86,20 +208,58 @@ export default function VideoType() {
                 </div>
                 <div className="p-1 border border-[#626e82] rounded bg-[#f9fafd] aspect-[1/1]">
                   <img
-                    src={thumbnail}
+                    src={thumbSrc || thumbnail}
                     alt="Thumbnail"
-                    className="w-full max-w-[270px] object-contain rounded"
+                    className="w-full max-w-[270px] object-cover rounded aspect-[1]"
                   />
                 </div>
+                {/* Hidden file input */}
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputThumbRef}
+                  onChange={handleThumbChange}
+                  style={{ display: "none" }}
+                />
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col justify-center items-center text-center gap-3 mt-8 font-comfortaa font-bold text-[18.2px] text-[#464855]">
-            <div>Select a poster image from generated thumbnails</div>
+          {thumbnails.length > 0 && (
+            <Carousel
+              opts={{
+                align: "start",
+                loop: false,
+              }}
+              className="mt-4"
+            >
+              <CarouselContent className="flex-nowrap">
+                {thumbnails.map((thumb, index) => (
+                  <CarouselItem key={index} className="flex-none">
+                    <img
+                      src={thumb}
+                      alt={`Thumbnail ${index}`}
+                      className="w-[110px] h-auto aspect-[1/1] border-1 rounded border-black p-0.5 object-cover cursor-pointer"
+                    />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="left-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4] data-[disabled=true]:hidden" />
+              <CarouselNext className="right-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4]" />
+            </Carousel>
+          )}
+
+          <div className="flex flex-col justify-center items-center text-center gap-3 mt-5 font-comfortaa font-bold text-[18.2px] text-[#464855]">
+            <div>
+              {thumbnails.length} Select a poster image from generated
+              thumbnails
+            </div>
             <div>OR</div>
             <div>Upload a poster image</div>
-            <div className="border-2 border-dashed border-[#6967ce] w-full h-full max-h-[65px] max-w-[65px] aspect-[1/1] flex items-center justify-center mt-2 cursor-pointer">
+            <div
+              className="border-2 border-dashed border-[#6967ce] w-full h-full max-h-[65px] max-w-[65px] aspect-[1/1] flex items-center justify-center mt-2 cursor-pointer"
+              onClick={() => fileInputThumbRef.current?.click()}
+            >
               <FiUploadCloud size={25} color="#6967ce" />
             </div>
           </div>

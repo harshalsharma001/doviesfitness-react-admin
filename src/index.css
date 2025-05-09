@@ -238,3 +238,19 @@ input:checked + .slider {
 input:checked + .slider:before {
   transform: translateX(22px);
 }
+
+button {
+  cursor: pointer;
+}
+
+.swal-title {
+  @apply text-[30px] font-semibold font-comfortaa p-2;
+}
+
+.swal-text {
+  @apply text-[16px] text-[#6b6f80] font-normal p-2;
+}
+
+.swal-ok-button {
+  @apply bg-[#8CD4F5] text-white px-8 py-2 hover:bg-[#7ecff4] text-[17px] mt-0;
+}
