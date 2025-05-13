@@ -2,7 +2,7 @@
 
 import { Navigate } from "react-router-dom";
 import Login from "@/pages/components/login/Login";
-import { ROUTES } from "./constants";
+import { ROUTES } from "../utils/constants";
 import Dashboard from "@/pages/components/dashboard/Dashboard";
 import AddFeed from "@/pages/components/newsFeed/AddFeed";
 import NewsFeed from "@/pages/components/newsFeed/NewsFeed";
@@ -13,6 +13,9 @@ import NewsFeedDetail from "@/pages/components/newsFeed/NewsFeedDetail";
 import EditProfile from "@/pages/components/profile/EditProfile";
 import ExerciseCategory from "@/pages/components/exercise/ExerciseCategory";
 import AddWorkout from "@/pages/components/Workouts/AddWorkout";
+import PrivateRoute from "./wrapper/PrivateRoute";
+import PublicRoute from "./wrapper/PublicRoute";
+
 const routes = [
   {
     path: ROUTES.HOME,
@@ -24,7 +27,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <Dashboard />,
+        element: (
+          <PrivateRoute>
+            <Dashboard />
+          </PrivateRoute>
+        ),
       },
     ],
   },
@@ -33,7 +40,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <Login />,
+        element: (
+          <PublicRoute>
+            <Login />
+          </PublicRoute>
+        ),
       },
     ],
   },

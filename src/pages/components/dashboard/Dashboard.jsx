@@ -5,8 +5,12 @@ import { BiHomeAlt } from "react-icons/bi";
 import { CiApple } from "react-icons/ci";
 import { LuUsers } from "react-icons/lu";
 import { VscDeviceCameraVideo } from "react-icons/vsc";
+import { useSelector } from "react-redux";
 
 export default function Dashboard() {
+  const userDetails = useSelector((state) => state.auth);
+  console.log(userDetails, "userDetails");
+
   const iconArray = [
     <LuUsers className="text-gray-600" size={28} />,
     <i className="flaticon-gym-2 " />,

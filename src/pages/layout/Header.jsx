@@ -12,6 +12,8 @@ import { FiUser } from "react-icons/fi";
 import { IoIosPower } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/utils/constants";
+import { useDispatch } from "react-redux";
+import { userLogoutClear } from "@/redux/slices/authSlice";
 
 export default function Header({
   collapsed,
@@ -21,7 +23,14 @@ export default function Header({
   broken,
 }) {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
   const [openPopover, setOpenPopover] = useState(false);
+
+  const handleLogout = () => {
+    dispatch(userLogoutClear());
+    navigate(ROUTES.LOGIN);
+  };
 
   return (
     <div
@@ -93,7 +102,7 @@ export default function Header({
 
                 <div
                   className="flex items-center gap-2 cursor-pointer p-3 rounded"
-                  onClick={() => navigate(ROUTES.LOGIN)}
+                  onClick={() => handleLogout()}
                 >
                   <div className="ml-2">
                     <IoIosPower size={14} className="cursor-pointer" />

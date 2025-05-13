@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import bgLogin from "../../../assets/bgLogin.jpg";
 import doviesLogo from "../../../assets/doviesLogo.png";
 import { ROUTES } from "@/utils/constants";
+import { useDispatch, useSelector } from "react-redux";
+import { handlelogin } from "@/redux/slices/authSlice";
 
 export default function Login() {
   const {
@@ -21,6 +23,10 @@ export default function Login() {
   const [formErrorFlag, setFormErrorFlag] = React.useState(false);
   const [shadowVisible, setShadowVisible] = React.useState(true);
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  const userDetails = useSelector((state) => state.auth);
+  console.log(userDetails, "userDetails");
 
   //For managing button shadow
   React.useEffect(() => {
@@ -59,8 +65,10 @@ export default function Login() {
     console.log("Submitted:", data);
 
     reset();
+    dispatch(handlelogin({ name: username, password: password }));
     navigate(ROUTES.DASHBOARD);
   };
+
   return (
     <div
       className="h-screen w-screen bg-cover bg-center flex items-center justify-center md:justify-end px-4 md:pr-4 lg:pr-4 "
