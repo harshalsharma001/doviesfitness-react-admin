@@ -16,7 +16,7 @@ export default function Password() {
   } = useForm();
 
   useEffect(() => {
-    setValue("oldPassword", "123456789");
+    // setValue("oldPassword", "123456789");
   }, []);
 
   const onSubmit = (data) => {

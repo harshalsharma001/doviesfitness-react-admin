@@ -10,6 +10,8 @@ import doviesLogo from "../../../assets/doviesLogo.png";
 import { ROUTES } from "@/utils/constants";
 import { useDispatch, useSelector } from "react-redux";
 import { handlelogin } from "@/redux/slices/authSlice";
+import { handleAdminLogin } from "@/services/APIClient";
+import { SETTINGS, STATUS_CODES } from "@/utils/statusCodes";
 
 export default function Login() {
   const {
@@ -45,8 +47,11 @@ export default function Login() {
   }, []);
 
   //Button submit click
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     const { username, password } = data;
+    const formData = new FormData();
+    formData.append("username", username);
+    formData.append("password", password);
     if (!username || !password || username.length < 4 || password.length < 6) {
       setFormError(
         "You have entered wrong username or password. Please try again..!"
@@ -62,11 +67,25 @@ export default function Login() {
       return;
     }
     setFormError("");
-    console.log("Submitted:", data);
 
-    reset();
-    dispatch(handlelogin({ name: username, password: password }));
-    navigate(ROUTES.DASHBOARD);
+    try {
+      const response = await handleAdminLogin(formData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        dispatch(handlelogin(response.data));
+        navigate(ROUTES.DASHBOARD);
+      } else {
+        setFormError(
+          "You have entered wrong username or password. Please try again..!"
+        );
+        setFormErrorFlag(true);
+        reset();
+        document.activeElement.blur();
+        setTimeout(() => {
+          // setFormError("");
+          setFormErrorFlag(false);
+        }, 4000);
+      }
+    } catch (error) {}
   };
 
   return (
@@ -85,6 +104,9 @@ export default function Login() {
             </div>
             <div className="text-[#6B6F80] text-3xl text-center font-normal leading-[1.45rem]">
               Admin Login
+            </div>
+            <div>
+              dovies <br /> dovies@123
             </div>
             <div
               className={`overflow-hidden text-sm text-center text-[#fa626b] font-medium rounded-md  transform transition-[transform,max-height,padding] duration-700 
