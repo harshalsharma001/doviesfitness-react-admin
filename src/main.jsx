@@ -6,8 +6,8 @@ import routes from "./routes/routes";
 import { Provider } from "react-redux";
 import { persistor, store } from "./redux/store";
 import { PersistGate } from "redux-persist/integration/react";
-import "pace-js"; // starts automatically
-import "pace-js/themes/blue/pace-theme-minimal.css"; // or other theme
+// import "pace-js"; // starts automatically
+// import "pace-js/themes/blue/pace-theme-minimal.css"; // or other theme
 import GlobalLoader from "./pages/components/common/loader.jsx/GlobalLoader";
 
 const router = createBrowserRouter(routes);
