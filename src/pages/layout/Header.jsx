@@ -12,6 +12,10 @@ import { FiUser } from "react-icons/fi";
 import { IoIosPower } from "react-icons/io";
 import { useNavigate } from "react-router-dom";
 import { ROUTES } from "@/utils/constants";
+import { useDispatch, useSelector } from "react-redux";
+import { userLogoutClear } from "@/redux/slices/authSlice";
+import { handleAdminLogout } from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
 
 export default function Header({
   collapsed,
@@ -21,7 +25,23 @@ export default function Header({
   broken,
 }) {
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { userInfo } = useSelector((state) => state.auth);
+
   const [openPopover, setOpenPopover] = useState(false);
+
+  const handleLogout = async () => {
+    const formData = new FormData();
+    formData.append("device-id ", import.meta.env.VITE_APP_DEVICE_ID);
+
+    try {
+      const response = await handleAdminLogout(formData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        dispatch(userLogoutClear());
+        navigate(ROUTES.LOGIN);
+      }
+    } catch (error) {}
+  };
 
   return (
     <div
@@ -53,8 +73,11 @@ export default function Header({
           <Popover open={openPopover} onOpenChange={setOpenPopover}>
             <PopoverTrigger asChild>
               <Avatar className="cursor-pointer h-[36px] w-[36px]">
-                <AvatarImage src={doviesFly} alt="doviesFly" />
-                <AvatarFallback>Loading</AvatarFallback>
+                <AvatarImage
+                  src={userInfo?.image || doviesFly}
+                  alt="doviesFly"
+                />
+                <AvatarFallback></AvatarFallback>
               </Avatar>
             </PopoverTrigger>
 
@@ -93,7 +116,7 @@ export default function Header({
 
                 <div
                   className="flex items-center gap-2 cursor-pointer p-3 rounded"
-                  onClick={() => navigate(ROUTES.LOGIN)}
+                  onClick={() => handleLogout()}
                 >
                   <div className="ml-2">
                     <IoIosPower size={14} className="cursor-pointer" />

@@ -154,6 +154,11 @@ function CarouselPrevious({
 }) {
   const { orientation, scrollPrev, canScrollPrev } = useCarousel();
 
+  // to hide pre button
+  if (!canScrollPrev) {
+    return;
+  }
+
   return (
     <Button
       data-slot="carousel-previous"
@@ -183,6 +188,11 @@ function CarouselNext({
   ...props
 }) {
   const { orientation, scrollNext, canScrollNext } = useCarousel();
+
+  // to hide next button
+  if (!canScrollNext) {
+    return;
+  }
 
   return (
     <Button

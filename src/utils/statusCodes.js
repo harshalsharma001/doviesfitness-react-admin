@@ -1,0 +1,13 @@
+export const STATUS_CODES = {
+  SUCCESS: 200,
+  BAD_REQUEST: 400,
+  PAGE_NOT_FOUND: 404,
+  INTERNAL_SERVER_ERROR: 500,
+  INVALID_TOKEN: 104,
+  VALIDATION_ERROR: 105,
+};
+
+export const SETTINGS = {
+  ZERO: "0",
+  ONE: "1",
+};

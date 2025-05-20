@@ -9,36 +9,98 @@ import { IoMdCheckmark } from "react-icons/io";
 import { useForm } from "react-hook-form";
 import { validationRules } from "@/utils/validationRules";
 import { cleanInputSpaces } from "@/utils/constants";
+import Password from "./Password";
+import {
+  editAdminProfile,
+  handleFetchAdminProfile,
+  updatePaypalId,
+} from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
+import { handlelogin } from "@/redux/slices/authSlice";
+import { useDispatch, useSelector } from "react-redux";
 
 export default function EditProfile() {
   const {
-    register,
-    handleSubmit,
-    setValue,
-    formState: { errors },
+    register: registerProfile,
+    handleSubmit: handleSubmitProfile,
+    setValue: setProfileValue,
+    getValues: getProfileValues,
+    formState: { errors: profileErrors },
   } = useForm();
+
+  const {
+    register: registerPayment,
+    handleSubmit: handleSubmitPayment,
+    setValue: setPaymentValue,
+    formState: { errors: paymentErrors },
+  } = useForm();
+
+  const dispatch = useDispatch();
+  const { userInfo } = useSelector((state) => state.auth);
 
   const fileInputRef = useRef(null);
   const [imageSrc, setImageSrc] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [imageBinary, setImageBinary] = useState(null);
 
   useEffect(() => {
-    setValue("fullName", "Doviesfitness");
-    setValue("loginName", "dovies");
-    setValue("email", "doviesfitness@gmail.com");
-    setValue("paypalId", "payment.doviesworkout@gmail.com");
+    fetchProfileData();
   }, []);
 
-  const onSubmit = (data) => {
-    console.log("Form data:", data);
+  const fetchProfileData = async () => {
+    try {
+      const response = await handleFetchAdminProfile();
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const { vName, vEmail, vPaypalId, vUserName, vImage } = response?.data;
+        setProfileValue("fullName", vUserName);
+        setProfileValue("loginName", vName);
+        setProfileValue("email", vEmail);
+        setPaymentValue("paypalId", vPaypalId);
+        setImageSrc(vImage);
+        setImageFile(vImage);
+        dispatch(handlelogin({ ...userInfo, image: vImage }));
+      }
+    } catch (error) {}
   };
 
-  const onSubmitPayment = (data) => {
+  const onSubmit = async (data) => {
     console.log("Form data:", data);
+
+    const { fullName, loginName, email } = data;
+    const formData = new FormData();
+
+    formData.append("vName", loginName);
+    formData.append("vUserName", fullName);
+    formData.append("vEmail", email);
+    formData.append("vImage", imageBinary);
+
+    try {
+      const response = await editAdminProfile(formData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        setImageBinary(null);
+        fetchProfileData();
+      }
+    } catch (error) {}
+  };
+
+  const onSubmitPayment = async (data) => {
+    const { paypalId } = data;
+    const formData = new FormData();
+
+    formData.append("vPaypalId", paypalId);
+
+    try {
+      const response = await updatePaypalId(formData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        fetchProfileData();
+      }
+    } catch (error) {}
   };
 
   const handleImageChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      setImageBinary(file);
       const reader = new FileReader();
       reader.onload = (event) => {
         setImageSrc(event.target.result);
@@ -59,15 +121,21 @@ export default function EditProfile() {
         <div className="grid grid-cols-12 gap-x-6 gap-y-4">
           <div className="col-span-12 lg:col-span-4">
             <div className="bg-white p-5 rounded shadow w-full flex flex-col justify-center items-center gap-1 font-normal">
-              <Avatar className="h-auto w-[142px]">
-                <AvatarImage src={doviesFly} alt="doviesFly" />
-                <AvatarFallback>Loading</AvatarFallback>
-              </Avatar>
+              <div className="w-[150px] h-[150px]">
+                <Avatar className="h-full w-full">
+                  <AvatarImage
+                    src={imageFile || doviesFly}
+                    alt="doviesFly"
+                    className="object-cover"
+                  />
+                  <AvatarFallback>Loading</AvatarFallback>
+                </Avatar>
+              </div>
               <div className="text-[24.3px] text-[#464855] font-comfortaa mt-1">
-                Doviesfitness
+                {getProfileValues("fullName")}
               </div>
               <div className="text-[14px] text-[#607d8b] font-muli">
-                doviesfitness@gmail.com
+                {getProfileValues("email")}
               </div>
             </div>
           </div>
@@ -129,7 +197,7 @@ export default function EditProfile() {
                       />
                     </div>
                   </div>
-                  <form onSubmit={handleSubmit(onSubmit)}>
+                  <form onSubmit={handleSubmitProfile(onSubmit)}>
                     <div className="flex flex-col gap-4">
                       <div>
                         <Label className="text-[#6b6f80]">
@@ -140,12 +208,15 @@ export default function EditProfile() {
                           placeholder="Admin Full Name"
                           className="py-5 border-[#babfc7] mt-2 pl-5 rounded
               text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
-                          {...register("fullName", validationRules.fullName)}
+                          {...registerProfile(
+                            "fullName",
+                            validationRules.fullName
+                          )}
                           onInput={cleanInputSpaces}
                         />
-                        {errors.fullName && (
+                        {profileErrors.fullName && (
                           <p className="text-red-500 text-sm mt-1">
-                            {errors.fullName.message}
+                            {profileErrors.fullName.message}
                           </p>
                         )}
                       </div>
@@ -157,14 +228,17 @@ export default function EditProfile() {
                         <Input
                           type="text"
                           placeholder="Admin Login Name"
-                          {...register("loginName", validationRules.loginName)}
+                          {...registerProfile(
+                            "loginName",
+                            validationRules.loginName
+                          )}
                           onInput={cleanInputSpaces}
                           className="py-5 border-[#babfc7] mt-2 pl-5 rounded
               text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
                         />
-                        {errors.loginName && (
+                        {profileErrors.loginName && (
                           <p className="text-red-500 text-sm mt-1">
-                            {errors.loginName.message}
+                            {profileErrors.loginName.message}
                           </p>
                         )}
                       </div>
@@ -174,14 +248,14 @@ export default function EditProfile() {
                         <Input
                           type="email"
                           placeholder="Email Id"
-                          {...register("email", validationRules.email)}
+                          {...registerProfile("email", validationRules.email)}
                           onInput={cleanInputSpaces}
                           className="py-5 border-[#babfc7] mt-2 pl-5 rounded
               text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
                         />
-                        {errors.email && (
+                        {profileErrors.email && (
                           <p className="text-red-500 text-sm mt-1">
-                            {errors.email.message}
+                            {profileErrors.email.message}
                           </p>
                         )}
                       </div>
@@ -205,22 +279,22 @@ export default function EditProfile() {
 
                 <TabsContent value="payment">
                   <form
-                    onSubmit={handleSubmit(onSubmitPayment)}
+                    onSubmit={handleSubmitPayment(onSubmitPayment)}
                     className="flex flex-col gap-2 p-3"
                   >
                     <Label className="text-[#6b6f80]">Enter Paypal Id</Label>
                     <Input
                       id="username"
                       type="text"
-                      {...register("paypalId", validationRules.paypalId)}
+                      {...registerPayment("paypalId", validationRules.paypalId)}
                       onInput={cleanInputSpaces}
                       placeholder="Enter Paypal Id"
                       className="py-5 border-[#babfc7] mt-2 pl-5 rounded
             text-[#4e5154] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
                     />
-                    {errors.paypalId && (
+                    {paymentErrors.paypalId && (
                       <p className="text-red-500 text-sm mt-1">
-                        {errors.paypalId.message}
+                        {paymentErrors.paypalId.message}
                       </p>
                     )}
                     <button className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer w-min text-sm font-semibold">

@@ -244,16 +244,13 @@ export default function VideoType() {
                   </CarouselItem>
                 ))}
               </CarouselContent>
-              <CarouselPrevious className="left-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4] data-[disabled=true]:hidden" />
-              <CarouselNext className="right-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4]" />
+              <CarouselPrevious className="left-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4] data-[disabled]:hidden" />
+              <CarouselNext className="right-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4] data-[disabled]:hidden" />
             </Carousel>
           )}
 
           <div className="flex flex-col justify-center items-center text-center gap-3 mt-5 font-comfortaa font-bold text-[18.2px] text-[#464855]">
-            <div>
-              {thumbnails.length} Select a poster image from generated
-              thumbnails
-            </div>
+            <div>Select a poster image from generated thumbnails</div>
             <div>OR</div>
             <div>Upload a poster image</div>
             <div
