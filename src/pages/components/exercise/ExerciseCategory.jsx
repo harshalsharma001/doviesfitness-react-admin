@@ -5,10 +5,11 @@ import { BiEdit } from "react-icons/bi";
 import dummyExerciseImg from "../../../assets/dummyExerciseImg.jpeg";
 import { Card } from "@/components/ui/card";
 import { BsCheckLg } from "react-icons/bs";
+import ModalExerciseCategory from "./ModalExerciseCategory";
 
 export default function ExerciseCategory() {
+  const [showModal, setShowModal] = useState(false);
   const [selectedIndexes, setSelectedIndexes] = useState([]);
-
   const categoryData = [
     {
       exerciseImg: dummyExerciseImg,
@@ -44,7 +45,7 @@ export default function ExerciseCategory() {
     },
   ];
   return (
-    <div className="mx-auto">
+    <div className="mx-auto ">
       {/* Header */}
       <div
         className="h-[120px] items-center md:flex lg:flex lg:p-8 md:p-8 sm:p-4 p-4 justify-between"
@@ -58,7 +59,7 @@ export default function ExerciseCategory() {
         >
           Exercise Category
         </div>
-        <button>
+        <button onClick={() => setShowModal(true)}>
           <div className="flex justify-between items-center bg-[#6967ce]  text-white font-muli px-[22px] py-[8px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
             <div>
               <FaPlus />
@@ -126,6 +127,10 @@ export default function ExerciseCategory() {
           </Card>
         ))}
       </div>
+      <ModalExerciseCategory
+        showModal={showModal}
+        setShowModal={setShowModal}
+      />
     </div>
   );
 }

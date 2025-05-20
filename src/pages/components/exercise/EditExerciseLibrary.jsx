@@ -1,0 +1,312 @@
+import React, { useState } from "react";
+import CustomSelect from "../common/CustomSelect";
+
+import { Button } from "@/components/ui/button";
+import { RxCross2 } from "react-icons/rx";
+import { LiaCheckSolid } from "react-icons/lia";
+import { Input } from "@/components/ui/input";
+
+import EditVideoComponent from "./EditVideoComponent";
+import { useParams } from "react-router-dom";
+export default function EditExerciseLibrary() {
+  const [selectedLevel, setSelectedLevel] = useState("Basic");
+  const [selectedAccessLevel, setSelectedAccessLevel] = useState("Subscribers");
+  const [selectedStatus, setSelectedStatus] = useState("Active");
+  const [selectedNotification, setSelectedNotification] = useState("No");
+
+  const { id } = useParams();
+  console.log("Navigated with ID:", id);
+
+  const handleLevelChange = (e) => {
+    setSelectedLevel(e.target.value);
+  };
+  const handleAccessLevelChange = (e) => {
+    setSelectedAccessLevel(e.target.value);
+  };
+  const handleStatusChange = (e) => {
+    setSelectedStatus(e.target.value);
+  };
+  const handleNotificationChange = (e) => {
+    setSelectedNotification(e.target.value);
+  };
+  const options = [
+    { value: "chocolate", label: "Chocolate" },
+    { value: "fruit", label: "Fruit" },
+    { value: "vanilla", label: "Vanilla" },
+    { value: "mango", label: "Mango" },
+    { value: "strawberry", label: "Strawberry" },
+    { value: "darkchocolate", label: "DarkChocolate" },
+    { value: "kuafachocolate", label: "KunafaChocolate" },
+    { value: "food", label: "Food" },
+    { value: "icecake", label: "IceCake" },
+  ];
+  const equipment = [
+    { value: "Abdominal Bench", label: "abdominalBench" },
+    { value: "fruit", label: "Fruit" },
+    { value: "vanilla", label: "Vanilla" },
+    { value: "mango", label: "Mango" },
+    { value: "strawberry", label: "Strawberry" },
+    { value: "darkchocolate", label: "DarkChocolate" },
+    { value: "kuafachocolate", label: "KunafaChocolate" },
+    { value: "food", label: "Food" },
+    { value: "icecake", label: "IceCake" },
+  ];
+  const [activeFeed, setActiveFeed] = useState("");
+  return (
+    <div className="mx-auto">
+      {/* Header */}
+      <div
+        className="h-[120px] items-center p-8"
+        style={{
+          backgroundImage: "linear-gradient(to right, #9f78ff, #32cafe)",
+        }}
+      >
+        <div
+          className="text-white font-comfortaa text-[20px] sm:text-[24px]"
+          style={{ fontWeight: "700" }}
+        >
+          Edit Exercise Library
+        </div>
+      </div>
+      <div
+        className="bg-[#FFFFFF] rounded  p-6 -mt-10 mx-8  flex-col flex-1 "
+        style={{
+          boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+        }}
+      >
+        <EditVideoComponent />
+      </div>
+      <div
+        className="bg-[#fff] rounded  p-6 my-5  mx-6 "
+        style={{
+          boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+        }}
+      >
+        <div className="grid grid-cols-12 md:gap-x-12 lg:gap-x-12 gap-y-4">
+          <div className="col-span-12 lg:col-span-5">
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Exercise Name<span className="text-[#FA626B] ml-1.5">*</span>
+              </div>
+              <Input
+                id="username"
+                type="text"
+                placeholder="Enter Exercise name"
+                className=" py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded
+            text-slate-950 placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none"
+              />
+            </div>
+
+            <div className="  mt-4 " />
+
+            <div>
+              <div
+                className="text-[#2b335e] font-muli "
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Description{" "}
+              </div>
+              <textarea
+                className="w-full border rounded p-2 min-h-[60px] focus:border-[#6967ce] focus:outline-none placeholder:text-[#9CA3AF]"
+                id="description"
+                placeholder="Enter description"
+                rows="4"
+              />
+              {/* {errors.username && (
+          <p className="text-[#fa626b] text-sm mt-1">
+            {errors.username.message}
+          </p>
+        )} */}
+            </div>
+            <div className="mt-4 " />
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Level<span className="text-[#FA626B] ml-1.5">*</span>
+              </div>
+              <div className="flex gap-2 flex-wrap mt-2">
+                {["Basic", "Moderate", "Advance", "All Levels"].map((level) => (
+                  <label
+                    key={level}
+                    className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+         font-muli"
+                  >
+                    <input
+                      type="radio"
+                      value={level}
+                      checked={selectedLevel === level}
+                      onChange={handleLevelChange}
+                      className="accent-[#007bff] w-3.5 h-3.5"
+                    />
+                    <span>{level}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+            <div className="mt-4 " />
+
+            <div className="mt-4" />
+            <div>
+              <div
+                className="text-[#2b335e] font-muli"
+                style={{ fontSize: "18.8px", fontWeight: "400" }}
+              >
+                Access Level<span className="text-[#FA626B] ml-1.5">*</span>
+              </div>
+              <div className="flex gap-6 mt-2">
+                {["Subscribers", "Free"].map((level) => (
+                  <label
+                    key={level}
+                    className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+         font-muli"
+                  >
+                    <input
+                      type="radio"
+                      value={level}
+                      checked={selectedAccessLevel === level}
+                      onChange={handleAccessLevelChange}
+                      className="accent-[#007bff] w-3.5 h-3.5"
+                    />
+                    <span>{level}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 " />
+            <div
+              className="text-[#2b335e] font-muli"
+              style={{ fontSize: "18.8px", fontWeight: "400" }}
+            >
+              Status<span className="text-[#FA626B] ml-1.5">*</span>
+            </div>
+            <div className="flex gap-6 mt-2">
+              {["Active", "Inactive"].map((level) => (
+                <label
+                  key={level}
+                  className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+             font-muli"
+                >
+                  <input
+                    type="radio"
+                    value={level}
+                    checked={selectedStatus === level}
+                    onChange={handleStatusChange}
+                    className="accent-[#007bff] w-3.5 h-3.5"
+                  />
+                  <span>{level}</span>
+                </label>
+              ))}
+            </div>
+            <div className="mt-4" />
+            <div
+              className="text-[#2b335e] font-muli"
+              style={{ fontSize: "18.8px", fontWeight: "400" }}
+            >
+              Allow Notification?
+              <span className="text-[#FA626B] ml-1.5">*</span>
+            </div>
+            <div className="flex gap-6 mt-2">
+              {["Yes", "No"].map((level) => (
+                <label
+                  key={level}
+                  className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
+         font-muli"
+                >
+                  <Input
+                    type="radio"
+                    value={level}
+                    checked={selectedNotification === level}
+                    onChange={handleNotificationChange}
+                    className="accent-[#007bff] w-3.5 h-3.5"
+                  />
+                  <span>{level}</span>
+                </label>
+              ))}
+            </div>
+            <div className="mt-8" />
+            <Button
+              type="submit"
+              className={` !px-6 !py-6  gap-2
+                  text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
+                focus:shadow-none hover:bg-[#5ED84F] font-muli  rounded`}
+            >
+              Update
+              <LiaCheckSolid />
+            </Button>
+
+            <Button
+              type="submit"
+              className={` !px-6 !py-6 ml-1 gap-2
+                  text-[#fff] text-[14px] font-semibold bg-[#FA626B]
+                 focus:shadow-none hover:bg-[#FA626B] font-muli   rounded`}
+            >
+              Cancel
+              <RxCross2 />
+            </Button>
+          </div>
+          <div className="col-span-12 lg:col-span-3">
+            <div>
+              <div className="mt-2">
+                <CustomSelect
+                  label="Category"
+                  placeholder="Please Select Category"
+                  options={options}
+                  isMulti
+                  hideSelectedOptions={false}
+                  isAstrick
+                />
+              </div>
+            </div>
+            <div className="mt-4 " />
+            <div>
+              <div className="mt-2">
+                <CustomSelect
+                  label="Equipment"
+                  placeholder="Please Select Equipment"
+                  options={equipment}
+                  isMulti
+                  hideSelectedOptions={false}
+                  isAstrick
+                />
+              </div>
+            </div>
+            <div className="mt-4 " />
+            <div>
+              <div className="mt-2">
+                <CustomSelect
+                  label="Body Part"
+                  placeholder="Please Select Body Part"
+                  options={equipment}
+                  isMulti
+                  hideSelectedOptions={false}
+                  isAstrick
+                />
+              </div>
+            </div>
+            <div className="mt-4 " />
+            <div>
+              <div className="mt-2">
+                <CustomSelect
+                  label="Tag"
+                  placeholder="Please Select Tag"
+                  options={equipment}
+                  isMulti
+                  hideSelectedOptions={false}
+                  isAstrick
+                />
+              </div>
+            </div>
+            <div className="mt-4" />
+            <div className="mb-16" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

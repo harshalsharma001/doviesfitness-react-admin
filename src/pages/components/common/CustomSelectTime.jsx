@@ -34,16 +34,35 @@ const customStyles = {
     width: "100%",
     flex: 1,
     minWidth: "70px",
+
     borderColor: state.isFocused ? "#cacfe7" : base.borderColor,
     "&:hover": {
       borderColor: "#cacfe7",
     },
-    valueContainer: (base) => ({
-      ...base,
-      paddingLeft: 6, // controls spacing inside the input area
-      paddingRight: 6,
-      gap: 0,
-    }),
+  }),
+  valueContainer: (base) => ({
+    ...base,
+    paddingLeft: 6,
+    paddingRight: 0,
+    gap: 0,
+    flex: 1,
+    overflow: "hidden",
+  }),
+  singleValue: (base) => ({
+    ...base,
+    fontSize: "14px",
+    color: "#2b335e",
+    maxWidth: "100%",
+    overflow: "hidden", // hide overflowed text
+    whiteSpace: "nowrap", // prevent line break
+    display: "block", // enables overflow clipping
+    textOverflow: "clip", // explicitly avoids ellipsis (default: "ellipsis")
+  }),
+
+  dropdownIndicator: (base) => ({
+    ...base,
+    padding: 0,
+    marginLeft: 0,
   }),
   option: (base, state) => ({
     ...base,
@@ -52,6 +71,7 @@ const customStyles = {
     cursor: "pointer",
     fontSize: "12px",
     width: "100%",
+    minWidth: "70px",
     ":hover": {
       backgroundColor: !state.isSelected && "#E0E0E0",
       color: !state.isSelected && "#424242",

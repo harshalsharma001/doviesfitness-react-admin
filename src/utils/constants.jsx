@@ -8,9 +8,11 @@ export const ROUTES = {
   NEW_FEED: "/newsfeed-addfeed",
   NEWS_FEED_DETAIL: "/newsfeed/newsfeed-detail/:id",
   EXERCISE_LIBRARY: "/exercise/library",
+  EDIT_EXERCISE_LIBRARY: "/exercise/editexerciselibrary/:index",
   EXERCISE_QUICK_VIEW: "/exercise/quick-view",
   EXERCISE_CATEGORY: "/exercise/category",
   WORKOUT_ADD: "/workout/addworkout",
+  QUICK_VIEW_EXERCISE_LIBRARY: "/exercise/quickviewexerciselibrary",
 };
 
 export const cleanInputSpaces = (e) => {

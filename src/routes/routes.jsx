@@ -15,7 +15,9 @@ import ExerciseCategory from "@/pages/components/exercise/ExerciseCategory";
 import AddWorkout from "@/pages/components/Workouts/AddWorkout";
 import PrivateRoute from "./wrapper/PrivateRoute";
 import PublicRoute from "./wrapper/PublicRoute";
-
+import ExerciseLibrary from "@/pages/components/exercise/ExerciseLibrary";
+import EditExerciseLibrary from "@/pages/components/exercise/EditExerciseLibrary";
+import QuickViewExerciseLibrary from "@/pages/components/exercise/QuickViewExerciseLibrary";
 const routes = [
   {
     path: ROUTES.HOME,
@@ -109,6 +111,26 @@ const routes = [
     ],
   },
   {
+    path: ROUTES.EXERCISE_LIBRARY,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <ExerciseLibrary />,
+      },
+    ],
+  },
+  {
+    path: ROUTES.EDIT_EXERCISE_LIBRARY,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <EditExerciseLibrary />,
+      },
+    ],
+  },
+  {
     path: ROUTES.WORKOUT_ADD,
     element: <Layout />,
     children: [
@@ -119,6 +141,16 @@ const routes = [
     ],
   },
 
+  {
+    path: ROUTES.QUICK_VIEW_EXERCISE_LIBRARY,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <QuickViewExerciseLibrary />,
+      },
+    ],
+  },
   {
     path: "*",
     element: <NotFoundPage />,
