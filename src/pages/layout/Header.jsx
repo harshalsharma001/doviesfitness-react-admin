@@ -106,13 +106,13 @@ export default function Header({
                 </div>
                 <div className="border-t border-[#e4e5ec] border-1" />
 
-                <div className="flex items-center gap-2 cursor-pointer hover:bg-[#f9fafd] p-3 rounded">
+                {/* <div className="flex items-center gap-2 cursor-pointer hover:bg-[#f9fafd] p-3 rounded">
                   <div className="ml-2">
                     <FiUser size={14} className="cursor-pointer" />
                   </div>
                   <div>My Profile</div>
                 </div>
-                <div className="border-t border-[#e4e5ec] border-1" />
+                <div className="border-t border-[#e4e5ec] border-1" /> */}
 
                 <div
                   className="flex items-center gap-2 cursor-pointer p-3 rounded"

@@ -1,9 +1,12 @@
 import {
   ADMIN_LOGIN,
   ADMIN_LOGOUT,
+  CHANGE_PASSWORD,
+  DASHBOARD_DETAILS,
   EDIT_PROFILE,
   FETCH_PROFILE,
   UPDATE_PAYPAL,
+  UPDATE_VISIBILITY,
 } from "./APIEndPoints";
 import { deleteMethod, getMethod, postMethod } from "./APIInstance";
 
@@ -43,6 +46,30 @@ export const editAdminProfile = async (data) => {
 export const updatePaypalId = async (data) => {
   try {
     const response = await postMethod(UPDATE_PAYPAL, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Change/update password
+export const updatePassword = async (data) => {
+  try {
+    const response = await postMethod(CHANGE_PASSWORD, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get dashBoard details
+export const getDashBoardDetails = async (data) => {
+  try {
+    const response = await getMethod(DASHBOARD_DETAILS, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Update the visibility
+export const updateVisibility = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_VISIBILITY, data);
     return response;
   } catch (error) {}
 };

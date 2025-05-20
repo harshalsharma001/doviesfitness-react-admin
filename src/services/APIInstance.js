@@ -1,7 +1,7 @@
 import axios from "axios";
 import { STATUS_CODES } from "../utils/statusCodes";
 import { store } from "@/redux/store";
-import { handleLoading } from "@/redux/slices/authSlice";
+import { handleLoading, userLogoutClear } from "@/redux/slices/authSlice";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
@@ -31,17 +31,10 @@ apiInstance.interceptors.request.use(
 apiInstance.interceptors.response.use(
   (response) => {
     store.dispatch(handleLoading(false));
-    const code =
-      response?.data?.status_code ||
-      (response?.data?.status === "fail"
-        ? STATUS_CODES.VALIDATION_ERROR
-        : STATUS_CODES.SUCCESS);
-    if (code === STATUS_CODES.VALIDATION_ERROR) {
-      const msg = response?.data?.message;
-      // Toster(msg, "error");
-    } else if (code !== STATUS_CODES.SUCCESS) {
-      // Toster(t(getErrorMessage(code)), "error");
-      return Promise.reject(response);
+    const code = response?.data.settings?.success;
+    // in case of invalid authentication token
+    if (code === STATUS_CODES.INVALID_TOKEN) {
+      store.dispatch(userLogoutClear());
     }
     return response;
   },

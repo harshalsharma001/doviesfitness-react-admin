@@ -2,33 +2,33 @@ const commonMsg = "Please fill required fields";
 
 export const validationRules = {
   fullName: {
-    required: commonMsg,
+    required: "Please fill full name",
   },
   loginName: {
-    required: commonMsg,
+    required: "Please fill login name",
   },
   email: {
-    required: commonMsg,
+    required: "Please fill email id",
     pattern: {
       value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
       message: "Please fill valid email address",
     },
   },
   oldPassword: {
-    required: commonMsg,
+    required: "Please fill old password",
   },
   newPassword: {
-    required: commonMsg,
+    required: "Please fill new password",
     minLength: {
       value: 6,
       message: "New password must be of minimum 6 characters length",
     },
   },
   confirmPassword: {
-    required: commonMsg,
+    required: "Please fill confirm password",
   },
   paypalId: {
-    required: commonMsg,
+    required: "Please fill paypal id",
   },
   workoutName: {
     required: "Please fill workout name",

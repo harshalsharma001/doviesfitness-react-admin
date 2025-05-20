@@ -1,15 +1,19 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { getDashBoardDetails, updateVisibility } from "@/services/APIClient";
+import { ROUTES } from "@/utils/constants";
+import { SETTINGS } from "@/utils/statusCodes";
 import { Users } from "lucide-react";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { BiHomeAlt } from "react-icons/bi";
 import { CiApple } from "react-icons/ci";
 import { LuUsers } from "react-icons/lu";
 import { VscDeviceCameraVideo } from "react-icons/vsc";
-import { useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
+import toastr from "toastr";
 
 export default function Dashboard() {
-  const userDetails = useSelector((state) => state.auth);
-  console.log(userDetails, "userDetails");
+  const navigate = useNavigate();
+  const [visibility, setVisibility] = useState(true);
 
   const iconArray = [
     <LuUsers className="text-gray-600" size={28} />,
@@ -20,59 +24,105 @@ export default function Dashboard() {
     <BiHomeAlt className="text-gray-600" size={30} />,
     <VscDeviceCameraVideo className="text-gray-600" size={35} />,
   ];
+
   const cardsData = [
     {
       title: "All Users",
-      count: 246,
+      count: "",
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#fa626b",
+      dataKey: "userCount",
     },
     {
       title: "All Exercise",
-      count: 28,
+      count: "",
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#fa626b",
+      dataKey: "exercisesCount",
     },
     {
       title: "Workout",
-      count: 56,
+      count: "",
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#fa626b",
+      dataKey: "workoutCount",
     },
     {
       title: "Workout (Plan)",
-      count: 32,
+      count: "",
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#28afd0",
+      dataKey: "programCount",
     },
     {
       title: "Diet Plan",
-      count: 15,
+      count: "",
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#28afd0",
+      dataKey: "dietPlanCount",
     },
     {
       title: "News feed",
-      count: 27,
+      count: "",
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#28afd0",
+      dataKey: "newsFeedCount",
+      link: ROUTES.NEWS_FEED,
     },
     {
       title: "Stream",
-      count: 20,
+      count: "",
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#28afd0",
+      dataKey: "streamWorkoutCount",
     },
     {
       title: "Exclusive",
       count: "Visibility",
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#28afd0",
+      dataKey: null,
     },
   ].map((card, index) => ({
     ...card,
     icon: iconArray[index % iconArray.length],
   }));
+
+  const [cardsRecords, setCardsRecords] = useState(cardsData);
+
+  useEffect(() => {
+    fetchDashBoardData();
+  }, []);
+
+  const fetchDashBoardData = async () => {
+    try {
+      const response = await getDashBoardDetails();
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const responseData = response?.data;
+        const updatedCards = cardsData.map((config) => ({
+          ...config,
+          count: config.dataKey
+            ? responseData?.[config.dataKey] ?? 0
+            : config.count,
+        }));
+        setCardsRecords(updatedCards);
+      }
+    } catch (error) {}
+  };
+
+  const handleUpdateVisibility = async (e) => {
+    const isChecked = e.target.checked;
+    const formData = new FormData();
+    formData.append("status", isChecked);
+
+    try {
+      const response = await updateVisibility(formData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        setVisibility(isChecked);
+        toastr.success("Status updated successfully!");
+      }
+    } catch (error) {}
+  };
 
   return (
     <div className=" mx-auto ">
@@ -83,16 +133,17 @@ export default function Dashboard() {
         }}
       >
         <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-3  gap-7 ">
-          {cardsData.map((card, index) => (
+          {cardsRecords.map((card, index) => (
             <Card
               key={index}
               className="shadow-md border-0 w-full  transition-transform duration-300 ease-in-out hover:scale-105 hover:shadow-[0_20px_40px_rgba(0,0,0,0.2)]
               active:scale-95"
             >
-              <div className="bg-white h-full w-full">
+              <div className="bg-white h-full w-full cursor-pointer">
                 <CardContent
                   className="p-5 border-t-[3px]"
                   style={{ borderTopColor: card.borderColor }}
+                  onClick={() => card.link && navigate(card.link)}
                 >
                   <div
                     className="text-[1.12rem] font-bold tracking-[0.05rem] font-comfortaa  text-[#464855] text-left mb-7 "
@@ -112,7 +163,11 @@ export default function Dashboard() {
                     </div>
                     {card.count === "Visibility" ? (
                       <label className="switch">
-                        <input type="checkbox" defaultChecked />
+                        <input
+                          type="checkbox"
+                          checked={visibility}
+                          onChange={(e) => handleUpdateVisibility(e)}
+                        />
                         <span className="slider round"></span>
                       </label>
                     ) : (
