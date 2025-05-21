@@ -56,7 +56,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <EditProfile />,
+        element: (
+          <PrivateRoute>
+            <EditProfile />
+          </PrivateRoute>
+        ),
       },
     ],
   },

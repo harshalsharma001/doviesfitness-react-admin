@@ -1,26 +1,45 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { cleanInputSpaces } from "@/utils/constants";
+import { userLogoutClear } from "@/redux/slices/authSlice";
+import { updatePassword } from "@/services/APIClient";
+import { cleanInputSpaces, ROUTES } from "@/utils/constants";
+import { SETTINGS } from "@/utils/statusCodes";
 import { validationRules } from "@/utils/validationRules";
-import React, { useEffect } from "react";
+import React from "react";
 import { useForm } from "react-hook-form";
 import { IoMdCheckmark } from "react-icons/io";
+import { useDispatch } from "react-redux";
+import { useNavigate } from "react-router-dom";
 
 export default function Password() {
   const {
     register,
     handleSubmit,
-    setValue,
     getValues,
+    reset,
     formState: { errors },
   } = useForm();
 
-  useEffect(() => {
-    // setValue("oldPassword", "123456789");
-  }, []);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
-  const onSubmit = (data) => {
-    console.log("Form data:", data);
+  const onSubmit = async (data) => {
+    const { oldPassword, newPassword, confirmPassword } = data;
+    const formData = new FormData();
+
+    formData.append("old_password", oldPassword);
+    formData.append("new_password", newPassword);
+    formData.append("confirm_password", confirmPassword);
+
+    try {
+      const response = await updatePassword(formData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        dispatch(userLogoutClear());
+        navigate(ROUTES.LOGIN);
+      } else {
+        reset();
+      }
+    } catch (error) {}
   };
 
   return (
