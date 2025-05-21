@@ -13,6 +13,9 @@ import { useNavigate } from "react-router-dom";
 import ModalEditExercise from "./ModalEditExercise";
 import { showAlertDelete } from "./AlertDelete";
 import ModalEditExerciseRight from "./ModalEditExerciseRight";
+import { Button } from "@/components/ui/button";
+import { RxCross2 } from "react-icons/rx";
+import { AiOutlineDelete } from "react-icons/ai";
 
 export default function ExerciseLibrary({ editExerciseKey }) {
   const navigate = useNavigate();
@@ -22,7 +25,9 @@ export default function ExerciseLibrary({ editExerciseKey }) {
   const [targetBody, setTargetBody] = useState("");
   const [category, setCategory] = useState("");
   const [tags, setTags] = useState("");
+
   const [selectedIndexes, setSelectedIndexes] = useState([]);
+  // const [selectedExerciseIds, setSelectedExerciseIds] = useState([]);
 
   const [editModalData, setEditModalData] = useState({
     show: false,
@@ -38,40 +43,48 @@ export default function ExerciseLibrary({ editExerciseKey }) {
   };
 
   const [showEditScreen, setShowEditScreen] = useState(false);
-  const categoryData = [
+  const [categoryData, setCategoryData] = useState([
     {
+      exerciseId: 1,
       exerciseImg: ExerciseLibraryImg,
       exercisename: "Abs",
     },
     {
+      exerciseId: 2,
       exerciseImg: ExerciseLibraryImg,
       exercisename: "Back",
     },
     {
+      exerciseId: 3,
       exerciseImg: ExerciseLibraryImg,
       exercisename: "Forearm",
     },
     {
+      exerciseId: 4,
       exerciseImg: ExerciseLibraryImg,
       exercisename: "Chest",
     },
     {
+      exerciseId: 5,
       exerciseImg: ExerciseLibraryImg,
       exercisename: "Triceps",
     },
     {
+      exerciseId: 6,
       exerciseImg: ExerciseLibraryImg,
       exercisename: "Biceps",
     },
     {
+      exerciseId: 7,
       exerciseImg: ExerciseLibraryImg,
       exercisename: "Obliques",
     },
     {
+      exerciseId: 8,
       exerciseImg: ExerciseLibraryImg,
       exercisename: "Quadriceps",
     },
-  ];
+  ]);
   const onChangeLevel = (selectedOption) => {
     setLevel(selectedOption);
   };
@@ -87,6 +100,18 @@ export default function ExerciseLibrary({ editExerciseKey }) {
   const onChangeTags = (selectedOption) => {
     setTags(selectedOption.value);
   };
+  const handleCancel = () => {
+    setSelectedIndexes([]);
+  };
+  const handleDelete = () => {
+    const updatedExercises = categoryData.filter(
+      (exercise) => !selectedIndexes.includes(exercise.exerciseId)
+    );
+    setCategoryData(updatedExercises);
+    setSelectedIndexes([]);
+    console.log("categoryData", categoryData);
+  };
+
   const levels = [
     { value: "selectLevel", label: "Select Level" },
     { value: "basic", label: "Basic" },
@@ -139,16 +164,42 @@ export default function ExerciseLibrary({ editExerciseKey }) {
             >
               Exercise Library
             </div>
-            <button>
-              <div className="flex justify-between items-center hover:brightness-110 transition-all duration-200 bg-[#6967ce] sm:mt-3 text-white font-muli px-[22px] py-[8px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
-                <div>
-                  <FaPlus />
+
+            <div className="flex">
+              {selectedIndexes.length > 0 && (
+                <div className="flex gap-4 mt-4 mr-4">
+                  <Button
+                    className={` !px-6 !py-6  gap-2
+                  text-[#fff] text-[14px] font-semibold bg-[#FA626B]
+                focus:shadow-none hover:bg-[#FA626B] font-comfortaa  rounded`}
+                    onClick={handleDelete}
+                  >
+                    Delete
+                    <AiOutlineDelete />
+                  </Button>
+
+                  <Button
+                    className={` !px-6 !py-6 ml-1 gap-2
+                  text-[#fff] text-[14px] font-semibold bg-[#FDB901]
+                 focus:shadow-none hover:bg-[#FDB901] font-comfortaa  rounded`}
+                    onClick={handleCancel}
+                  >
+                    Cancel
+                    <RxCross2 />
+                  </Button>
                 </div>
-                <div onClick={() => navigate(ROUTES.EXERCISE_ADD)}>
-                  Create New Exercise
+              )}
+              <button>
+                <div className="flex justify-between items-center hover:brightness-110 transition-all duration-200 bg-[#6967ce] sm:mt-3 text-white font-muli px-[22px] py-[8px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
+                  <div>
+                    <FaPlus />
+                  </div>
+                  <div onClick={() => navigate(ROUTES.EXERCISE_ADD)}>
+                    Create New Exercise
+                  </div>
                 </div>
-              </div>
-            </button>
+              </button>
+            </div>
           </div>
 
           <div
@@ -459,11 +510,11 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                     <div
                       onClick={() => {
                         if (selectedIndexes.includes(index)) {
-                          setSelectedIndexes(
-                            selectedIndexes.filter((i) => i !== index)
+                          setSelectedIndexes((prev) =>
+                            prev.filter((i) => i !== index)
                           );
                         } else {
-                          setSelectedIndexes([...selectedIndexes, index]);
+                          setSelectedIndexes((prev) => [...prev, index]);
                         }
                       }}
                       className="ml-3 flex items-center gap-2"
