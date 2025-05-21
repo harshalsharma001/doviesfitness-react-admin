@@ -299,7 +299,11 @@ const Layout = () => {
         className={`${collapsed ? "!w-[55px] !min-w-[55px]" : ""}`}
       >
         <div
-          style={{ display: "flex", flexDirection: "column", height: "100%" }}
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            height: "100%",
+          }}
         >
           <div
             style={{ padding: "0 16px", margin: "14px 0" }}

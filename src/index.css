@@ -248,9 +248,12 @@ button {
 }
 
 .swal-text {
-  @apply text-[16px] text-[#6b6f80] font-normal p-2;
+  @apply text-[16px] text-[#797979] font-extralight p-2;
 }
 
 .swal-ok-button {
   @apply bg-[#8CD4F5] text-white px-8 py-2 hover:bg-[#7ecff4] text-[17px] mt-0;
+}
+.swal-cancel-button {
+  @apply bg-[#C1C1C1] text-white px-8 py-2 hover:bg-[#C1C1C1] text-[17px] mt-0;
 }

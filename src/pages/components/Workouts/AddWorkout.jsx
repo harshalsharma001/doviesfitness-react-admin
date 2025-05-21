@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Select, { components } from "react-select";
 import makeAnimated from "react-select/animated";
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { FiUploadCloud } from "react-icons/fi";
 import { HiOutlinePlusSm } from "react-icons/hi";
 import { LiaCheckSolid } from "react-icons/lia";
@@ -11,7 +11,6 @@ import { MdOutlineArrowDropDown } from "react-icons/md";
 import { Controller, set, useForm } from "react-hook-form";
 import { validationRules } from "@/utils/validationRules";
 import CustomSelect from "../common/CustomSelect";
-import { MdErrorOutline } from "react-icons/md";
 import {
   Dialog,
   DialogContent,
@@ -32,13 +31,13 @@ export default function AddWorkout() {
     register,
     handleSubmit,
     setValue,
-
     formState: { errors },
   } = useForm();
   const onSubmit = (data) => {
     setIsDialogOpen(true);
     console.log("Form data:", data);
   };
+  const debounceTimeout = useRef(null);
   const [selectedImageAs, setSelectedImageAs] = useState("Image");
   const [selectedLevel, setSelectedLevel] = useState("Basic");
   const [selectedAccessLevel, setSelectedAccessLevel] = useState("Subscribers");
@@ -52,7 +51,6 @@ export default function AddWorkout() {
     value: i.toString(),
     label: i.toString(),
   }));
-
   const defaultValue = numbers.find((item) => item.value === "10");
   const defaultValue1 = numbers.find((item) => item.value === "04");
   const defaultValue2 = numbers.find((item) => item.value === "10");
@@ -190,6 +188,19 @@ export default function AddWorkout() {
     { value: "food", label: "Food" },
     { value: "icecake", label: "IceCake" },
   ];
+
+  const handleColorChange = (e) => {
+    const value = e.target.value;
+
+    if (debounceTimeout.current) {
+      clearTimeout(debounceTimeout.current);
+    }
+
+    debounceTimeout.current = setTimeout(() => {
+      setColor(value);
+    }, 5); // adjust delay as needed
+  };
+
   return (
     <div className="mx-auto">
       {/* Header */}
@@ -255,8 +266,8 @@ export default function AddWorkout() {
                       <input
                         type="color"
                         value={color}
-                        onChange={(e) => setColor(e.target.value)}
-                        className="h-17 w-20 rounded border-[#babfc7]  border p-2 ml-10"
+                        onChange={handleColorChange}
+                        className="h-17 w-20 rounded border-[#babfc7] focus:border-[#6967ce] border p-2 ml-10"
                       />
                     )}
                   </div>
@@ -407,11 +418,11 @@ export default function AddWorkout() {
               <Controller
                 name="goodFor"
                 control={control}
-                rules={{ required: "Please fill Good For" }}
+                rules={{ required: "Please select good for" }}
                 render={({ field }) => (
                   <CustomSelect
                     label="Good For"
-                    placeholder="Please Select Good For"
+                    placeholder="Please select good for"
                     isMulti
                     isAstrick
                     options={options}
@@ -429,11 +440,11 @@ export default function AddWorkout() {
               <Controller
                 name="equipment"
                 control={control}
-                rules={{ required: "Please fill Equipment" }}
+                rules={{ required: "Please select equipment" }}
                 render={({ field }) => (
                   <CustomSelect
                     label="Equipment"
-                    placeholder="Please Select Equipment"
+                    placeholder="Please select equipment"
                     isMulti
                     isAstrick
                     options={options}
@@ -451,12 +462,12 @@ export default function AddWorkout() {
               <Controller
                 name="workoutGroup"
                 control={control}
-                rules={{ required: "Please fill Workout Group" }}
+                rules={{ required: "Please select workout group" }}
                 render={({ field, fieldState }) => (
                   <div>
                     <CustomSelect
                       label="Workout Group"
-                      placeholder="Please select Workout Group"
+                      placeholder="Please select workout group"
                       isMulti
                       isAstrick
                       options={field.value?.length >= 1 ? [] : options}
@@ -609,7 +620,7 @@ export default function AddWorkout() {
                     <label
                       key={Notification}
                       className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
-         font-muli"
+                       font-muli"
                     >
                       <input
                         type="radio"
@@ -680,7 +691,7 @@ export default function AddWorkout() {
               <Controller
                 name="createdBy"
                 control={control}
-                rules={{ required: "Please fill Created By" }}
+                rules={{ required: "Please select created by" }}
                 render={({ field }) => (
                   <CustomSelect
                     label="Created By"
@@ -898,7 +909,7 @@ export default function AddWorkout() {
                   <label
                     key={workoutType}
                     className="flex items-center space-x-1 cursor-pointer  text-[#2b335e] text-[14px] font-normal
-         font-muli"
+                    font-muli"
                   >
                     <input
                       type="radio"

@@ -31,6 +31,9 @@ export const validationRules = {
     required: commonMsg,
   },
   workoutName: {
-    required: "Please fill Workout Name",
+    required: "Please fill workout name",
+  },
+  categoryName: {
+    required: "Please fill exercise category",
   },
 };

@@ -6,12 +6,14 @@ import { Button } from "@/components/ui/button";
 import { RxCross2 } from "react-icons/rx";
 import { LiaCheckSolid } from "react-icons/lia";
 import CustomSelect from "../common/CustomSelect";
+import ModalExerciseCategory from "./ModalExerciseCategory";
 
 export default function AddExercise() {
   const [selectedLevel, setSelectedLevel] = useState("Basic");
   const [selectedAccessLevel, setSelectedAccessLevel] = useState("Subscribers");
   const [selectedStatus, setSelectedStatus] = useState("Active");
   const [selectedNotification, setSelectedNotification] = useState("No");
+
   const handleLevelChange = (e) => {
     setSelectedLevel(e.target.value);
   };
@@ -71,7 +73,7 @@ export default function AddExercise() {
         style={{ minHeight: "400px" }}
       > */}
       <div
-        className="bg-[#fff] rounded shadow-xl p-6 -mt-10 mx-6 flex flex-col md:justify-between lg:justify-between sm:flex-row"
+        className="bg-[#fff] rounded shadow-xl p-6 -mt-10 mx-6 flex flex-col md:justify-between lg:justify-between sm:flex-row "
         style={{ minHeight: "450px" }}
       >
         {/* Upload Box */}
@@ -107,7 +109,7 @@ export default function AddExercise() {
       </div>
 
       <div className="bg-[#fff] rounded shadow-xl  p-6 my-5  mx-6 ">
-        <div className="grid grid-cols-12 gap-x-12 gap-y-4">
+        <div className="grid grid-cols-12 md:gap-x-12 lg:gap-x-12 gap-y-4">
           <div className="col-span-12 lg:col-span-5">
             <div>
               <div
@@ -135,12 +137,10 @@ export default function AddExercise() {
                 Description{" "}
               </div>
               <textarea
+                className="w-full border-[1px] border-solid rounded mt-2 p-2 min-h-[60px] focus:border-[#6967ce] focus:outline-none placeholder:text-[#9CA3AF]"
                 id="description"
-                placeholder=""
-                className="pl-5 py-2 w-full border-[#cacfe7] mt-2 rounded text-sm
-    text-[#3b4781] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none
-    resize-none overflow-y-auto h-12"
-                rows={3} // Start with 3 lines of height
+                placeholder="Enter description"
+                rows="4"
               />
               {/* {errors.username && (
           <p className="text-[#fa626b] text-sm mt-1">
