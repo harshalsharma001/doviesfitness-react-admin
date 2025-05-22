@@ -6,7 +6,7 @@ import CustomSelect from "../common/CustomSelect";
 import CropperModal from "../common/CropperModal";
 import { showAlert } from "@/utils/sweetAlert";
 
-export default function ImageType() {
+export default function ImageType({ handleCreateFeed, setCallChildFunction }) {
   const [options, setOptions] = useState({
     type: "square",
     allowComment: "Yes",
@@ -34,8 +34,10 @@ export default function ImageType() {
   const [selected, setSelected] = useState([]);
   const fileInputRef = useRef(null);
   const [imageSrc, setImageSrc] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
   const [aspectRatio, setAspectRatio] = useState(1 / 1);
   const [selectError, setSelectError] = useState("");
+  const [descText, setDescText] = useState("");
 
   const createdOptions = [
     { value: "fruit", label: "3fitstyle" },
@@ -101,13 +103,14 @@ export default function ImageType() {
 
   const handleCropDone = async (file, url) => {
     setImageSrc(url);
+    setImageFile(file);
     setShowCropper(() => ({
       show: false,
       imageSrc: "",
     }));
   };
 
-  const handleAddFeed = () => {
+  const handleAddFeed = async () => {
     if (!imageSrc) {
       showAlert({
         title: "Oops!",
@@ -120,8 +123,26 @@ export default function ImageType() {
       setSelectError("Please select creator");
       return;
     }
-    alert("all done...");
+    // setCallChildFunction(() => childFunction);
+
+    handleCreateFeed({ ...options, descText, imageFile, contentType: "image" });
   };
+
+  // const childFunction = () => {
+  //   console.log("Child function called from parent!");
+  //   setOptions({
+  //     type: "square",
+  //     allowComment: "Yes",
+  //     newTag: "Yes",
+  //     allowNotification: "Yes",
+  //     featured: "Yes",
+  //   });
+  //   setImageSrc(null);
+  // };
+
+  // useEffect(() => {
+  //   setChildFunction(() => childFunction);
+  // }, [setChildFunction]);
 
   return (
     <>
@@ -290,6 +311,8 @@ export default function ImageType() {
                 <textarea
                   className="w-full border rounded p-2 min-h-[60px] focus:border-[#6967ce] focus:outline-none"
                   placeholder="Description"
+                  value={descText}
+                  onChange={(e) => setDescText(e.target.value)}
                   rows="4"
                 />
               </div>

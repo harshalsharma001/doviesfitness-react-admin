@@ -3,9 +3,46 @@ import { FiImage } from "react-icons/fi";
 import { FiVideo } from "react-icons/fi";
 import ImageType from "./ImageType";
 import VideoType from "./VideoType";
+import { createNewFeed } from "@/services/APIClient";
+import toastr from "toastr";
+import { SETTINGS } from "@/utils/statusCodes";
 
 export default function addfeed() {
   const [activeFeed, setActiveFeed] = useState("");
+  // const [callChildFunction, setCallChildFunction] = useState(null);
+
+  const handleCreateFeed = async (options) => {
+    const formData = new FormData();
+
+    formData.append("contentType", options.contentType);
+
+    if (options.contentType == "image") {
+      formData.append("vImage", options.imageFile);
+    } else {
+      formData.append("vVideo", options.videoFile);
+      formData.append("vThumbnail", options.imageFile);
+    }
+
+    formData.append(
+      "contentSizeType",
+      options.type == "square" ? "Small" : "Large"
+    );
+    formData.append("description", options.descText);
+    formData.append("featured", options.featured);
+    formData.append("allowNotification", options.allowNotification);
+    formData.append("allowComment", options.allowComment);
+    formData.append("displayNewTag", options.newTag);
+    formData.append("createdBy", "");
+
+    try {
+      const response = await createNewFeed(formData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        // callChildFunction();
+      }
+    } catch (error) {}
+  };
+
   return (
     <>
       <div
@@ -56,8 +93,15 @@ export default function addfeed() {
           </div>
         </>
       )}
-      {activeFeed == "image" && <ImageType />}
-      {activeFeed == "video" && <VideoType />}
+      {activeFeed == "image" && (
+        <ImageType
+          handleCreateFeed={handleCreateFeed}
+          // setCallChildFunction={setCallChildFunction}
+        />
+      )}
+      {activeFeed == "video" && (
+        <VideoType handleCreateFeed={handleCreateFeed} />
+      )}
     </>
   );
 }

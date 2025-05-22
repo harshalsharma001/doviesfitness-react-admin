@@ -10,6 +10,7 @@ import { useForm } from "react-hook-form";
 import { IoMdCheckmark } from "react-icons/io";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
+import toastr from "toastr";
 
 export default function Password() {
   const {
@@ -34,6 +35,7 @@ export default function Password() {
     try {
       const response = await updatePassword(formData);
       if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
         dispatch(userLogoutClear());
         navigate(ROUTES.LOGIN);
       } else {

@@ -60,6 +60,11 @@ const Layout = () => {
       "& .ps-submenu-expand-icon": {
         color: open || active ? "#fa626b" : undefined,
       },
+
+      "& .ps-menu-icon": {
+        width: "40px",
+      },
+
       ...(level === 0 && {
         "&:hover": {
           color: "#fa626b",
@@ -93,6 +98,7 @@ const Layout = () => {
           },
           "& .ps-menu-icon": {
             boxShadow: "0 0 20px rgba(253, 99, 107, .3)", // red shadow
+            width: "40px",
           },
         }),
 
@@ -110,6 +116,7 @@ const Layout = () => {
           },
           "& .ps-menu-icon": {
             boxShadow: "0 0 20px rgba(253, 99, 107, .3)", // red shadow
+            width: "40px",
           },
         }),
 
@@ -162,7 +169,7 @@ const Layout = () => {
             suffix={item.suffix}
             icon={
               <div
-                className="rounded-[4px] h-[35px] w-[35px] flex justify-center items-center text-black bg-white"
+                className="rounded-[4px] h-[40px] w-[40px] flex justify-center items-center text-black bg-white"
                 style={{ boxShadow: "0 0 10px rgba(0, 0, 0, 0.15)" }}
               >
                 {item.icon}
@@ -170,7 +177,7 @@ const Layout = () => {
             }
             style={{
               gap: "10px",
-              margin: "6px 0px",
+              padding: "32px 18px",
               background: `${activePath ? "#f0f0f0" : ""}`,
             }}
             open={openSubMenu === item.label}
@@ -196,7 +203,7 @@ const Layout = () => {
           icon={
             item.icon && (
               <div
-                className="rounded-[4px] h-[35px] w-[35px] flex justify-center items-center text-black bg-white"
+                className="rounded-[4px] h-[40px] w-[40px] flex justify-center items-center text-black bg-white"
                 style={{ boxShadow: "0 0 10px rgba(0, 0, 0, 0.15)" }}
               >
                 {item.icon}
@@ -205,7 +212,7 @@ const Layout = () => {
           }
           style={{
             gap: "10px",
-            margin: "0px 0px",
+            padding: `${ROUTES.DASHBOARD == item.link && "32px 18px"}`,
             display: "flex",
             background: `${
               ROUTES.DASHBOARD == pathname && activePath ? "#f0f0f0" : ""
@@ -250,7 +257,7 @@ const Layout = () => {
                   item.link == ROUTES.DASHBOARD && navigate(item.link);
                 }}
               >
-                <div className="rounded-[4px] h-[38px] w-[35px] flex justify-center items-center font-bold">
+                <div className="rounded-[4px] h-[40px] w-[35px] flex justify-center items-center font-bold">
                   {item.icon}
                 </div>
               </div>
@@ -307,11 +314,14 @@ const Layout = () => {
         >
           <div
             style={{ padding: "0 16px", margin: "14px 0" }}
-            className={`${collapsed ? "!px-[12px] !py-0" : ""}`}
+            className={`${collapsed ? "!px-[8px] !py-0" : ""}`}
           >
             <div className="flex items-center pt-[6px] text-[19px] text-[#464855] cursor-pointer font-comfortaa justify-between">
-              <div className="flex items-center gap-2">
-                <img src={logo} className="h-[32px] w-[32px]" />
+              <div
+                className="flex items-center gap-2"
+                onClick={() => navigate(ROUTES.DASHBOARD)}
+              >
+                <img src={logo} className="h-[36px] w-[36px] object-contain" />
                 {!collapsed && (
                   <div>
                     <span className="font-bold text-[18px]">Dovies</span>{" "}
