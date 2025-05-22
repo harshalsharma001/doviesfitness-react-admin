@@ -3,6 +3,7 @@ import {
   ADMIN_LOGIN,
   ADMIN_LOGOUT,
   CHANGE_PASSWORD,
+  CREATE_EXERCISE,
   DASHBOARD_DETAILS,
   EDIT_PROFILE,
   FETCH_PROFILE,
@@ -79,6 +80,14 @@ export const updateVisibility = async (data) => {
 export const createNewFeed = async (data) => {
   try {
     const response = await postMethod(ADD_FEED_CONTENT, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add exercise
+export const addExercise = async (data) => {
+  try {
+    const response = await postMethod(CREATE_EXERCISE, data);
     return response;
   } catch (error) {}
 };

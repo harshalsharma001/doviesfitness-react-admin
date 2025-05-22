@@ -15,6 +15,7 @@ export const ROUTES = {
   QUICK_VIEW_EXERCISE_LIBRARY: "/exercise/quickviewexerciselibrary",
   MASTERS_GUESTS: "/masters/guests",
   MASTERS_TAGS: "/masters/tags",
+  EQUIPMENT_MASTER: "/masters/equipmentmaster",
 };
 
 export const cleanInputSpaces = (e) => {

@@ -20,6 +20,8 @@ import EditExerciseLibrary from "@/pages/components/exercise/EditExerciseLibrary
 import QuickViewExerciseLibrary from "@/pages/components/exercise/QuickViewExerciseLibrary";
 import Guests from "@/pages/components/masters/createdBy/Guests";
 import Tags from "@/pages/components/masters/tags/Tags";
+import EquipmentMaster from "@/pages/components/masters/EquipmentMaster";
+
 const routes = [
   {
     path: ROUTES.HOME,
@@ -158,6 +160,7 @@ const routes = [
   },
   {
     path: ROUTES.MASTERS_GUESTS,
+
     element: <Layout />,
     children: [
       {
@@ -167,12 +170,13 @@ const routes = [
     ],
   },
   {
-    path: ROUTES.MASTERS_TAGS,
+    path: ROUTES.EQUIPMENT_MASTER,
     element: <Layout />,
     children: [
       {
         index: true,
         element: <Tags />,
+        element: <EquipmentMaster />,
       },
     ],
   },
