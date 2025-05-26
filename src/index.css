@@ -252,7 +252,7 @@ button {
 }
 
 .swal-ok-button {
-  @apply bg-[#8CD4F5] text-white px-8 py-2 hover:bg-[#7ecff4] text-[17px] mt-0;
+  @apply bg-[#8CD4F5] text-white px-8 py-2 hover:bg-[#7ecff4] text-[17px] mt-0 pointer-events-auto;
 }
 .swal-cancel-button {
   @apply bg-[#C1C1C1] text-white px-8 py-2 hover:bg-[#C1C1C1] text-[17px] mt-0;
@@ -261,4 +261,13 @@ button {
 /*remove box shadow on hover toastr*/
 #toast-container > .toast:hover {
   box-shadow: none;
+}
+
+.tableCommon th {
+  border: 1px solid #3c4244;
+}
+
+.tableCommon td {
+  border: 1px solid #e3ebf3;
+  border-bottom: 1px solid transparent !important;
 }

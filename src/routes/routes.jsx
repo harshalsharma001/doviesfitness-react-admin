@@ -18,6 +18,8 @@ import PublicRoute from "./wrapper/PublicRoute";
 import ExerciseLibrary from "@/pages/components/exercise/ExerciseLibrary";
 import EditExerciseLibrary from "@/pages/components/exercise/EditExerciseLibrary";
 import QuickViewExerciseLibrary from "@/pages/components/exercise/QuickViewExerciseLibrary";
+import Guests from "@/pages/components/masters/createdBy/Guests";
+import Tags from "@/pages/components/masters/tags/Tags";
 const routes = [
   {
     path: ROUTES.HOME,
@@ -144,7 +146,6 @@ const routes = [
       },
     ],
   },
-
   {
     path: ROUTES.QUICK_VIEW_EXERCISE_LIBRARY,
     element: <Layout />,
@@ -152,6 +153,26 @@ const routes = [
       {
         index: true,
         element: <QuickViewExerciseLibrary />,
+      },
+    ],
+  },
+  {
+    path: ROUTES.MASTERS_GUESTS,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <Guests />,
+      },
+    ],
+  },
+  {
+    path: ROUTES.MASTERS_TAGS,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <Tags />,
       },
     ],
   },
