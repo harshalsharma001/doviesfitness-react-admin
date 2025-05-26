@@ -1,4 +1,5 @@
 import {
+  ADD_FEED_CONTENT,
   ADMIN_LOGIN,
   ADMIN_LOGOUT,
   CHANGE_PASSWORD,
@@ -70,6 +71,14 @@ export const getDashBoardDetails = async (data) => {
 export const updateVisibility = async (data) => {
   try {
     const response = await postMethod(UPDATE_VISIBILITY, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Create new feed
+export const createNewFeed = async (data) => {
+  try {
+    const response = await postMethod(ADD_FEED_CONTENT, data);
     return response;
   } catch (error) {}
 };

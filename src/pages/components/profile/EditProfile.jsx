@@ -18,6 +18,7 @@ import {
 import { SETTINGS } from "@/utils/statusCodes";
 import { handlelogin } from "@/redux/slices/authSlice";
 import { useDispatch, useSelector } from "react-redux";
+import toastr from "toastr";
 
 export default function EditProfile() {
   const {
@@ -77,6 +78,7 @@ export default function EditProfile() {
     try {
       const response = await editAdminProfile(formData);
       if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
         setImageBinary(null);
         fetchProfileData();
       }
@@ -87,11 +89,12 @@ export default function EditProfile() {
     const { paypalId } = data;
     const formData = new FormData();
 
-    formData.append("vPaypalId", paypalId);
+    formData.append("paypalId", paypalId);
 
     try {
       const response = await updatePaypalId(formData);
       if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
         fetchProfileData();
       }
     } catch (error) {}

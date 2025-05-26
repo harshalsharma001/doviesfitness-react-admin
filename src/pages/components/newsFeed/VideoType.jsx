@@ -11,8 +11,9 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { showAlert } from "@/utils/sweetAlert";
 
-export default function VideoType() {
+export default function VideoType({ handleCreateFeed }) {
   const [options, setOptions] = useState({
     type: "square",
     allowComment: "Yes",
@@ -26,11 +27,15 @@ export default function VideoType() {
   }, [options.type]);
 
   const [selected, setSelected] = useState([]);
+  const [selectError, setSelectError] = useState("");
   const fileInputRef = useRef(null);
   const fileInputThumbRef = useRef(null);
   const [videoSrc, setVideoSrc] = useState(null);
+  const [videoFile, setVideoFile] = useState(null);
   const [thumbSrc, setThumbSrc] = useState(null);
+  const [thumbFile, setThumbFile] = useState(null);
   const [thumbnails, setThumbnails] = useState([]);
+  const [descText, setDescText] = useState("");
 
   const createdOptions = [
     { value: "fruit", label: "3fitstyle" },
@@ -40,9 +45,17 @@ export default function VideoType() {
     { value: "food", label: "Doviesfitness" },
   ];
 
+  useEffect(() => {
+    if (thumbnails.length) {
+      setThumbSrc(thumbnails[0].imageSrc);
+      setThumbFile(thumbnails[0].file);
+    }
+  }, [thumbnails]);
+
   const handleVideoChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setVideoFile(file);
 
     const videoURL = URL.createObjectURL(file);
     const video = document.createElement("video");
@@ -61,7 +74,7 @@ export default function VideoType() {
       // Calculate how many thumbnails we'll generate
       const totalThumbnails = Math.floor(duration / interval);
 
-      const generateThumbnail = (time) =>
+      const generateThumbnail = (time, index) =>
         new Promise((resolve) => {
           video.currentTime = time;
           video.onseeked = () => {
@@ -70,7 +83,15 @@ export default function VideoType() {
             canvas.height = video.videoHeight;
             const ctx = canvas.getContext("2d");
             ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/png"));
+            // resolve(canvas.toDataURL("image/png"));
+            canvas.toBlob((blob) => {
+              resolve({
+                imageSrc: canvas.toDataURL("image/png"),
+                file: new File([blob], `thumb_${index}.png`, {
+                  type: "image/png",
+                }),
+              });
+            }, "image/png");
           };
         });
 
@@ -92,6 +113,7 @@ export default function VideoType() {
   const handleThumbChange = (e) => {
     const file = e.target.files?.[0];
     if (file) {
+      setThumbFile(file);
       const reader = new FileReader();
       reader.onload = (event) => {
         setThumbSrc(event.target.result); // Set base64 preview
@@ -104,6 +126,29 @@ export default function VideoType() {
     setVideoSrc(null);
     setThumbSrc(null);
     setThumbnails([]);
+  };
+
+  const handleAddFeed = async () => {
+    if (!videoSrc) {
+      showAlert({
+        title: "Oops!",
+        text: "Please Select Video",
+        icon: "error",
+      });
+      return;
+    }
+    if (!selected || selected.length === 0) {
+      setSelectError("Please select creator");
+      return;
+    }
+
+    handleCreateFeed({
+      ...options,
+      descText,
+      videoFile,
+      imageFile: thumbFile,
+      contentType: "video",
+    });
   };
 
   return (
@@ -237,9 +282,13 @@ export default function VideoType() {
                 {thumbnails.map((thumb, index) => (
                   <CarouselItem key={index} className="flex-none">
                     <img
-                      src={thumb}
+                      src={thumb.imageSrc}
                       alt={`Thumbnail ${index}`}
                       className="w-[110px] h-auto aspect-[1/1] border-1 rounded border-black p-0.5 object-cover cursor-pointer"
+                      onClick={() => {
+                        setThumbSrc(thumb.imageSrc);
+                        setThumbFile(thumb.file);
+                      }}
                     />
                   </CarouselItem>
                 ))}
@@ -320,11 +369,13 @@ export default function VideoType() {
                 options={selected.length >= 1 ? [] : createdOptions}
                 value={selected}
                 onChange={(selectedOptions) => {
-                  setSelected(
-                    Array.isArray(selectedOptions)
-                      ? selectedOptions.slice(0, 1)
-                      : [selectedOptions]
-                  );
+                  const value = Array.isArray(selectedOptions)
+                    ? selectedOptions.slice(0, 1)
+                    : [selectedOptions];
+
+                  setSelected(value);
+                  // ✅ Clear error on selection
+                  if (value.length > 0) setSelectError("");
                 }}
                 noOptionsMessage={() =>
                   selected.length >= 1
@@ -332,6 +383,9 @@ export default function VideoType() {
                     : "No options"
                 }
               />
+              {selectError && (
+                <p className="text-sm text-red-500 mt-1">{selectError}</p>
+              )}
             </div>
 
             <div>
@@ -341,12 +395,17 @@ export default function VideoType() {
               <textarea
                 className="w-full border rounded p-2 min-h-[60px] focus:border-[#6967ce] focus:outline-none placeholder:text-[#9CA3AF]"
                 placeholder="Description"
+                value={descText}
+                onChange={(e) => setDescText(e.target.value)}
                 rows="4"
               />
             </div>
 
             <div className="flex gap-2 mt-4 font-muli text-[14px] text-[#fff] font-semibold">
-              <button className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
+              <button
+                className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer"
+                onClick={handleAddFeed}
+              >
                 Save <IoMdCheckmark size={22} />
               </button>
               <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">

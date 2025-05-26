@@ -6,3 +6,4 @@ export const UPDATE_PAYPAL = `webservice_v2/admin/updatePaypalId`;
 export const CHANGE_PASSWORD = `webservice_v2/admin/changePassword`;
 export const DASHBOARD_DETAILS = `webservice_v2/admin/dashboard_details`;
 export const UPDATE_VISIBILITY = `webservice_v2/admin/updateVisibility`;
+export const ADD_FEED_CONTENT = `webservice_v2/admin/addFeedContent`;

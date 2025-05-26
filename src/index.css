@@ -197,8 +197,8 @@ i {
 .switch {
   position: relative;
   display: inline-block;
-  width: 46px;
-  height: 24px;
+  width: 60px;
+  height: 34px;
 }
 
 .switch input {
@@ -222,10 +222,10 @@ i {
 .slider:before {
   position: absolute;
   content: "";
-  height: 18px;
-  width: 18px;
-  left: 3px;
-  bottom: 3px;
+  height: 26px;
+  width: 26px;
+  left: 8px;
+  bottom: 4px;
   background-color: white;
   transition: 0.4s;
   border-radius: 50%;
@@ -256,4 +256,9 @@ button {
 }
 .swal-cancel-button {
   @apply bg-[#C1C1C1] text-white px-8 py-2 hover:bg-[#C1C1C1] text-[17px] mt-0;
+}
+
+/*remove box shadow on hover toastr*/
+#toast-container > .toast:hover {
+  box-shadow: none;
 }
