@@ -1,67 +1,61 @@
 import { Button } from "@/components/ui/button";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa6";
+import ModalEditExercise from "../exercise/ModalEditExercise";
+import { BiEdit } from "react-icons/bi";
+import {
+  handleAddEquipmentMaster,
+  handleFetchEquipmentData,
+} from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
 
 export default function EquipmentMaster() {
-  const equipmentData = [
-    {
-      id: 1,
-      name: "AB ROLLER",
-      addedDate: "17 Oct, 2021",
-      modifiedDate: "29 Feb, 2024",
-      status: "Active",
-    },
-    {
-      id: 2,
-      name: "ABDOMINAL BENCH",
-      addedDate: "23 Nov, 2018",
-      modifiedDate: "29 Nov, 2018",
-      status: "Active",
-    },
-    {
-      id: 3,
-      name: "ABDOMINAL BENCH",
-      addedDate: "23 Nov, 2018",
-      modifiedDate: "29 Nov, 2018",
-      status: "Active",
-    },
-    {
-      id: 4,
-      name: "ABDOMINAL BENCH",
-      addedDate: "23 Nov, 2018",
-      modifiedDate: "29 Nov, 2018",
-      status: "Active",
-    },
-    {
-      id: 5,
-      name: "ABDOMINAL BENCH",
-      addedDate: "23 Nov, 2018",
-      modifiedDate: "29 Nov, 2018",
-      status: "Active",
-    },
-    {
-      id: 6,
-      name: "ABDOMINAL BENCH",
-      addedDate: "23 Nov, 2018",
-      modifiedDate: "29 Nov, 2018",
-      status: "Active",
-    },
-    {
-      id: 7,
-      name: "ABDOMINAL BENCH",
-      addedDate: "23 Nov, 2018",
-      modifiedDate: "29 Nov, 2018",
-      status: "Active",
-    },
-    {
-      id: 8,
-      name: "ABDOMINAL BENCH",
-      addedDate: "23 Nov, 2018",
-      modifiedDate: "29 Nov, 2018",
-      status: "Active",
-    },
-  ];
+  const [equipmentList, setEquipmentList] = useState([]);
+  const [formValues, setFormValues] = useState({
+    name: "",
+    status: "Active",
+  });
+  console.log("hello", equipmentList);
+
+  useEffect(() => {
+    getEquipmentData();
+  }, []);
+
+  const getEquipmentData = async () => {
+    try {
+      const response = await handleFetchEquipmentData();
+      console.log("API Response:", response);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const rawList = response?.settings?.data?.listing || [];
+        console.log("Raw List:", rawList);
+        setEquipmentList(rawList);
+      }
+    } catch (error) {}
+  };
+  const handleEditClick = () => {
+    setEditModalData({
+      show: true,
+      key: "editEquipmentMaster",
+    });
+    setFormValues({
+      name: item.equipmentName,
+      status: item.status,
+    });
+  };
+  const addEquipmentData = async () => {
+    try {
+      const response = await handleAddEquipmentMaster();
+      console.log("API Response:", response);
+      if (response?.settings?.success == SETTINGS.ONE) {
+      }
+    } catch (error) {}
+  };
+  const [editModalData, setEditModalData] = useState({
+    show: false,
+    key: null,
+  });
+
   return (
     <div className="mx-auto">
       {/* Header */}
@@ -78,7 +72,11 @@ export default function EquipmentMaster() {
           Equipment Master
         </div>
         <div className="justify-end flex ">
-          <button onClick={() => setShowModal(true)}>
+          <button
+            onClick={() =>
+              setEditModalData({ show: true, key: "equipmentMaster" })
+            }
+          >
             <div className="flex justify-between items-center bg-[#6967ce]  text-white font-muli px-[22px] py-[8px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
               <div>
                 <FaPlus />
@@ -105,13 +103,13 @@ export default function EquipmentMaster() {
           boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
         }}
       >
-        <table className="min-w-full text-left text-sm border  border-collapse">
+        <table className="min-w-full text-left text-sm  border border-[#e3ebf3] border-collapse">
           <thead
             className="bg-[#2A2E30] text-[#F9FAFD] font-muli  "
             style={{ fontSize: "14px" }}
           >
-            <tr>
-              <th className="p-1 border-r border-[#E5E7EB]">
+            <tr className="divide-x divide-[#3c4244]">
+              <th className="p-1 ">
                 <input type="checkbox" />
               </th>
               <th className="p-1">Equipment Master Name</th>
@@ -122,33 +120,66 @@ export default function EquipmentMaster() {
             </tr>
           </thead>
           <tbody>
-            {equipmentData.map((item) => (
+            {equipmentList.map((item) => (
               <tr
                 key={item.id}
-                className=" text-[#6B6F80] font-muli "
-                style={{ fontSize: "14px", fontWeight: 400 }}
+                className=" text-[#6B6F80] font-muli group divide-x divide-[#e3ebf3]"
+                style={{
+                  fontSize: "14px",
+                  fontWeight: 400,
+                }}
               >
-                <td className="p-1">
+                <td className="!p-1">
                   <input type="checkbox" />
                 </td>
-                <td className="p-1">{item.name}</td>
-                <td className="p-1">{item.addedDate}</td>
-                <td className="p-1">{item.modifiedDate}</td>
-                <td className="p-1">
+                <td className="!p-1">{item.vEquipmentName}</td>
+                <td className="!p-1">
+                  {(() => {
+                    const date = new Date(item.dtAddedDate);
+                    const day = date.getDate().toString().padStart(2, "0");
+                    const month = date.toLocaleString("en-US", {
+                      month: "short",
+                    });
+                    const year = date.getFullYear();
+                    return `${day} ${month}, ${year}`;
+                  })()}
+                </td>
+
+                <td className="!p-1">
+                  {(() => {
+                    const date = new Date(item.dtModifiedDate);
+                    const day = date.getDate().toString().padStart(2, "0");
+                    const month = date.toLocaleString("en-US", {
+                      month: "short",
+                    });
+                    const year = date.getFullYear();
+                    return `${day} ${month}, ${year}`;
+                  })()}
+                </td>
+                <td className="!p-1">
                   <span
-                    className="bg-[#5ED84F] text-[#ffffff] p-1 rounded font-muli"
+                    className="bg-[#5ED84F] text-[#ffffff] !p-1 rounded font-muli"
                     style={{ fontSize: "11px" }}
                   >
-                    {item.status}
+                    {item.eStatus}
                   </span>
                 </td>
-                <td className="p-3">
-                  <button className=" hover:underline text-lg"></button>
+                <td className="p-2 ">
+                  <BiEdit
+                    onClick={handleEditClick}
+                    size={20}
+                    className="text-[#6B6F80] opacity-0 group-hover:opacity-100"
+                  />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        <ModalEditExercise
+          showModal={editModalData.show}
+          setShowModal={(show) => setEditModalData({ ...editModalData, show })}
+          editKey={editModalData.key}
+        />
       </div>
     </div>
   );

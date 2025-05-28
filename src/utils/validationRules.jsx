@@ -48,4 +48,7 @@ export const validationRules = {
   exerciseName: {
     required: "Please fill exercise name",
   },
+  equipmentMasterName: {
+    required: "Please fill equipment master name",
+  },
 };

@@ -175,8 +175,17 @@ const routes = [
     children: [
       {
         index: true,
-        element: <Tags />,
         element: <EquipmentMaster />,
+      },
+    ],
+  },
+  {
+    path: ROUTES.MASTERS_TAGS,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: <Tags />,
       },
     ],
   },

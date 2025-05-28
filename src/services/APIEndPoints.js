@@ -10,3 +10,5 @@ export const DASHBOARD_DETAILS = `${ADMIN_BASE}/dashboard_details`;
 export const UPDATE_VISIBILITY = `${ADMIN_BASE}/updateVisibility`;
 export const CREATE_EXERCISE = `${ADMIN_BASE}/createExercise_post`;
 export const ADD_FEED_CONTENT = `${ADMIN_BASE}/addFeedContent`;
+export const EQUIPMENT_MASTER_LIST = `${ADMIN_BASE}/equipmentMasterList`;
+export const ADD_EQUIPMENT_MASTER = `${ADMIN_BASE}/addEquipment_post`;

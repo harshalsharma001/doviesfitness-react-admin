@@ -6,16 +6,41 @@ import { Button } from "@/components/ui/button";
 import { RxCross2 } from "react-icons/rx";
 import { LiaCheckSolid } from "react-icons/lia";
 import CustomSelect from "../common/CustomSelect";
-import { addExercise } from "@/services/APIClient";
+import { addExercise, handleFetchEquipmentData } from "@/services/APIClient";
 import { Controller, useForm } from "react-hook-form";
 import { validationRules } from "@/utils/validationRules";
 import { cleanInputSpaces } from "@/utils/constants";
+import { SETTINGS } from "@/utils/statusCodes";
+import { useEffect } from "react";
 
 export default function AddExercise() {
   const [selectedLevel, setSelectedLevel] = useState("Basic");
   const [selectedAccessLevel, setSelectedAccessLevel] = useState("Subscribers");
   const [selectedStatus, setSelectedStatus] = useState("Active");
   const [selectedNotification, setSelectedNotification] = useState("No");
+
+  const [equipmentList, setEquipmentList] = useState([]);
+  console.log("hello", equipmentList);
+
+  useEffect(() => {
+    getEquipmentData();
+  }, []);
+
+  const getEquipmentData = async () => {
+    try {
+      const response = await handleFetchEquipmentData();
+      console.log("API Response:", response);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const rawList = response?.settings?.data?.listing || [];
+        console.log("Raw List:", rawList);
+        const formatted = rawList.map((item) => ({
+          label: item.vEquipmentName,
+          value: item.iEquipmentMasterId,
+        }));
+        setEquipmentList(formatted);
+      }
+    } catch (error) {}
+  };
 
   const handleLevelChange = (e) => {
     setSelectedLevel(e.target.value);
@@ -400,11 +425,11 @@ export default function AddExercise() {
                         <CustomSelect
                           label="Equipment"
                           placeholder="Please Select Equipment"
-                          options={equipment}
+                          options={equipmentList}
                           isMulti
                           hideSelectedOptions={false}
                           isAstrick
-                          value={field.value}
+                          value={field?.value?.vEquipmentName}
                           onChange={field.onChange}
                           onBlur={field.onBlur}
                         />
