@@ -15,8 +15,13 @@ import { RxCross2 } from "react-icons/rx";
 import { showAlert } from "@/utils/sweetAlert";
 import { addGuestMasters } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
+import toastr from "toastr";
 
-export default function GuestModal({ guestModal, setGuestModal }) {
+export default function GuestModal({
+  guestModal,
+  setGuestModal,
+  guestMasters,
+}) {
   const {
     control,
     register,
@@ -41,6 +46,7 @@ export default function GuestModal({ guestModal, setGuestModal }) {
 
   const handleCloseModal = () => {
     setGuestModal((pre) => ({ ...pre, show: false, isEdit: false }));
+    setImageSrc(null);
     reset();
   };
 
@@ -157,13 +163,16 @@ export default function GuestModal({ guestModal, setGuestModal }) {
     const formaData = new FormData();
     formaData.append("vGuestName", data.guestName);
     formaData.append("vSubTitle", data.subTitle);
-    formaData.append("eUsername", isActive);
-    formaData.append("eSocialMediaType", isActive);
+    formaData.append("eStatus", isActive ? "Active" : "Inactive");
+    formaData.append("eUsername", "");
+    formaData.append("eSocialMediaType", "");
     formaData.append("image", imageFile);
 
     try {
       const response = await addGuestMasters(formaData);
-      if (response?.settings?.success == SETTINGS.ONE) {
+      if (response?.success == SETTINGS.ONE) {
+        toastr.success(response?.message);
+        guestMasters();
         handleCloseModal();
       } else {
         showAlert({

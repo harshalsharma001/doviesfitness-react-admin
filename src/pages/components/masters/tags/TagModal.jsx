@@ -12,10 +12,11 @@ import { FiCheckSquare } from "react-icons/fi";
 import { cleanInputSpaces } from "@/utils/constants";
 import { addTagMasters } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
+import toastr from "toastr";
+import { showAlert } from "@/utils/sweetAlert";
 
-export default function TagModal({ tagModal, setTagModal }) {
+export default function TagModal({ tagModal, setTagModal, tagMasters }) {
   const {
-    control,
     register,
     handleSubmit,
     setValue,
@@ -40,11 +41,20 @@ export default function TagModal({ tagModal, setTagModal }) {
   const handleAddTag = async (data) => {
     const formaData = new FormData();
     formaData.append("vTagName", data.tagName);
-    formaData.append("vTagStatus", isActive);
+    formaData.append("eStatus", isActive ? "Active" : "Inactive");
 
     try {
       const response = await addTagMasters(formaData);
       if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        tagMasters();
+        handleCloseModal();
+      } else {
+        showAlert({
+          title: "Oops!",
+          text: response?.settings?.message,
+          icon: "error",
+        });
       }
     } catch (error) {}
   };
