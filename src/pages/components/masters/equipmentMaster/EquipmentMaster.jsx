@@ -2,32 +2,45 @@ import { Button } from "@/components/ui/button";
 import React, { useEffect, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa6";
-import ModalEditExercise from "../exercise/ModalEditExercise";
+import ModalEditExercise from "../../exercise/ModalEditExercise";
 import { BiEdit } from "react-icons/bi";
-import {
-  handleAddEquipmentMaster,
-  handleFetchEquipmentData,
-} from "@/services/APIClient";
+import { handleFetchEquipmentData } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
+import { formatDate } from "@/helper/dateFormatter";
 
 export default function EquipmentMaster() {
   const [equipmentList, setEquipmentList] = useState([]);
+  const [selectedRows, setSelectedRows] = useState([]);
   const [formValues, setFormValues] = useState({
     name: "",
     status: "Active",
   });
-  console.log("hello", equipmentList);
 
   useEffect(() => {
     getEquipmentData();
   }, []);
-
+  const allSelected =
+    equipmentList.length > 0 && selectedRows.length === equipmentList.length;
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedRows(equipmentList.map((r) => r.iEquipmentMasterId));
+    } else {
+      setSelectedRows([]);
+    }
+  };
+  const handleSelectRow = (iEquipmentMasterId) => {
+    setSelectedRows((prev) =>
+      prev.includes(iEquipmentMasterId)
+        ? prev.filter((item) => item !== iEquipmentMasterId)
+        : [...prev, iEquipmentMasterId]
+    );
+  };
   const getEquipmentData = async () => {
     try {
       const response = await handleFetchEquipmentData();
       console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const rawList = response?.settings?.data?.listing || [];
+        const rawList = response?.settings?.data?.listing;
         console.log("Raw List:", rawList);
         setEquipmentList(rawList);
       }
@@ -43,14 +56,7 @@ export default function EquipmentMaster() {
       status: item.status,
     });
   };
-  const addEquipmentData = async () => {
-    try {
-      const response = await handleAddEquipmentMaster();
-      console.log("API Response:", response);
-      if (response?.settings?.success == SETTINGS.ONE) {
-      }
-    } catch (error) {}
-  };
+
   const [editModalData, setEditModalData] = useState({
     show: false,
     key: null,
@@ -110,7 +116,11 @@ export default function EquipmentMaster() {
           >
             <tr className="divide-x divide-[#3c4244]">
               <th className="p-1 ">
-                <input type="checkbox" />
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  onChange={handleSelectAll}
+                />
               </th>
               <th className="p-1">Equipment Master Name</th>
               <th className="p-1">Added Date</th>
@@ -122,7 +132,7 @@ export default function EquipmentMaster() {
           <tbody>
             {equipmentList.map((item) => (
               <tr
-                key={item.id}
+                key={item.iEquipmentMasterId}
                 className=" text-[#6B6F80] font-muli group divide-x divide-[#e3ebf3]"
                 style={{
                   fontSize: "14px",
@@ -130,35 +140,22 @@ export default function EquipmentMaster() {
                 }}
               >
                 <td className="!p-1">
-                  <input type="checkbox" />
+                  <input
+                    type="checkbox"
+                    checked={selectedRows.includes(item.iEquipmentMasterId)}
+                    onChange={() => handleSelectRow(item.iEquipmentMasterId)}
+                  />
                 </td>
                 <td className="!p-1">{item.vEquipmentName}</td>
-                <td className="!p-1">
-                  {(() => {
-                    const date = new Date(item.dtAddedDate);
-                    const day = date.getDate().toString().padStart(2, "0");
-                    const month = date.toLocaleString("en-US", {
-                      month: "short",
-                    });
-                    const year = date.getFullYear();
-                    return `${day} ${month}, ${year}`;
-                  })()}
-                </td>
-
-                <td className="!p-1">
-                  {(() => {
-                    const date = new Date(item.dtModifiedDate);
-                    const day = date.getDate().toString().padStart(2, "0");
-                    const month = date.toLocaleString("en-US", {
-                      month: "short",
-                    });
-                    const year = date.getFullYear();
-                    return `${day} ${month}, ${year}`;
-                  })()}
-                </td>
-                <td className="!p-1">
+                <td className="p-1">{formatDate(item.dtAddedDate)}</td>
+                <td className="p-1">{formatDate(item.dtModifiedDate)}</td>
+                <td className="p-1">
                   <span
-                    className="bg-[#5ED84F] text-[#ffffff] !p-1 rounded font-muli"
+                    className={`${
+                      item.eStatus == "Active"
+                        ? "bg-[#5ED84F] "
+                        : "bg-[#fa626b]"
+                    } text-[#ffffff] p-1 rounded font-muli`}
                     style={{ fontSize: "11px" }}
                   >
                     {item.eStatus}
