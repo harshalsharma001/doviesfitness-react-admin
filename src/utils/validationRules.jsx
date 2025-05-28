@@ -36,4 +36,13 @@ export const validationRules = {
   categoryName: {
     required: "Please fill exercise category",
   },
+  guestName: {
+    required: "Please fill guest name",
+  },
+  subTitle: {
+    required: "Please fill sub title",
+  },
+  tagName: {
+    required: "Please fill tag master name",
+  },
 };

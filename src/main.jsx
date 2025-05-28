@@ -8,7 +8,7 @@ import { persistor, store } from "./redux/store";
 import { PersistGate } from "redux-persist/integration/react";
 // import "pace-js"; // starts automatically
 // import "pace-js/themes/blue/pace-theme-minimal.css"; // or other theme
-import GlobalLoader from "./pages/components/common/loader.jsx/GlobalLoader";
+import GlobalLoader from "./pages/components/common/loader/GlobalLoader";
 // import "toastr/build/toastr.min.css";
 import { configureToastr } from "./utils/toastrConfig";
 
