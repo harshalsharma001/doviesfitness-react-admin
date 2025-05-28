@@ -165,7 +165,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <Guests />,
+        element: (
+          <PrivateRoute>
+            <Guests />
+          </PrivateRoute>
+        ),
       },
     ],
   },
@@ -185,7 +189,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <Tags />,
+        element: (
+          <PrivateRoute>
+            <Tags />
+          </PrivateRoute>
+        ),
       },
     ],
   },
