@@ -12,3 +12,6 @@ export const CREATE_EXERCISE = `${ADMIN_BASE}/createExercise_post`;
 export const ADD_FEED_CONTENT = `${ADMIN_BASE}/addFeedContent`;
 export const EQUIPMENT_MASTER_LIST = `${ADMIN_BASE}/equipmentMasterList`;
 export const ADD_EQUIPMENT_MASTER = `${ADMIN_BASE}/addEquipment_post`;
+export const ADD_GUEST_MASTER = `${ADMIN_BASE}/addGuest`;
+export const GET_TAG_MASTER = `${ADMIN_BASE}/tagMasterList`;
+export const ADD_TAG_MASTER = `${ADMIN_BASE}/addTagMaster_post`;

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -10,6 +10,8 @@ import { useForm } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { FiCheckSquare } from "react-icons/fi";
 import { cleanInputSpaces } from "@/utils/constants";
+import { addTagMasters } from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
 
 export default function TagModal({ tagModal, setTagModal }) {
   const {
@@ -23,13 +25,28 @@ export default function TagModal({ tagModal, setTagModal }) {
 
   const [isActive, setIsActive] = useState(true);
 
+  useEffect(() => {
+    if (tagModal.isEdit) {
+      setValue("tagName", tagModal?.item?.vTagName);
+      setIsActive(tagModal?.item?.eStatus == "Active" ? true : false);
+    }
+  }, [tagModal.isEdit]);
+
   const handleCloseModal = () => {
     setTagModal((pre) => ({ ...pre, show: false, isEdit: false }));
     reset();
   };
 
-  const handleAddTag = (data) => {
-    alert("all done.");
+  const handleAddTag = async (data) => {
+    const formaData = new FormData();
+    formaData.append("vTagName", data.tagName);
+    formaData.append("vTagStatus", isActive);
+
+    try {
+      const response = await addTagMasters(formaData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+      }
+    } catch (error) {}
   };
 
   return (

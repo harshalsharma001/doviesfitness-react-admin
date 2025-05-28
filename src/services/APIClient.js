@@ -1,5 +1,7 @@
 import {
   ADD_FEED_CONTENT,
+  ADD_GUEST_MASTER,
+  ADD_TAG_MASTER,
   ADMIN_LOGIN,
   ADMIN_LOGOUT,
   CHANGE_PASSWORD,
@@ -8,6 +10,7 @@ import {
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
+  GET_TAG_MASTER,
   UPDATE_PAYPAL,
   UPDATE_VISIBILITY,
 } from "./APIEndPoints";
@@ -93,6 +96,14 @@ export const addExercise = async (data) => {
   } catch (error) {}
 };
 
+//API: Masters add guest data
+export const addGuestMasters = async (data) => {
+  try {
+    const response = await postMethod(ADD_GUEST_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
 //API: Add equipment master
 export const handleAddEquipmentMaster = async (data) => {
   try {
@@ -101,10 +112,26 @@ export const handleAddEquipmentMaster = async (data) => {
   } catch (error) {}
 };
 
+//API: Masters get tag data
+export const getTagMasters = async () => {
+  try {
+    const response = await getMethod(GET_TAG_MASTER);
+    return response;
+  } catch (error) {}
+};
+
 //API: fetch equipment master
 export const handleFetchEquipmentData = async (data) => {
   try {
     const response = await getMethod(EQUIPMENT_MASTER_LIST, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters add tag data
+export const addTagMasters = async (data) => {
+  try {
+    const response = await postMethod(ADD_TAG_MASTER, data);
     return response;
   } catch (error) {}
 };

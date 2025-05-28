@@ -1,45 +1,57 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaPlus } from "react-icons/fa6";
 import { BiEdit } from "react-icons/bi";
 import { SweetDelete } from "../../common/modal/SweetDelete";
 import TagModal from "./TagModal";
 import { AiOutlineDelete } from "react-icons/ai";
+import { getTagMasters } from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
+import { formatDate } from "@/helper/dateFormatter";
 
 export default function Tags() {
   const [tagModal, setTagModal] = useState({ show: false, isEdit: false });
-  const records = [
-    {
-      name: "BASIC",
-      startDate: "25 Nov, 2018",
-      endDate: "12 Nov, 2024",
-      status: "Inactive",
-    },
-    {
-      name: "COMBINATION",
-      startDate: "24 Nov, 2018",
-      endDate: "29 Nov, 2018",
-      status: "Active",
-    },
-    {
-      name: "COMBO",
-      startDate: "24 Nov, 2018",
-      endDate: "26 Mar, 2019",
-      status: "Inactive",
-    },
-    {
-      name: "EASY",
-      startDate: "23 Nov, 2018",
-      endDate: "26 Mar, 2019",
-      status: "Inactive",
-    },
-  ];
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [tagData, setTagData] = useState([]);
+
+  const allSelected =
+    tagData.length > 0 && selectedRows.length === tagData.length;
+
+  useEffect(() => {
+    TagMasters();
+  }, []);
+
+  const TagMasters = async () => {
+    try {
+      const response = await getTagMasters();
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const responseData = response?.settings?.data?.listing;
+        setTagData(responseData);
+      }
+    } catch (error) {}
+  };
+
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedRows(tagData.map((r) => r.iTagMasterId));
+    } else {
+      setSelectedRows([]);
+    }
+  };
+
+  const handleSelectRow = (iTagMasterId) => {
+    setSelectedRows((prev) =>
+      prev.includes(iTagMasterId)
+        ? prev.filter((item) => item !== iTagMasterId)
+        : [...prev, iTagMasterId]
+    );
+  };
 
   const handleAddTag = () => {
     setTagModal((pre) => ({ ...pre, show: true }));
   };
 
-  const handleEditTag = () => {
-    setTagModal((pre) => ({ ...pre, show: true, isEdit: true }));
+  const handleEditTag = (item) => {
+    setTagModal((pre) => ({ ...pre, show: true, isEdit: true, item }));
   };
 
   const handleConfirm = () => {
@@ -104,7 +116,11 @@ export default function Tags() {
             >
               <tr>
                 <th className="pr-0.5 pl-1">
-                  <input type="checkbox" />
+                  <input
+                    type="checkbox"
+                    checked={allSelected}
+                    onChange={handleSelectAll}
+                  />
                 </th>
                 <th className="px-1 py-2">Tag Master Name</th>
                 <th className="px-1 py-2">Added Date</th>
@@ -114,33 +130,37 @@ export default function Tags() {
               </tr>
             </thead>
             <tbody>
-              {records.map((item, ind) => (
+              {tagData.map((item, ind) => (
                 <tr
-                  key={item.id}
+                  key={item.iTagMasterId}
                   className=" text-[#6B6F80] font-muli group hover:bg-gray-50"
                   style={{ fontSize: "14px", fontWeight: 400 }}
                 >
                   <td className="p-1">
-                    <input type="checkbox" />
+                    <input
+                      type="checkbox"
+                      checked={selectedRows.includes(item.iTagMasterId)}
+                      onChange={() => handleSelectRow(item.iTagMasterId)}
+                    />
                   </td>
-                  <td className="p-1">{item.name}</td>
-                  <td className="p-1">{item.startDate}</td>
-                  <td className="p-1">{item.endDate}</td>
+                  <td className="p-1">{item.vTagName}</td>
+                  <td className="p-1">{formatDate(item.dtAddedDate)}</td>
+                  <td className="p-1">{formatDate(item.dtModifiedDate)}</td>
                   <td className="p-1">
                     <span
                       className={`${
-                        item.status == "Active"
+                        item.eStatus == "Active"
                           ? "bg-[#5ED84F] "
                           : "bg-[#fa626b]"
                       } text-[#ffffff] p-1 rounded font-muli`}
                       style={{ fontSize: "11px" }}
                     >
-                      {item.status}
+                      {item.eStatus}
                     </span>
                   </td>
                   <td className="px-4 py-2">
                     <div className="flex gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <button className="" onClick={() => handleEditTag()}>
+                      <button className="" onClick={() => handleEditTag(item)}>
                         <BiEdit size={20} />
                       </button>
                     </div>

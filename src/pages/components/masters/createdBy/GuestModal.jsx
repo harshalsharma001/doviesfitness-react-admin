@@ -13,6 +13,8 @@ import { cleanInputSpaces } from "@/utils/constants";
 import CropperModal from "../../common/CropperModal";
 import { RxCross2 } from "react-icons/rx";
 import { showAlert } from "@/utils/sweetAlert";
+import { addGuestMasters } from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
 
 export default function GuestModal({ guestModal, setGuestModal }) {
   const {
@@ -129,7 +131,7 @@ export default function GuestModal({ guestModal, setGuestModal }) {
     setImageSrc(null);
   };
 
-  const handleAddGuest = (data) => {
+  const handleAddGuest = async (data) => {
     if (!imageSrc) {
       showAlert({
         title: "Oops!",
@@ -151,7 +153,28 @@ export default function GuestModal({ guestModal, setGuestModal }) {
         }
       }
     }
-    alert("all done.");
+
+    const formaData = new FormData();
+    formaData.append("vGuestName", data.guestName);
+    formaData.append("vSubTitle", data.subTitle);
+    formaData.append("eUsername", isActive);
+    formaData.append("eSocialMediaType", isActive);
+    formaData.append("image", imageFile);
+
+    try {
+      const response = await addGuestMasters(formaData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        handleCloseModal();
+      } else {
+        showAlert({
+          title: "Error",
+          text: response?.message,
+          icon: "error",
+        });
+      }
+    } catch (error) {
+      console.log(error, "error5");
+    }
   };
 
   return (
