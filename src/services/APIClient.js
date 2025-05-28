@@ -1,4 +1,5 @@
 import {
+  ADD_EQUIPMENT_MASTER,
   ADD_FEED_CONTENT,
   ADD_GUEST_MASTER,
   ADD_TAG_MASTER,
@@ -10,6 +11,7 @@ import {
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
+  GET_GUEST_MASTER,
   GET_TAG_MASTER,
   UPDATE_PAYPAL,
   UPDATE_VISIBILITY,
@@ -100,6 +102,14 @@ export const addExercise = async (data) => {
 export const addGuestMasters = async (data) => {
   try {
     const response = await postMethod(ADD_GUEST_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters get guest data
+export const getGuestMasters = async (params) => {
+  try {
+    const response = await getMethod(GET_GUEST_MASTER, params);
     return response;
   } catch (error) {}
 };

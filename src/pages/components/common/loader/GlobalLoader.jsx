@@ -9,7 +9,7 @@ const GlobalLoader = () => {
   return (
     <div
       id="spinner-container"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-[#00000033]"
+      class="fixed inset-0 z-[999] flex items-center justify-center bg-[#00000033] pointer-events-auto"
     >
       <div class="flex justify-center">
         <div class="w-10 h-10 border-4 border-[#6967ce] border-t-transparent rounded-full animate-spin"></div>

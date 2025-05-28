@@ -155,7 +155,7 @@ export default function Tags() {
                       } text-[#ffffff] p-1 rounded font-muli`}
                       style={{ fontSize: "11px" }}
                     >
-                      {item.eStatus}
+                      {item.eStatus || "N/A"}
                     </span>
                   </td>
                   <td className="px-4 py-2">
@@ -172,7 +172,11 @@ export default function Tags() {
         </div>
       </div>
 
-      <TagModal tagModal={tagModal} setTagModal={setTagModal} />
+      <TagModal
+        tagModal={tagModal}
+        setTagModal={setTagModal}
+        tagMasters={TagMasters}
+      />
     </>
   );
 }
