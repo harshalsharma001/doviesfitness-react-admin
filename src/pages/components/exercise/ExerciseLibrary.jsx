@@ -16,6 +16,7 @@ import ModalEditExerciseRight from "./ModalEditExerciseRight";
 import { Button } from "@/components/ui/button";
 import { RxCross2 } from "react-icons/rx";
 import { AiOutlineDelete } from "react-icons/ai";
+import ModalCommonVideo from "./ModalCommonVideo";
 
 export default function ExerciseLibrary({ editExerciseKey }) {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
     show: false,
     key: null,
   });
+  const [showVideoModal, setShowVideoModal] = useState(false);
   const handleAddFeed = () => {
     showAlertDelete({
       title: "Are you sure?",
@@ -107,6 +109,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
     const updatedExercises = categoryData.filter(
       (exercise) => !selectedIndexes.includes(exercise.exerciseId)
     );
+
     setCategoryData(updatedExercises);
     setSelectedIndexes([]);
     console.log("categoryData", categoryData);
@@ -362,6 +365,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                   </div>
                   <div className="absolute inset-0  flex items-center justify-center">
                     <FiPlay
+                      onClick={() => setShowVideoModal(true)}
                       size={40}
                       className="bg-[#F00000] rounded-full p-[10px]"
                       color="white"
@@ -509,24 +513,31 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                   <div className="flex justify-between">
                     <div
                       onClick={() => {
-                        if (selectedIndexes.includes(index)) {
+                        if (selectedIndexes.includes(category.exerciseId)) {
                           setSelectedIndexes((prev) =>
-                            prev.filter((i) => i !== index)
+                            prev.filter((i) => i !== category.exerciseId)
                           );
                         } else {
-                          setSelectedIndexes((prev) => [...prev, index]);
+                          setSelectedIndexes((prev) => [
+                            ...prev,
+                            category.exerciseId,
+                          ]);
                         }
                       }}
                       className="ml-3 flex items-center gap-2"
                     >
                       <div
                         className={`w-7 h-7 border-2 rounded-full border-[#5ed84f] flex items-center justify-center cursor-pointer group
-         ${selectedIndexes.includes(index) ? "bg-[#5ed84f]" : "bg-white"}`}
+         ${
+           selectedIndexes.includes(category.exerciseId)
+             ? "bg-[#5ed84f]"
+             : "bg-white"
+         }`}
                       >
                         <BsCheckLg
                           className={`text-base transition-opacity duration-200 
            ${
-             selectedIndexes.includes(index)
+             selectedIndexes.includes(category.exerciseId)
                ? "text-white opacity-100"
                : "text-[#5ed84f] opacity-0 group-hover:opacity-100"
            }`}
@@ -561,6 +572,12 @@ export default function ExerciseLibrary({ editExerciseKey }) {
             }
             editKey={editModalData.key}
           />
+          {showVideoModal && (
+            <ModalCommonVideo
+              showModal={showVideoModal}
+              setShowModal={setShowVideoModal}
+            />
+          )}
         </div>
       )}
     </div>

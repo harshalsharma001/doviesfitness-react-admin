@@ -3,8 +3,10 @@ import {
   ADMIN_LOGIN,
   ADMIN_LOGOUT,
   CHANGE_PASSWORD,
+  CREATE_EXERCISE,
   DASHBOARD_DETAILS,
   EDIT_PROFILE,
+  EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
   UPDATE_PAYPAL,
   UPDATE_VISIBILITY,
@@ -79,6 +81,30 @@ export const updateVisibility = async (data) => {
 export const createNewFeed = async (data) => {
   try {
     const response = await postMethod(ADD_FEED_CONTENT, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add exercise
+export const addExercise = async (data) => {
+  try {
+    const response = await postMethod(CREATE_EXERCISE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add equipment master
+export const handleAddEquipmentMaster = async (data) => {
+  try {
+    const response = await postMethod(ADD_EQUIPMENT_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: fetch equipment master
+export const handleFetchEquipmentData = async (data) => {
+  try {
+    const response = await getMethod(EQUIPMENT_MASTER_LIST, data);
     return response;
   } catch (error) {}
 };
