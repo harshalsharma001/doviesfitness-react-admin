@@ -123,9 +123,9 @@ export const handleAddEquipmentMaster = async (data) => {
 };
 
 //API: Masters get tag data
-export const getTagMasters = async () => {
+export const getTagMasters = async (params) => {
   try {
-    const response = await getMethod(GET_TAG_MASTER);
+    const response = await getMethod(GET_TAG_MASTER, params);
     return response;
   } catch (error) {}
 };

@@ -23,6 +23,7 @@ export const SweetDelete = async ({
     confirmButtonText,
     cancelButtonText,
     width,
+    allowOutsideClick: false, // Prevent clicks outside the popup
     customClass: {
       title: "swal-title",
       htmlContainer: "swal-text",

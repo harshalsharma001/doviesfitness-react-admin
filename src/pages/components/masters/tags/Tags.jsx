@@ -7,27 +7,40 @@ import { AiOutlineDelete } from "react-icons/ai";
 import { getTagMasters } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import { formatDate } from "@/helper/dateFormatter";
+import Pagination from "../../common/pagination/Pagination";
 
 export default function Tags() {
   const [tagModal, setTagModal] = useState({ show: false, isEdit: false });
   const [selectedRows, setSelectedRows] = useState([]);
+  console.log(selectedRows, "selectedRows");
   const [tagData, setTagData] = useState([]);
+  const [limit] = useState(15);
+  const [offset, setOffset] = useState(0);
+  const [totalRecords, setTotalRecords] = useState(0);
 
   const allSelected =
     tagData.length > 0 && selectedRows.length === tagData.length;
 
   useEffect(() => {
     TagMasters();
-  }, []);
+  }, [offset]);
 
   const TagMasters = async () => {
+    let params = { limit, offset };
+
     try {
-      const response = await getTagMasters();
+      const response = await getTagMasters(params);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const responseData = response?.settings?.data?.listing;
+        const responseData = response?.data?.tagList;
         setTagData(responseData);
+        setTotalRecords(response?.data?.totalRecords);
       }
     } catch (error) {}
+  };
+
+  const handlePageChange = ({ selected }) => {
+    setOffset(selected);
+    setSelectedRows([]);
   };
 
   const handleSelectAll = (e) => {
@@ -70,12 +83,12 @@ export default function Tags() {
   return (
     <>
       <div
-        className="h-[120px] top-0 w-full z-0 p-8"
+        className="h-auto top-0 w-full z-0 p-8"
         style={{
           backgroundImage: "linear-gradient(to right, #9f78ff, #32cafe)",
         }}
       >
-        <div className="flex justify-between items-center">
+        <div className="flex flex-wrap justify-between items-center mb-4">
           <div className="text-white text-[21px] font-comfortaa font-bold">
             Tag Master
           </div>
@@ -104,71 +117,83 @@ export default function Tags() {
       </div>
       <div className="px-8 -mt-8">
         <div
-          className="bg-white rounded p-6 flex flex-col overflow-x-auto shadow"
+          className="bg-white rounded p-6 flex flex-col shadow"
           style={{
             boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
           }}
         >
-          <table className="min-w-full text-left text-sm border border-collapse table-auto border-[#626e82] border-b-transparent tableCommon">
-            <thead
-              className="bg-[#2A2E30] text-[#F9FAFD] font-muli border border-[#626e82]"
-              style={{ fontSize: "14px" }}
-            >
-              <tr>
-                <th className="pr-0.5 pl-1">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={handleSelectAll}
-                  />
-                </th>
-                <th className="px-1 py-2">Tag Master Name</th>
-                <th className="px-1 py-2">Added Date</th>
-                <th className="px-1 py-2">Modified Date</th>
-                <th className="px-1 py-2">Status</th>
-                <th className="px-1 py-2">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {tagData.map((item, ind) => (
-                <tr
-                  key={item.iTagMasterId}
-                  className=" text-[#6B6F80] font-muli group hover:bg-gray-50"
-                  style={{ fontSize: "14px", fontWeight: 400 }}
-                >
-                  <td className="p-1">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-max text-left text-sm border border-collapse border-[#626e82] border-b-transparent tableCommon">
+              <thead
+                className="bg-[#2A2E30] text-[#F9FAFD] font-muli border border-[#626e82]"
+                style={{ fontSize: "14px" }}
+              >
+                <tr>
+                  <th className="pr-0.5 pl-1">
                     <input
                       type="checkbox"
-                      checked={selectedRows.includes(item.iTagMasterId)}
-                      onChange={() => handleSelectRow(item.iTagMasterId)}
+                      checked={allSelected}
+                      onChange={handleSelectAll}
                     />
-                  </td>
-                  <td className="p-1">{item.vTagName}</td>
-                  <td className="p-1">{formatDate(item.dtAddedDate)}</td>
-                  <td className="p-1">{formatDate(item.dtModifiedDate)}</td>
-                  <td className="p-1">
-                    <span
-                      className={`${
-                        item.eStatus == "Active"
-                          ? "bg-[#5ED84F] "
-                          : "bg-[#fa626b]"
-                      } text-[#ffffff] p-1 rounded font-muli`}
-                      style={{ fontSize: "11px" }}
-                    >
-                      {item.eStatus || "N/A"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2">
-                    <div className="flex gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <button className="" onClick={() => handleEditTag(item)}>
-                        <BiEdit size={20} />
-                      </button>
-                    </div>
-                  </td>
+                  </th>
+                  <th className="px-1 py-2">Tag Master Name</th>
+                  <th className="px-1 py-2">Added Date</th>
+                  <th className="px-1 py-2">Modified Date</th>
+                  <th className="px-1 py-2">Status</th>
+                  <th className="px-1 py-2">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {tagData.map((item, ind) => (
+                  <tr
+                    key={item.iTagMasterId}
+                    className=" text-[#6B6F80] font-muli group hover:bg-gray-50"
+                    style={{ fontSize: "14px", fontWeight: 400 }}
+                  >
+                    <td className="p-1">
+                      <input
+                        type="checkbox"
+                        checked={selectedRows.includes(item.iTagMasterId)}
+                        onChange={() => handleSelectRow(item.iTagMasterId)}
+                      />
+                    </td>
+                    <td className="p-1">{item.vTagName}</td>
+                    <td className="p-1">{formatDate(item.dtAddedDate)}</td>
+                    <td className="p-1">{formatDate(item.dtModifiedDate)}</td>
+                    <td className="p-1">
+                      <span
+                        className={`${
+                          item.eStatus == "Active"
+                            ? "bg-[#5ED84F] "
+                            : "bg-[#fa626b]"
+                        } text-[#ffffff] p-1 rounded font-muli`}
+                        style={{ fontSize: "11px" }}
+                      >
+                        {item.eStatus || "N/A"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2">
+                      <div className="flex gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <button
+                          className=""
+                          onClick={() => handleEditTag(item)}
+                        >
+                          <BiEdit size={20} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <Pagination
+            totalRecords={totalRecords}
+            limit={limit}
+            offset={offset}
+            onPageChange={handlePageChange}
+          />
         </div>
       </div>
 

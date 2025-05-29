@@ -15,6 +15,8 @@ export const ROUTES = {
   QUICK_VIEW_EXERCISE_LIBRARY: "/exercise/quickviewexerciselibrary",
   MASTERS_GUESTS: "/masters/guests",
   MASTERS_TAGS: "/masters/tags",
+  MASTERS_GOODFOR: "/masters/goodfor",
+  MASTERS_SLIDERS: "/masters/sliders",
   EQUIPMENT_MASTER: "/masters/equipmentmaster",
 };
 

@@ -35,9 +35,9 @@ export default function Guests() {
     try {
       var response = await getGuestMasters(params);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const responseData = response?.settings?.data?.guestlist;
+        const responseData = response?.data?.guestlist;
         setGuestData(responseData);
-        setTotalRecords(response?.settings?.data?.totalRecords);
+        setTotalRecords(response?.data?.totalRecords);
       }
     } catch (error) {}
   };
@@ -103,67 +103,72 @@ export default function Guests() {
         </div>
 
         <div
-          className="bg-white rounded p-6 flex flex-col overflow-x-auto mt-6 shadow"
+          className="bg-white rounded p-6 flex flex-col mt-6 shadow"
           style={{
             boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
           }}
         >
-          <table className="min-w-full text-left text-sm border border-collapse table-auto border-[#626e82] border-b-transparent tableCommon">
-            <thead
-              className="bg-[#2A2E30] text-[#F9FAFD] font-muli border border-[#626e82]"
-              style={{ fontSize: "14px" }}
-            >
-              <tr>
-                <th className="pr-0.5 pl-1">#</th>
-                <th className="px-1 py-2">Image</th>
-                <th className="px-1 py-2">Full Name</th>
-                <th className="px-1 py-2">Added Date</th>
-                <th className="px-1 py-2">Status</th>
-                <th className="px-1 py-2">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {guestData.map((item, ind) => (
-                <tr
-                  key={item.id}
-                  className=" text-[#6B6F80] font-muli group hover:bg-gray-50"
-                  style={{ fontSize: "14px", fontWeight: 400 }}
-                >
-                  <td className="p-1">{ind + 1}</td>
-                  <td className="p-1">
-                    <img
-                      src={item.vGuestImage}
-                      className="h-auto w-[60px] p-1 border border-[#626e82] rounded"
-                    />
-                  </td>
-                  <td className="p-1">{item.vGuestName}</td>
-                  <td className="p-1">{formatDate(item.dAddedDate)}</td>
-                  <td className="p-1">
-                    <span
-                      className={`${
-                        item.eStatus == "Active"
-                          ? "bg-[#5ED84F] "
-                          : "bg-[#fa626b]"
-                      } text-[#ffffff] p-1 rounded font-muli`}
-                      style={{ fontSize: "11px" }}
-                    >
-                      {item.eStatus || "N/A"}
-                    </span>
-                  </td>
-                  <td className="px-4 py-2">
-                    <div className="flex gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                      <button className="" onClick={() => handleEditGuest()}>
-                        <BiEdit size={20} />
-                      </button>
-                      <button className="" onClick={() => handleDeleteGuest()}>
-                        <RiDeleteBinLine size={20} />
-                      </button>
-                    </div>
-                  </td>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-max text-left text-sm border border-collapse table-auto border-[#626e82] border-b-transparent tableCommon">
+              <thead
+                className="bg-[#2A2E30] text-[#F9FAFD] font-muli border border-[#626e82]"
+                style={{ fontSize: "14px" }}
+              >
+                <tr>
+                  <th className="pr-0.5 pl-1">#</th>
+                  <th className="px-1 py-2">Image</th>
+                  <th className="px-1 py-2">Full Name</th>
+                  <th className="px-1 py-2">Added Date</th>
+                  <th className="px-1 py-2">Status</th>
+                  <th className="px-1 py-2">Action</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {guestData.map((item, ind) => (
+                  <tr
+                    key={item.id}
+                    className=" text-[#6B6F80] font-muli group hover:bg-gray-50"
+                    style={{ fontSize: "14px", fontWeight: 400 }}
+                  >
+                    <td className="p-1">{ind + 1}</td>
+                    <td className="p-1">
+                      <img
+                        src={item.vGuestImage}
+                        className="h-auto w-[60px] p-1 border border-[#626e82] rounded"
+                      />
+                    </td>
+                    <td className="p-1">{item.vGuestName}</td>
+                    <td className="p-1">{formatDate(item.dAddedDate)}</td>
+                    <td className="p-1">
+                      <span
+                        className={`${
+                          item.eStatus == "Active"
+                            ? "bg-[#5ED84F] "
+                            : "bg-[#fa626b]"
+                        } text-[#ffffff] p-1 rounded font-muli`}
+                        style={{ fontSize: "11px" }}
+                      >
+                        {item.eStatus || "N/A"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-2">
+                      <div className="flex gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                        <button className="" onClick={() => handleEditGuest()}>
+                          <BiEdit size={20} />
+                        </button>
+                        <button
+                          className=""
+                          onClick={() => handleDeleteGuest()}
+                        >
+                          <RiDeleteBinLine size={20} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
 
           <Pagination
             totalRecords={totalRecords}
