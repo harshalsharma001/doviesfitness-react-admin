@@ -7,6 +7,7 @@ import { BiEdit } from "react-icons/bi";
 import { handleFetchEquipmentData } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import { formatDate } from "@/helper/dateFormatter";
+import { SweetDelete } from "../../common/modal/SweetDelete";
 
 export default function EquipmentMaster() {
   const [equipmentList, setEquipmentList] = useState([]);
@@ -62,6 +63,19 @@ export default function EquipmentMaster() {
     key: null,
   });
 
+  const handleConfirm = () => {
+    alert("api call.");
+  };
+
+  const handleDeleteEquipment = () => {
+    SweetDelete({
+      title: "Are you sure?",
+      text: "Your will not be able to recover this Guest",
+      icon: "warning",
+      onConfirm: handleConfirm,
+    });
+  };
+
   return (
     <div className="mx-auto">
       {/* Header */}
@@ -95,7 +109,7 @@ export default function EquipmentMaster() {
             className={` !px-6 !py-4  gap-2 md:ml-4 lg:ml-4 sm:ml-1
                   text-[#fff] text-[14px] font-semibold bg-[#FA626B]
                 focus:shadow-none hover:bg-[#FA626B] font-comfortaa  rounded`}
-            //   onClick={handleDelete}
+            onClick={handleDeleteEquipment}
           >
             Delete
             <AiOutlineDelete />
