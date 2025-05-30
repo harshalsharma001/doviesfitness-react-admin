@@ -19,3 +19,6 @@ export const ADD_TAG_MASTER = `${ADMIN_BASE}/addTagMaster`;
 export const BODYPARTS_MASTER_LIST = `${ADMIN_BASE}/bodypartsMasterList`;
 export const ADD_BODYPARTS_MASTER = `${ADMIN_BASE}/addBodypart`;
 export const DELETE_EQUIPMENT_MASTER = `${ADMIN_BASE}/deleteEquipment`;
+export const DELETE_BODYPARTS_MASTER = `${ADMIN_BASE}/deleteBodypart`;
+export const UPDATE_EQUIPMENT_MASTER = `${ADMIN_BASE}/updateEquipment`;
+export const UPDATE_BODYPART_MASTER = `${ADMIN_BASE}/updateBodypart`;

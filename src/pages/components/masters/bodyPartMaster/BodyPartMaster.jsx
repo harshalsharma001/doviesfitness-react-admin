@@ -3,12 +3,16 @@ import React, { useEffect, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa6";
 import { BiEdit } from "react-icons/bi";
-import { handleFetchBodyPartData } from "@/services/APIClient";
+import {
+  deleteBodyPartMaster,
+  handleFetchBodyPartData,
+} from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import { formatDate } from "@/helper/dateFormatter";
 import { SweetDelete } from "../../common/modal/SweetDelete";
 import Pagination from "../../common/pagination/Pagination";
 import BodyPartModal from "./BodyPartMasterModal";
+import toastr from "toastr";
 export default function BodyPartsMaster() {
   const [bodyPartsModal, setBodyPartsModal] = useState({
     show: false,
@@ -55,6 +59,8 @@ export default function BodyPartsMaster() {
         : [...prev, iBodypartMasterId]
     );
   };
+
+  //Get bodypart
   const getBodyPartData = async () => {
     let data = { limit, offset };
     try {
@@ -68,33 +74,41 @@ export default function BodyPartsMaster() {
       }
     } catch (error) {}
   };
-  //   const handleEditClick = () => {
-  //     setEditModalData({
-  //       show: true,
-  //       key: "editEquipmentMaster",
-  //     });
-  //     setFormValues({
-  //       name: item.equipmentName,
-  //       status: item.status,
-  //     });
-  //   };
 
-  //   const [editModalData, setEditModalData] = useState({
-  //     show: false,
-  //     key: null,
-  //   });
-
-  const handleConfirm = () => {
-    alert("api call.");
-  };
-
+  //Delete bodypart
   const handleDeleteBodyPart = () => {
+    if (selectedRows.length === 0) {
+      toastr.warning("Please select at least one body part to delete.");
+      return;
+    }
     SweetDelete({
       title: "Delete Body Part Master",
       text: "Are you sure Delete?",
       icon: "warning",
-      onConfirm: handleConfirm,
+      onConfirm: () => handleConfirmDelete(),
     });
+  };
+
+  const handleConfirmDelete = async () => {
+    const selectedIds = selectedRows.join(",");
+
+    const formaData = new FormData();
+    formaData.append("id", selectedIds);
+
+    try {
+      const response = await deleteBodyPartMaster(formaData);
+      console.log(response, "response");
+
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        setSelectedRows([]);
+        getBodyPartData();
+      } else {
+        toastr.error("Error", response?.settings?.message);
+      }
+    } catch (error) {
+      toastr.error("Error", "Failed to delete equipment.");
+    }
   };
 
   return (
@@ -126,7 +140,7 @@ export default function BodyPartsMaster() {
             className={` !px-6 !py-4  gap-2 md:ml-4 lg:ml-4 sm:ml-1
                   text-[#fff] text-[14px] font-semibold bg-[#FA626B]
                 focus:shadow-none hover:bg-[#FA626B] font-comfortaa  rounded`}
-            onClick={handleDeleteBodyPart}
+            onClick={() => handleDeleteBodyPart()}
           >
             Delete
             <AiOutlineDelete />

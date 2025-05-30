@@ -2,7 +2,6 @@ import { Button } from "@/components/ui/button";
 import React, { useEffect, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa6";
-import ModalEditExercise from "../../exercise/ModalEditExercise";
 import { BiEdit } from "react-icons/bi";
 import toastr from "toastr";
 import {
@@ -13,7 +12,12 @@ import { SETTINGS } from "@/utils/statusCodes";
 import { formatDate } from "@/helper/dateFormatter";
 import { SweetDelete } from "../../common/modal/SweetDelete";
 import Pagination from "../../common/pagination/Pagination";
+import EquipMentModal from "./EquipmentMasterModal";
 export default function EquipmentMaster() {
+  const [equipmentModal, setEquipmentModal] = useState({
+    show: false,
+    isEdit: false,
+  });
   const [equipmentList, setEquipmentList] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [limit] = useState(10);
@@ -28,10 +32,6 @@ export default function EquipmentMaster() {
   useEffect(() => {
     getEquipmentData();
   }, [offset]);
-  const [formValues, setFormValues] = useState({
-    name: "",
-    status: "Active",
-  });
 
   const allSelected =
     equipmentList.length > 0 && selectedRows.length === equipmentList.length;
@@ -49,34 +49,29 @@ export default function EquipmentMaster() {
         : [...prev, iEquipmentMasterId]
     );
   };
+
+  //Get equipmentMaster
   const getEquipmentData = async () => {
     let data = { limit, offset };
     try {
       const response = await handleFetchEquipmentData(data);
       console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const rawList = response?.settings?.data?.listing;
+        const rawList = response?.data?.listing;
         console.log("Raw List:", rawList);
         setEquipmentList(rawList);
-        setTotalRecords(response?.settings?.data?.totalRecords);
+        setTotalRecords(response?.data?.totalRecords);
       }
     } catch (error) {}
   };
-  const handleEditClick = () => {
-    setEditModalData({
-      show: true,
-      key: "editEquipmentMaster",
-    });
-    setFormValues({
-      name: item.equipmentName,
-      status: item.status,
-    });
+
+  const handleAddEquipment = () => {
+    setEquipmentModal((pre) => ({ ...pre, show: true }));
   };
 
-  const [editModalData, setEditModalData] = useState({
-    show: false,
-    key: null,
-  });
+  const handleEditEquipment = (item) => {
+    setEquipmentModal((pre) => ({ ...pre, show: true, isEdit: true, item }));
+  };
 
   const handleDeleteEquipment = () => {
     if (selectedRows.length === 0) {
@@ -91,6 +86,7 @@ export default function EquipmentMaster() {
     });
   };
 
+  //Delete equipment master
   const handleConfirmDelete = async () => {
     const selectedIds = selectedRows.join(",");
 
@@ -112,6 +108,7 @@ export default function EquipmentMaster() {
       toastr.error("Error", "Failed to delete equipment.");
     }
   };
+
   return (
     <div className="mx-auto">
       {/* Header */}
@@ -128,11 +125,7 @@ export default function EquipmentMaster() {
           Equipment Master
         </div>
         <div className="justify-end flex ">
-          <button
-            onClick={() =>
-              setEditModalData({ show: true, key: "equipmentMaster" })
-            }
-          >
+          <button onClick={() => handleAddEquipment()}>
             <div className="flex justify-between items-center bg-[#6967ce]  text-white font-muli px-[22px] py-[8px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
               <div>
                 <FaPlus />
@@ -213,7 +206,7 @@ export default function EquipmentMaster() {
                 </td>
                 <td className="p-2 ">
                   <BiEdit
-                    onClick={handleEditClick}
+                    onClick={() => handleEditEquipment(item)}
                     size={20}
                     className="text-[#6B6F80] opacity-0 group-hover:opacity-100"
                   />
@@ -228,10 +221,10 @@ export default function EquipmentMaster() {
           offset={offset}
           onPageChange={handlePageChange}
         />
-        <ModalEditExercise
-          showModal={editModalData.show}
-          setShowModal={(show) => setEditModalData({ ...editModalData, show })}
-          editKey={editModalData.key}
+
+        <EquipMentModal
+          equipmentModal={equipmentModal}
+          setEquipmentModal={setEquipmentModal}
           getEquipmentData={getEquipmentData}
         />
       </div>

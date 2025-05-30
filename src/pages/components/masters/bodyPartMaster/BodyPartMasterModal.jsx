@@ -10,7 +10,10 @@ import { useForm } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { FiCheckSquare } from "react-icons/fi";
 import { cleanInputSpaces } from "@/utils/constants";
-import { addBodyPartsMasters } from "@/services/APIClient";
+import {
+  addBodyPartsMasters,
+  updateBodyPartMaster,
+} from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import toastr from "toastr";
 import { showAlert } from "@/utils/sweetAlert";
@@ -32,17 +35,28 @@ export default function BodyPartModal({
 
   useEffect(() => {
     if (bodyPartsModal.isEdit) {
-      setValue("bodyPartName", bodyPartsModal?.item?.vTagName);
+      setValue("bodyPartName", bodyPartsModal?.item?.vBodyPartName);
       setIsActive(bodyPartsModal?.item?.eStatus == "Active" ? true : false);
     }
   }, [bodyPartsModal.isEdit]);
 
   const handleCloseModal = () => {
+    setIsActive("Active");
     setBodyPartsModal((pre) => ({ ...pre, show: false, isEdit: false }));
     reset();
   };
 
-  const handleAddTag = async (data) => {
+  const onSubmit = async (data) => {
+    if (!bodyPartsModal.isEdit) {
+      await handleAddBodyParts(data);
+    } else {
+      const id = bodyPartsModal.item?.iBodypartMasterId;
+      await handleUpdateBodyPart(data, id);
+    }
+  };
+
+  //Add bodypart
+  const handleAddBodyParts = async (data) => {
     const formaData = new FormData();
     formaData.append("vBodyPartName", data.bodyPartName);
     formaData.append("eStatus", isActive ? "Active" : "Inactive");
@@ -63,6 +77,26 @@ export default function BodyPartModal({
     } catch (error) {}
   };
 
+  //update bodypart
+  const handleUpdateBodyPart = async (data, id) => {
+    const formaData = new FormData();
+
+    formaData.append("iBodypartMasterId", id);
+    formaData.append("vBodyPartName", data.bodyPartName);
+    formaData.append("eStatus", isActive ? "Active" : "Inactive");
+    try {
+      const response = await updateBodyPartMaster(formaData);
+      console.log(response, "response");
+
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        getBodyPartData();
+        handleCloseModal();
+      } else {
+        toastr.error("Error", response?.settings?.message);
+      }
+    } catch (error) {}
+  };
   return (
     <div>
       <Dialog open={bodyPartsModal?.show} onOpenChange={handleCloseModal}>
@@ -72,15 +106,17 @@ export default function BodyPartModal({
         >
           <DialogHeader>
             <DialogTitle className="font-comfortaa font-normal text-[#464855] mb-3">
-              {!bodyPartsModal.isEdit ? "Add Tag Master" : "Edit Tag Master"}
+              {!bodyPartsModal.isEdit
+                ? "Add BodyPart Master"
+                : "Edit BodyPart Master"}
             </DialogTitle>
           </DialogHeader>
 
-          <form onSubmit={handleSubmit(handleAddTag)}>
+          <form onSubmit={handleSubmit(onSubmit)}>
             <div>
               <div
                 className="text-[#2b335e] font-muli"
-                style={{ fontSize: "18.2px", fontWeight: "400" }}
+                style={{ fontSize: "14px", fontWeight: "400" }}
               >
                 Body Part Master Name
               </div>

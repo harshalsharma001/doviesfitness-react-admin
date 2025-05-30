@@ -10,12 +10,15 @@ import {
   CHANGE_PASSWORD,
   CREATE_EXERCISE,
   DASHBOARD_DETAILS,
+  DELETE_BODYPARTS_MASTER,
   DELETE_EQUIPMENT_MASTER,
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
   GET_GUEST_MASTER,
   GET_TAG_MASTER,
+  UPDATE_BODYPART_MASTER,
+  UPDATE_EQUIPMENT_MASTER,
   UPDATE_PAYPAL,
   UPDATE_VISIBILITY,
 } from "./APIEndPoints";
@@ -164,6 +167,24 @@ export const addBodyPartsMasters = async (data) => {
 export const deleteEquipmentMaster = async (data) => {
   try {
     const response = await postMethod(DELETE_EQUIPMENT_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+export const deleteBodyPartMaster = async (data) => {
+  try {
+    const response = await postMethod(DELETE_BODYPARTS_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+export const updateEquipmentMaster = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_EQUIPMENT_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+export const updateBodyPartMaster = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_BODYPART_MASTER, data);
     return response;
   } catch (error) {}
 };
