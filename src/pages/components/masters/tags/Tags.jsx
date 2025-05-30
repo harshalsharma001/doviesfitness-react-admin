@@ -115,6 +115,7 @@ export default function Tags() {
           </div>
         </div>
       </div>
+
       <div className="px-8 -mt-8">
         <div
           className="bg-white rounded p-6 flex flex-col shadow"

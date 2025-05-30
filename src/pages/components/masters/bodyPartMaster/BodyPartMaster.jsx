@@ -112,123 +112,128 @@ export default function BodyPartsMaster() {
   };
 
   return (
-    <div className="mx-auto">
+    <>
       {/* Header */}
+
       <div
-        className="h-[120px] items-center md:flex lg:flex lg:p-8 md:p-8 sm:p-4 p-4 justify-between"
+        className="h-auto top-0 w-full z-0 p-8"
         style={{
           backgroundImage: "linear-gradient(to right, #9f78ff, #32cafe)",
         }}
       >
-        <div
-          className="text-[#ffffff] font-comfortaa lg:text-[21px] md:text-[21px] sm:text-[24px] "
-          style={{ fontWeight: "700" }}
-        >
-          Bodypart Master
-        </div>
-        <div className="justify-end flex ">
-          <button onClick={() => handleAddBodyParts()}>
-            <div className="flex justify-between items-center bg-[#6967ce]  text-white font-muli px-[22px] py-[8px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
+        <div className="flex flex-wrap justify-between items-center mb-4">
+          <div className="text-white text-[21px] font-comfortaa font-bold">
+            Bodypart Master
+          </div>
+
+          <div className="flex flex-wrap justify-start items-center gap-4">
+            <div
+              className="bg-[#6967CE] text-white px-4 py-2.5 rounded flex items-center gap-1 cursor-pointer h-10.5 font-semibold text-sm font-muli"
+              onClick={() => handleAddBodyParts()}
+            >
               <div>
-                <FaPlus />
+                <FaPlus size={12} />
               </div>
               <div>Add Body Part Master</div>
             </div>
-          </button>
 
-          <Button
-            className={` !px-6 !py-4  gap-2 md:ml-4 lg:ml-4 sm:ml-1
-                  text-[#fff] text-[14px] font-semibold bg-[#FA626B]
-                focus:shadow-none hover:bg-[#FA626B] font-comfortaa  rounded`}
-            onClick={() => handleDeleteBodyPart()}
-          >
-            Delete
-            <AiOutlineDelete />
-          </Button>
+            <div>
+              <button
+                className="bg-[#fa626b] text-white px-6 py-2.5 rounded flex items-center gap-1 cursor-pointer text-sm font-semibold justify-end"
+                onClick={() => handleDeleteBodyPart()}
+              >
+                <AiOutlineDelete size={16} /> Delete
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div
-        className="bg-[#fff] rounded  p-5 -mt-8 mx-6 flex flex-col  overflow-x-auto "
-        style={{
-          boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
-        }}
-      >
-        <table className="min-w-full text-left text-sm border border-collapse table-auto border-[#626e82] border-b-transparent tableCommon">
-          <thead
-            className="bg-[#2A2E30] text-[#F9FAFD] font-muli border border-[#626e82] "
-            style={{ fontSize: "14px" }}
-          >
-            <tr className="divide-x divide-[#3c4244]">
-              <th className="pr-0.5 pl-1 ">
-                <input
-                  type="checkbox"
-                  checked={allSelected}
-                  onChange={handleSelectAll}
-                />
-              </th>
-              <th className="px-1 py-2">Body Part Master Name</th>
-              <th className="px-1 py-2">Added Date</th>
-              <th className="px-1 py-2">Modified Date</th>
-              <th className="px-1 py-2">Status</th>
-              <th className="px-1 py-2">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {bodyPartList.map((item) => (
-              <tr
-                key={item.iBodypartMasterId}
-                className=" text-[#6B6F80] font-muli group divide-x divide-[#e3ebf3]"
-                style={{
-                  fontSize: "14px",
-                  fontWeight: 400,
-                }}
+      <div className="px-8 -mt-8">
+        <div
+          className="bg-white rounded p-6 flex flex-col shadow"
+          style={{
+            boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+          }}
+        >
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-max text-left text-sm border border-collapse border-[#626e82] border-b-transparent tableCommon">
+              <thead
+                className="bg-[#2A2E30] text-[#F9FAFD] font-muli border border-[#626e82] "
+                style={{ fontSize: "14px" }}
               >
-                <td className="!p-1">
-                  <input
-                    type="checkbox"
-                    checked={selectedRows.includes(item.iBodypartMasterId)}
-                    onChange={() => handleSelectRow(item.iBodypartMasterId)}
-                  />
-                </td>
-                <td className="!p-1">{item.vBodyPartName}</td>
-                <td className="p-1">{formatDate(item.dtAddedDate)}</td>
-                <td className="p-1">{formatDate(item.dtModifiedDate)}</td>
-                <td className="p-1">
-                  <span
-                    className={`${
-                      item.eStatus == "Active"
-                        ? "bg-[#5ED84F] "
-                        : "bg-[#fa626b]"
-                    } text-[#ffffff] p-1 rounded font-muli`}
-                    style={{ fontSize: "11px" }}
+                <tr className="divide-x divide-[#3c4244]">
+                  <th className="pr-0.5 pl-1 ">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={handleSelectAll}
+                    />
+                  </th>
+                  <th className="px-1 py-2">Body Part Master Name</th>
+                  <th className="px-1 py-2">Added Date</th>
+                  <th className="px-1 py-2">Modified Date</th>
+                  <th className="px-1 py-2">Status</th>
+                  <th className="px-1 py-2">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {bodyPartList.map((item) => (
+                  <tr
+                    key={item.iBodypartMasterId}
+                    className=" text-[#6B6F80] font-muli group divide-x divide-[#e3ebf3]"
+                    style={{
+                      fontSize: "14px",
+                      fontWeight: 400,
+                    }}
                   >
-                    {item.eStatus}
-                  </span>
-                </td>
-                <td className="p-2 ">
-                  <BiEdit
-                    onClick={() => handleEditBodyParts(item)}
-                    size={20}
-                    className="text-[#6B6F80] opacity-0 group-hover:opacity-100"
-                  />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <Pagination
-          totalRecords={totalRecords}
-          limit={limit}
-          offset={offset}
-          onPageChange={handlePageChange}
-        />
-        <BodyPartModal
-          bodyPartsModal={bodyPartsModal}
-          setBodyPartsModal={setBodyPartsModal}
-          getBodyPartData={getBodyPartData}
-        />
+                    <td className="!p-1">
+                      <input
+                        type="checkbox"
+                        checked={selectedRows.includes(item.iBodypartMasterId)}
+                        onChange={() => handleSelectRow(item.iBodypartMasterId)}
+                      />
+                    </td>
+                    <td className="!p-1">{item.vBodyPartName}</td>
+                    <td className="p-1">{formatDate(item.dtAddedDate)}</td>
+                    <td className="p-1">{formatDate(item.dtModifiedDate)}</td>
+                    <td className="p-1">
+                      <span
+                        className={`${
+                          item.eStatus == "Active"
+                            ? "bg-[#5ED84F] "
+                            : "bg-[#fa626b]"
+                        } text-[#ffffff] p-1 rounded font-muli`}
+                        style={{ fontSize: "11px" }}
+                      >
+                        {item.eStatus}
+                      </span>
+                    </td>
+                    <td className="p-2 ">
+                      <BiEdit
+                        onClick={() => handleEditBodyParts(item)}
+                        size={20}
+                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100"
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Pagination
+            totalRecords={totalRecords}
+            limit={limit}
+            offset={offset}
+            onPageChange={handlePageChange}
+          />
+        </div>
       </div>
-    </div>
+      <BodyPartModal
+        bodyPartsModal={bodyPartsModal}
+        setBodyPartsModal={setBodyPartsModal}
+        getBodyPartData={getBodyPartData}
+      />
+    </>
   );
 }
