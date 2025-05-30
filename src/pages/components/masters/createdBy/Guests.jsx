@@ -5,12 +5,13 @@ import { BiEdit } from "react-icons/bi";
 import { RiDeleteBinLine } from "react-icons/ri";
 import GuestModal from "./GuestModal";
 import { SweetDelete } from "../../common/modal/SweetDelete";
-import { getGuestMasters } from "@/services/APIClient";
+import { deleteGuestMasters, getGuestMasters } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import { formatDate } from "@/helper/dateFormatter";
 import Pagination from "../../common/pagination/Pagination";
 import { cleanInputSpaces } from "@/utils/constants";
 import useDebounce from "../../common/debounce/useDebounce";
+import toastr from "toastr";
 
 export default function Guests() {
   const [guestModal, setGuestModal] = useState({ show: false, isEdit: false });
@@ -46,20 +47,29 @@ export default function Guests() {
     setGuestModal((pre) => ({ ...pre, show: true }));
   };
 
-  const handleEditGuest = () => {
-    setGuestModal((pre) => ({ ...pre, show: true, isEdit: true }));
+  const handleEditGuest = (item) => {
+    setGuestModal((pre) => ({ ...pre, show: true, isEdit: true, item }));
   };
 
-  const handleConfirm = () => {
-    alert("api call.");
+  const handleConfirm = async (id) => {
+    const postData = new FormData();
+    postData.append("iGuestId", id);
+
+    try {
+      const response = await deleteGuestMasters(postData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        guestMasters();
+      }
+    } catch (error) {}
   };
 
-  const handleDeleteGuest = () => {
+  const handleDeleteGuest = (id) => {
     SweetDelete({
       title: "Are you sure?",
       text: "Your will not be able to recover this Guest",
       icon: "warning",
-      onConfirm: handleConfirm,
+      onConfirm: () => handleConfirm(id),
     });
   };
 
@@ -126,7 +136,7 @@ export default function Guests() {
               <tbody>
                 {guestData.map((item, ind) => (
                   <tr
-                    key={item.id}
+                    key={item.iDeviosGuestId}
                     className=" text-[#6B6F80] font-muli group hover:bg-gray-50"
                     style={{ fontSize: "14px", fontWeight: 400 }}
                   >
@@ -153,12 +163,15 @@ export default function Guests() {
                     </td>
                     <td className="px-4 py-2">
                       <div className="flex gap-4 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                        <button className="" onClick={() => handleEditGuest()}>
+                        <button
+                          className=""
+                          onClick={() => handleEditGuest(item)}
+                        >
                           <BiEdit size={20} />
                         </button>
                         <button
                           className=""
-                          onClick={() => handleDeleteGuest()}
+                          onClick={() => handleDeleteGuest(item.iDeviosGuestId)}
                         >
                           <RiDeleteBinLine size={20} />
                         </button>

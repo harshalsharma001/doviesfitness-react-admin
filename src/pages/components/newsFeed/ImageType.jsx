@@ -6,7 +6,11 @@ import CustomSelect from "../common/CustomSelect";
 import CropperModal from "../common/CropperModal";
 import { showAlert } from "@/utils/sweetAlert";
 
-export default function ImageType({ handleCreateFeed, setCallChildFunction }) {
+export default function ImageType({
+  handleCreateFeed,
+  createdOptions,
+  setCallChildFunction,
+}) {
   const [options, setOptions] = useState({
     type: "square",
     allowComment: "Yes",
@@ -38,14 +42,6 @@ export default function ImageType({ handleCreateFeed, setCallChildFunction }) {
   const [aspectRatio, setAspectRatio] = useState(1 / 1);
   const [selectError, setSelectError] = useState("");
   const [descText, setDescText] = useState("");
-
-  const createdOptions = [
-    { value: "fruit", label: "3fitstyle" },
-    { value: "vanilla", label: "Dovies" },
-    { value: "mango", label: "MIX MAX TEAM" },
-    { value: "strawberry", label: "mindiii" },
-    { value: "food", label: "Doviesfitness" },
-  ];
 
   const handleImageChange = (event) => {
     const fileInput = event.target;
@@ -125,7 +121,13 @@ export default function ImageType({ handleCreateFeed, setCallChildFunction }) {
     }
     // setCallChildFunction(() => childFunction);
 
-    handleCreateFeed({ ...options, descText, imageFile, contentType: "image" });
+    handleCreateFeed({
+      ...options,
+      descText,
+      imageFile,
+      contentType: "image",
+      id: selected[0].value,
+    });
   };
 
   // const childFunction = () => {

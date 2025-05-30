@@ -33,7 +33,7 @@ export const sidebarOptions = [
       },
       { label: "Exercise Category", link: ROUTES.EXERCISE_CATEGORY },
     ],
-    icon: <i class="flaticon-gym-2"></i>,
+    icon: <i className="flaticon-gym-2"></i>,
   },
   {
     label: "Workouts",
@@ -42,7 +42,7 @@ export const sidebarOptions = [
       { label: "Workouts" },
       { label: "Workout collections" },
     ],
-    icon: <i class="flaticon-gym"></i>,
+    icon: <i className="flaticon-gym"></i>,
   },
   {
     label: "Workout Plan",
@@ -50,7 +50,7 @@ export const sidebarOptions = [
       { label: "Create New Workout Plan" },
       { label: "All Workout Plan" },
     ],
-    icon: <i class="flaticon-weekly"></i>,
+    icon: <i className="flaticon-weekly"></i>,
   },
   {
     label: "Diet Plan",
@@ -94,7 +94,7 @@ export const sidebarOptions = [
       { label: "App Subscription" },
       { label: "Website Subscription" },
     ],
-    icon: <i class="flaticon-bill"></i>,
+    icon: <i className="flaticon-bill"></i>,
   },
   {
     label: "Users",

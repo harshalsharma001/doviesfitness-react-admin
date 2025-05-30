@@ -4,15 +4,15 @@ import { BiEdit } from "react-icons/bi";
 import { SweetDelete } from "../../common/modal/SweetDelete";
 import TagModal from "./TagModal";
 import { AiOutlineDelete } from "react-icons/ai";
-import { getTagMasters } from "@/services/APIClient";
+import { deleteTagMasters, getTagMasters } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import { formatDate } from "@/helper/dateFormatter";
 import Pagination from "../../common/pagination/Pagination";
+import toastr from "toastr";
 
 export default function Tags() {
   const [tagModal, setTagModal] = useState({ show: false, isEdit: false });
   const [selectedRows, setSelectedRows] = useState([]);
-  console.log(selectedRows, "selectedRows");
   const [tagData, setTagData] = useState([]);
   const [limit] = useState(15);
   const [offset, setOffset] = useState(0);
@@ -67,11 +67,26 @@ export default function Tags() {
     setTagModal((pre) => ({ ...pre, show: true, isEdit: true, item }));
   };
 
-  const handleConfirm = () => {
-    alert("api call.");
+  const handleConfirm = async () => {
+    const selectedTags = selectedRows.join(",");
+    const postData = new FormData();
+    postData.append("id", selectedTags);
+
+    try {
+      const response = await deleteTagMasters(postData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        setSelectedRows([]);
+        TagMasters();
+      }
+    } catch (error) {}
   };
 
   const handleDeleteTag = () => {
+    if (!selectedRows.length) {
+      toastr.warning("Please select atleast one tag");
+      return;
+    }
     SweetDelete({
       title: "Delete Tag Master",
       text: "Are you sure Delete?",

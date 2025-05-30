@@ -11,10 +11,31 @@ import { RxCross2 } from "react-icons/rx";
 import { showAlert } from "@/utils/sweetAlert";
 
 export default function AddSlider({ addSlider, setAddSlider }) {
+  const fileInputRefs = {
+    web: useRef(null),
+    iPad: useRef(null),
+    mobile: useRef(null),
+  };
+
   const [imageType, setImageType] = useState("web");
-  const fileInputRef = useRef(null);
-  const [imageSrc, setImageSrc] = useState(null);
-  const [imageFile, setImageFile] = useState(null);
+
+  const [currentStatus, setCurrentStatus] = useState({
+    type: "web",
+    ratio: 3 / 2,
+  });
+
+  const [imagesSrc, setImagesSrc] = useState({
+    web: null,
+    iPad: null,
+    mobile: null,
+  });
+
+  const [imagesFile, setImagesFile] = useState({
+    web: null,
+    iPad: null,
+    mobile: null,
+  });
+
   const [showCropper, setShowCropper] = useState({
     show: false,
     imageSrc: "",
@@ -23,7 +44,12 @@ export default function AddSlider({ addSlider, setAddSlider }) {
 
   const handleCloseModal = () => {
     setAddSlider({ show: false });
-    setImageSrc(null);
+    setImageType("web");
+    setImagesSrc({
+      web: null,
+      iPad: null,
+      mobile: null,
+    });
   };
 
   const imageOptions = [
@@ -33,9 +59,40 @@ export default function AddSlider({ addSlider, setAddSlider }) {
 
   const handleChange = (val) => {
     setImageType(val);
+    setImagesSrc({
+      web: null,
+      iPad: null,
+      mobile: null,
+    });
   };
 
-  const handleImageChange = (event) => {
+  const handleImageChange = (event, type, w, h) => {
+    switch (type) {
+      case "web":
+        setCurrentStatus({
+          type: "web",
+          ratio: 3 / 2,
+        });
+        break;
+
+      case "iPad":
+        setCurrentStatus({
+          type: "iPad",
+          ratio: 3 / 4,
+        });
+        break;
+
+      case "mobile":
+        setCurrentStatus({
+          type: "mobile",
+          ratio: 9 / 19,
+        });
+        break;
+
+      default:
+        break;
+    }
+
     const fileInput = event.target;
     const file = fileInput.files[0];
 
@@ -51,10 +108,10 @@ export default function AddSlider({ addSlider, setAddSlider }) {
           const { width, height } = img;
 
           // Validate image dimensions
-          if (width < 512 || height < 341) {
+          if (width < w || height < h) {
             showAlert({
               title: "Oops!",
-              text: "Image dimensions is not acceptable. Please upload at least 512 X 341 dimensions image.",
+              text: `Image dimensions is not acceptable. Please upload at least ${w} X ${h} dimensions image.`,
               icon: "error",
             });
 
@@ -85,13 +142,13 @@ export default function AddSlider({ addSlider, setAddSlider }) {
     }
   };
 
-  const handleRemoveImage = () => {
-    setImageSrc(null);
+  const handleRemoveImage = (type) => {
+    setImagesSrc((pre) => ({ ...pre, [type]: null }));
   };
 
   const handleCropDone = async (file, url) => {
-    setImageSrc(url);
-    setImageFile(file);
+    setImagesFile((pre) => ({ ...pre, [currentStatus.type]: file }));
+    setImagesSrc((pre) => ({ ...pre, [currentStatus.type]: url }));
     setShowCropper(() => ({
       show: false,
       imageSrc: "",
@@ -99,14 +156,26 @@ export default function AddSlider({ addSlider, setAddSlider }) {
   };
 
   const handleSaveImage = () => {
-    if (!imageSrc) {
-      showAlert({
-        title: "Error",
-        text: "Please select image",
-        icon: "error",
-      });
-      return;
+    if (imageType == "web") {
+      if (!imagesSrc.web) {
+        showAlert({
+          title: "Error",
+          text: "Please select image",
+          icon: "error",
+        });
+        return;
+      }
+    } else {
+      if (!imagesSrc.iPad && !imagesSrc.mobile) {
+        showAlert({
+          title: "Error",
+          text: "Please select image",
+          icon: "error",
+        });
+        return;
+      }
     }
+
     alert("api call.");
   };
 
@@ -140,42 +209,144 @@ export default function AddSlider({ addSlider, setAddSlider }) {
             ))}
           </select>
 
-          <div
-            className="border-2 border-dashed border-[#6967ce] rounded-none  bg-[#f4f5fa] flex items-center justify-center cursor-pointer w-full max-w-[516px] aspect-[3/2] mx-auto mt-6"
-            onClick={() => (!imageSrc ? fileInputRef.current?.click() : null)}
-          >
-            {!imageSrc ? (
+          {imageType == "web" ? (
+            <>
               <div
-                className={`text-[#464855] flex flex-col items-center justify-center`}
+                className="border-2 border-dashed border-[#6967ce] rounded-none  bg-[#f4f5fa] flex items-center justify-center cursor-pointer w-full max-w-[516px] aspect-[3/2] mx-auto mt-6"
+                onClick={() =>
+                  !imagesSrc.web ? fileInputRefs.web.current?.click() : null
+                }
               >
-                <FiUploadCloud size={70} color="#6967ce" />
-                <div className="text-[18px]">Web Image</div>
-              </div>
-            ) : (
-              <img src={imageSrc} alt="loading" />
-            )}
+                {!imagesSrc.web ? (
+                  <div
+                    className={`text-[#464855] flex flex-col items-center justify-center`}
+                  >
+                    <FiUploadCloud size={70} color="#6967ce" />
+                    <div className="text-[18px] font-comfortaa">Web Image</div>
+                  </div>
+                ) : (
+                  <img src={imagesSrc.web} alt="loading" />
+                )}
 
-            {/* Hidden file input */}
-            <input
-              type="file"
-              accept="image/*"
-              ref={fileInputRef}
-              onChange={handleImageChange}
-              style={{ display: "none" }}
-            />
-          </div>
-          <p className="font-muli text-[14px] text-[#6b6f80] text-center mt-4">
-            Please upload at least 512 X 341 dimensions image.
-          </p>
-          {imageSrc && (
-            <div className="flex justify-end w-full max-w-[516px] m-auto mt-4">
-              <button
-                className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 cursor-pointer text-sm font-semibold justify-end"
-                onClick={handleRemoveImage}
-              >
-                <RxCross2 size={16} /> Remove Image
-              </button>
-            </div>
+                {/* Hidden file input */}
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRefs.web}
+                  onChange={(e) => handleImageChange(e, "web", 512, 341)}
+                  className="hidden"
+                />
+              </div>
+              <p className="font-muli text-[14px] text-[#6b6f80] text-center mt-4">
+                Please upload at least 512 X 341 dimensions image.
+              </p>
+              {imagesSrc.web && (
+                <div className="flex justify-end w-full max-w-[516px] m-auto mt-4">
+                  <button
+                    className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 cursor-pointer text-sm font-semibold justify-end"
+                    onClick={() => handleRemoveImage("web")}
+                  >
+                    <RxCross2 size={16} /> Remove Image
+                  </button>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 md:grid-cols-2 justify-center items-start">
+                {/* First Image Upload Box */}
+                <div className="w-full flex flex-col items-center">
+                  <div
+                    className="border-2 border-dashed border-[#6967ce] bg-[#f4f5fa] flex items-center justify-center cursor-pointer w-full max-w-[311px] aspect-[3/4] mt-6"
+                    onClick={() =>
+                      !imagesSrc.iPad
+                        ? fileInputRefs.iPad.current?.click()
+                        : null
+                    }
+                  >
+                    {!imagesSrc.iPad ? (
+                      <div className="text-[#464855] flex flex-col items-center justify-center">
+                        <FiUploadCloud size={70} color="#6967ce" />
+                        <div className="text-[18px] font-comfortaa">
+                          Ipad Image
+                        </div>
+                      </div>
+                    ) : (
+                      <img src={imagesSrc.iPad} alt="uploaded" />
+                    )}
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref={fileInputRefs.iPad}
+                      onChange={(e) => handleImageChange(e, "iPad", 307, 410)}
+                      className="hidden"
+                    />
+                  </div>
+
+                  <p className="font-muli text-[13px] text-[#6b6f80] text-center mt-4">
+                    Please upload at least 307 X 410 dimensions image.
+                  </p>
+
+                  {imagesSrc.iPad && (
+                    <div className="flex justify-end w-full max-w-[311px] mt-4">
+                      <button
+                        className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 text-sm font-semibold"
+                        onClick={() => handleRemoveImage("iPad")}
+                      >
+                        <RxCross2 size={16} /> Remove Image
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Second Image Upload Box */}
+                <div className="w-full flex flex-col items-center">
+                  <div
+                    className="border-2 border-dashed border-[#6967ce] bg-[#f4f5fa] flex items-center justify-center cursor-pointer w-full max-w-[194px] aspect-[9/19] mt-6"
+                    onClick={() =>
+                      !imagesSrc.mobile
+                        ? fileInputRefs.mobile.current?.click()
+                        : null
+                    }
+                  >
+                    {!imagesSrc.mobile ? (
+                      <div className="text-[#464855] flex flex-col items-center justify-center">
+                        <FiUploadCloud size={70} color="#6967ce" />
+                        <div className="text-[18px] font-comfortaa">
+                          Mobile Image
+                        </div>
+                      </div>
+                    ) : (
+                      <img src={imagesSrc.mobile} alt="uploaded" />
+                    )}
+
+                    <input
+                      type="file"
+                      accept="image/*"
+                      ref={fileInputRefs.mobile}
+                      onChange={(e) => handleImageChange(e, "mobile", 190, 410)}
+                      className="hidden"
+                    />
+                  </div>
+
+                  <p className="font-muli text-[13px] text-[#6b6f80] text-center mt-4">
+                    Please upload at least 190 X 410 dimensions image.
+                  </p>
+
+                  {imagesSrc.mobile && (
+                    <div className="flex justify-end w-full max-w-[194px] mt-4">
+                      <button
+                        className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 text-sm font-semibold"
+                        onClick={() => handleRemoveImage("mobile")}
+                      >
+                        <RxCross2 size={16} /> Remove Image
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </>
           )}
 
           <div className="flex justify-center mt-15 font-muli text-[14px] text-[#fff] font-semibold">
@@ -194,7 +365,7 @@ export default function AddSlider({ addSlider, setAddSlider }) {
         showCropper={showCropper}
         setShowCropper={setShowCropper}
         handleCropDone={handleCropDone}
-        aspectRatio={3 / 2}
+        aspectRatio={currentStatus.ratio}
       />
     </>
   );

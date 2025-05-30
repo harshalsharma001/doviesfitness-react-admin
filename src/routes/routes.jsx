@@ -12,7 +12,7 @@ import NotFoundPage from "@/pages/components/notFound/NotFoundPage";
 import NewsFeedDetail from "@/pages/components/newsFeed/NewsFeedDetail";
 import EditProfile from "@/pages/components/profile/EditProfile";
 import ExerciseCategory from "@/pages/components/exercise/ExerciseCategory";
-import AddWorkout from "@/pages/components/workouts/AddWorkout";
+import AddWorkout from "@/pages/components/Workouts/AddWorkout";
 import PrivateRoute from "./wrapper/PrivateRoute";
 import PublicRoute from "./wrapper/PublicRoute";
 import ExerciseLibrary from "@/pages/components/exercise/ExerciseLibrary";
@@ -77,7 +77,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <AddFeed />,
+        element: (
+          <PrivateRoute>
+            <AddFeed />
+          </PrivateRoute>
+        ),
       },
     ],
   },

@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -23,7 +23,6 @@ export default function GuestModal({
   guestMasters,
 }) {
   const {
-    control,
     register,
     handleSubmit,
     setValue,
@@ -44,9 +43,39 @@ export default function GuestModal({
     { id: Date.now(), type: "", title: "" },
   ]);
 
+  const socialMediaOptions = [
+    { label: "Facebook", value: "Facebook" },
+    { label: "Instagram", value: "Instagram" },
+    { label: "Tiktok", value: "Tiktok" },
+    { label: "Youtube", value: "Youtube" },
+    { label: "Twitter", value: "Twitter" },
+  ];
+
+  useEffect(() => {
+    if (guestModal.isEdit) {
+      const data = guestModal.item;
+      setImageSrc(data?.vGuestImage);
+      setValue("guestName", data?.vGuestName);
+      setValue("subTitle", data?.vSubTitle);
+      setIsActive(data?.eStatus == "Active" ? true : false);
+
+      // set socialMediaOptions
+      const types = data?.social_media_type?.split(",");
+      const titles = data?.social_media_username?.split(",");
+
+      const combinedMedia = types?.map((type, index) => ({
+        id: Date.now() + index, // unique id
+        type: type.trim(),
+        title: (titles[index] || "").trim(),
+      }));
+      combinedMedia && setMediaType(combinedMedia);
+    }
+  }, [guestModal.isEdit]);
+
   const handleCloseModal = () => {
     setGuestModal((pre) => ({ ...pre, show: false, isEdit: false }));
     setImageSrc(null);
+    setMediaType([{ id: Date.now(), type: "", title: "" }]);
     reset();
   };
 
@@ -147,9 +176,9 @@ export default function GuestModal({
       return;
     }
 
-    if (mediaType.length > 1) {
+    if (mediaType.length == 1) {
       for (let item of mediaType) {
-        if (!item.title.trim() || !item.type.trim()) {
+        if (!item.type.trim() && item.title.trim()) {
           showAlert({
             title: "Error",
             text: "Please select social media type field",
@@ -157,19 +186,65 @@ export default function GuestModal({
           });
           return;
         }
+
+        if (!item.title.trim() && item.type.trim()) {
+          showAlert({
+            title: "Error",
+            text: "Please fill username field",
+            icon: "error",
+          });
+          return;
+        }
       }
     }
 
+    if (mediaType.length > 1) {
+      for (let item of mediaType) {
+        if (!item.type.trim()) {
+          showAlert({
+            title: "Error",
+            text: "Please select social media type field",
+            icon: "error",
+          });
+          return;
+        }
+        if (!item.title.trim()) {
+          showAlert({
+            title: "Error",
+            text: "Please fill username field",
+            icon: "error",
+          });
+          return;
+        }
+      }
+    }
+
+    const type = mediaType
+      .map((val) => val.type)
+      .filter((val) => val !== "")
+      .join(",");
+    const userName = mediaType
+      .map((val) => val.title)
+      .filter((val) => val !== "")
+      .join(",");
     const formaData = new FormData();
+
     formaData.append("vGuestName", data.guestName);
     formaData.append("vSubTitle", data.subTitle);
     formaData.append("eStatus", isActive ? "Active" : "Inactive");
-    formaData.append("eUsername", "");
-    formaData.append("eSocialMediaType", "");
+    formaData.append("eUsername", userName);
+    formaData.append("eSocialMediaType", type);
     formaData.append("image", imageFile);
 
     try {
-      const response = await addGuestMasters(formaData);
+      const response = !guestModal.isEdit
+        ? await addGuestMasters(formaData)
+        : "";
+
+      if (!response) {
+        return;
+      }
+
       if (response?.success == SETTINGS.ONE) {
         toastr.success(response?.message);
         guestMasters();
@@ -181,9 +256,7 @@ export default function GuestModal({
           icon: "error",
         });
       }
-    } catch (error) {
-      console.log(error, "error5");
-    }
+    } catch (error) {}
   };
 
   return (
@@ -316,11 +389,11 @@ export default function GuestModal({
             >
               Social Media Type
             </div>
-            <table class="border border-collapse table-auto border-[#626e82] mt-2 w-full">
+            <table className="border border-collapse table-auto border-[#626e82] mt-2 w-full">
               <tbody>
                 {mediaType.map((val, ind) => {
                   return (
-                    <tr>
+                    <tr key={ind}>
                       <td className="p-1 border">
                         <select
                           placeholder="Social Media Account"
@@ -330,14 +403,12 @@ export default function GuestModal({
                             handleChange(e.target.value, "type", val.id)
                           }
                         >
-                          <option value="" disabled="" selected="">
-                            Select
-                          </option>
-                          <option value="facebook">Facebook</option>
-                          <option value="instagram">Instagram</option>
-                          <option value="tiktok">Tiktok</option>
-                          <option value="youtube">Youtube</option>
-                          <option value="twitter">Twitter</option>
+                          <option value="">Select</option>
+                          {socialMediaOptions.map((val, ind) => (
+                            <option value={val.value} key={ind}>
+                              {val.label}
+                            </option>
+                          ))}
                         </select>
                       </td>
 

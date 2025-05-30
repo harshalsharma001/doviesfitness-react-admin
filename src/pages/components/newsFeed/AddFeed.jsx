@@ -1,15 +1,39 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FiImage } from "react-icons/fi";
 import { FiVideo } from "react-icons/fi";
 import ImageType from "./ImageType";
 import VideoType from "./VideoType";
-import { createNewFeed } from "@/services/APIClient";
+import { createNewFeed, getGuestMasters } from "@/services/APIClient";
 import toastr from "toastr";
 import { SETTINGS } from "@/utils/statusCodes";
 
 export default function addfeed() {
   const [activeFeed, setActiveFeed] = useState("");
+  const [guestOptions, setGuestOptions] = useState([]);
   // const [callChildFunction, setCallChildFunction] = useState(null);
+
+  useEffect(() => {
+    fetchguestMasters();
+  }, []);
+
+  const fetchguestMasters = async () => {
+    let params = { limit: "", offset: "" };
+    try {
+      var response = await getGuestMasters(params);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const responseData = response?.data?.guestlist;
+
+        const createdOptions = responseData
+          ?.filter((val) => val.eStatus === "Active")
+          ?.map((val) => ({
+            value: val.iDeviosGuestId,
+            label: val.vGuestName,
+          }));
+
+        setGuestOptions(createdOptions);
+      }
+    } catch (error) {}
+  };
 
   const handleCreateFeed = async (options) => {
     const formData = new FormData();
@@ -32,13 +56,15 @@ export default function addfeed() {
     formData.append("allowNotification", options.allowNotification);
     formData.append("allowComment", options.allowComment);
     formData.append("displayNewTag", options.newTag);
-    formData.append("createdBy", "");
+    // formData.append("createdBy", options.id);
 
     try {
       const response = await createNewFeed(formData);
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
         // callChildFunction();
+      } else {
+        toastr.error(response?.settings?.message);
       }
     } catch (error) {}
   };
@@ -96,6 +122,7 @@ export default function addfeed() {
       {activeFeed == "image" && (
         <ImageType
           handleCreateFeed={handleCreateFeed}
+          createdOptions={guestOptions}
           // setCallChildFunction={setCallChildFunction}
         />
       )}

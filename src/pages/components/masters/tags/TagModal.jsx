@@ -10,7 +10,7 @@ import { useForm } from "react-hook-form";
 import { Input } from "@/components/ui/input";
 import { FiCheckSquare } from "react-icons/fi";
 import { cleanInputSpaces } from "@/utils/constants";
-import { addTagMasters } from "@/services/APIClient";
+import { addTagMasters, updateTagMasters } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import toastr from "toastr";
 import { showAlert } from "@/utils/sweetAlert";
@@ -36,15 +36,20 @@ export default function TagModal({ tagModal, setTagModal, tagMasters }) {
   const handleCloseModal = () => {
     setTagModal((pre) => ({ ...pre, show: false, isEdit: false }));
     reset();
+    setIsActive(true);
   };
 
   const handleAddTag = async (data) => {
     const formaData = new FormData();
+    tagModal.isEdit &&
+      formaData.append("iTagMasterId", tagModal.item.iTagMasterId);
     formaData.append("vTagName", data.tagName);
     formaData.append("eStatus", isActive ? "Active" : "Inactive");
 
     try {
-      const response = await addTagMasters(formaData);
+      const response = tagModal.isEdit
+        ? await updateTagMasters(formaData)
+        : await addTagMasters(formaData);
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
         tagMasters();
