@@ -4,22 +4,35 @@ import { AiOutlineDelete } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa6";
 import ModalEditExercise from "../../exercise/ModalEditExercise";
 import { BiEdit } from "react-icons/bi";
-import { handleFetchEquipmentData } from "@/services/APIClient";
+import toastr from "toastr";
+import {
+  deleteEquipmentMaster,
+  handleFetchEquipmentData,
+} from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import { formatDate } from "@/helper/dateFormatter";
 import { SweetDelete } from "../../common/modal/SweetDelete";
-
+import Pagination from "../../common/pagination/Pagination";
 export default function EquipmentMaster() {
   const [equipmentList, setEquipmentList] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [limit] = useState(10);
+  const [offset, setOffset] = useState(0);
+  const [totalRecords, setTotalRecords] = useState(0);
+  console.log("totalRecords", totalRecords);
+
+  const handlePageChange = ({ selected }) => {
+    setOffset(selected);
+  };
+
+  useEffect(() => {
+    getEquipmentData();
+  }, [offset]);
   const [formValues, setFormValues] = useState({
     name: "",
     status: "Active",
   });
 
-  useEffect(() => {
-    getEquipmentData();
-  }, []);
   const allSelected =
     equipmentList.length > 0 && selectedRows.length === equipmentList.length;
   const handleSelectAll = (e) => {
@@ -37,13 +50,15 @@ export default function EquipmentMaster() {
     );
   };
   const getEquipmentData = async () => {
+    let data = { limit, offset };
     try {
-      const response = await handleFetchEquipmentData();
+      const response = await handleFetchEquipmentData(data);
       console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
         const rawList = response?.settings?.data?.listing;
         console.log("Raw List:", rawList);
         setEquipmentList(rawList);
+        setTotalRecords(response?.settings?.data?.totalRecords);
       }
     } catch (error) {}
   };
@@ -63,19 +78,40 @@ export default function EquipmentMaster() {
     key: null,
   });
 
-  const handleConfirm = () => {
-    alert("api call.");
-  };
-
   const handleDeleteEquipment = () => {
+    if (selectedRows.length === 0) {
+      toastr.warning("Please select at least one equipment to delete.");
+      return;
+    }
     SweetDelete({
-      title: "Are you sure?",
-      text: "Your will not be able to recover this Guest",
+      title: "Delete Equipment Master",
+      text: "Are you sure you want to delete this equipment?",
       icon: "warning",
-      onConfirm: handleConfirm,
+      onConfirm: () => handleConfirmDelete(),
     });
   };
 
+  const handleConfirmDelete = async () => {
+    const selectedIds = selectedRows.join(",");
+
+    const formaData = new FormData();
+    formaData.append("id", selectedIds);
+
+    try {
+      const response = await deleteEquipmentMaster(formaData);
+      console.log(response, "response");
+
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        setSelectedRows([]);
+        getEquipmentData();
+      } else {
+        toastr.error("Error", response?.settings?.message);
+      }
+    } catch (error) {
+      toastr.error("Error", "Failed to delete equipment.");
+    }
+  };
   return (
     <div className="mx-auto">
       {/* Header */}
@@ -109,7 +145,7 @@ export default function EquipmentMaster() {
             className={` !px-6 !py-4  gap-2 md:ml-4 lg:ml-4 sm:ml-1
                   text-[#fff] text-[14px] font-semibold bg-[#FA626B]
                 focus:shadow-none hover:bg-[#FA626B] font-comfortaa  rounded`}
-            onClick={handleDeleteEquipment}
+            onClick={() => handleDeleteEquipment()}
           >
             Delete
             <AiOutlineDelete />
@@ -123,24 +159,24 @@ export default function EquipmentMaster() {
           boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
         }}
       >
-        <table className="min-w-full text-left text-sm  border border-[#e3ebf3] border-collapse">
+        <table className="min-w-full text-left text-sm border border-collapse table-auto border-[#626e82] border-b-transparent tableCommon">
           <thead
-            className="bg-[#2A2E30] text-[#F9FAFD] font-muli  "
+            className="bg-[#2A2E30] text-[#F9FAFD] font-muli border border-[#626e82] "
             style={{ fontSize: "14px" }}
           >
             <tr className="divide-x divide-[#3c4244]">
-              <th className="p-1 ">
+              <th className="pr-0.5 pl-1 ">
                 <input
                   type="checkbox"
                   checked={allSelected}
                   onChange={handleSelectAll}
                 />
               </th>
-              <th className="p-1">Equipment Master Name</th>
-              <th className="p-1">Added Date</th>
-              <th className="p-1">Modified Date</th>
-              <th className="p-1">Status</th>
-              <th className="p-1">Action</th>
+              <th className="px-1 py-2">Equipment Master Name</th>
+              <th className="px-1 py-2">Added Date</th>
+              <th className="px-1 py-2">Modified Date</th>
+              <th className="px-1 py-2">Status</th>
+              <th className="px-1 py-2">Action</th>
             </tr>
           </thead>
           <tbody>
@@ -186,10 +222,17 @@ export default function EquipmentMaster() {
             ))}
           </tbody>
         </table>
+        <Pagination
+          totalRecords={totalRecords}
+          limit={limit}
+          offset={offset}
+          onPageChange={handlePageChange}
+        />
         <ModalEditExercise
           showModal={editModalData.show}
           setShowModal={(show) => setEditModalData({ ...editModalData, show })}
           editKey={editModalData.key}
+          getEquipmentData={getEquipmentData}
         />
       </div>
     </div>

@@ -17,6 +17,7 @@ export default function ModalEditExercise({
   showModal,
   setShowModal,
   editKey,
+  getEquipmentData,
 }) {
   const onValid = () => {
     toastr.success("Updated successfully.");
@@ -59,11 +60,10 @@ export default function ModalEditExercise({
       const response = await handleAddEquipmentMaster(formData);
 
       if (response?.settings?.success == SETTINGS.ONE) {
+        getEquipmentData();
         toastr.success("Equipment added successfully.");
         setShowModal(false);
       } else {
-        console.log("hjfhjfg", response?.settings?.message);
-
         showAlert({
           title: "Error",
           text: response?.settings?.message,

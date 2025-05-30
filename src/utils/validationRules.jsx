@@ -54,4 +54,7 @@ export const validationRules = {
   equipmentMasterName: {
     required: "Please fill equipment master name",
   },
+  bodyPartName: {
+    required: "Please fill body part master name",
+  },
 };

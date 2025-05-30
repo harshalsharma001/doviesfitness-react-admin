@@ -23,6 +23,7 @@ import Tags from "@/pages/components/masters/tags/Tags";
 import GoodFor from "@/pages/components/masters/goodFor/GoodFor";
 import Sliders from "@/pages/components/masters/sliders/Sliders";
 import EquipmentMaster from "@/pages/components/masters/equipmentMaster/EquipmentMaster";
+import BodyPartsMaster from "@/pages/components/masters/bodyPartMaster/BodyPartMaster";
 
 const routes = [
   {
@@ -226,6 +227,20 @@ const routes = [
         element: (
           <PrivateRoute>
             <Sliders />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.BODYPARTS_MASTER,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <BodyPartsMaster />
           </PrivateRoute>
         ),
       },

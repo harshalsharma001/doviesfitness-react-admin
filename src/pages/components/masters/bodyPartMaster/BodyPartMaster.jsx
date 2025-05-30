@@ -1,0 +1,220 @@
+import { Button } from "@/components/ui/button";
+import React, { useEffect, useState } from "react";
+import { AiOutlineDelete } from "react-icons/ai";
+import { FaPlus } from "react-icons/fa6";
+import { BiEdit } from "react-icons/bi";
+import { handleFetchBodyPartData } from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
+import { formatDate } from "@/helper/dateFormatter";
+import { SweetDelete } from "../../common/modal/SweetDelete";
+import Pagination from "../../common/pagination/Pagination";
+import BodyPartModal from "./BodyPartMasterModal";
+export default function BodyPartsMaster() {
+  const [bodyPartsModal, setBodyPartsModal] = useState({
+    show: false,
+    isEdit: false,
+  });
+  const [bodyPartList, setBodyPartList] = useState([]);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [limit] = useState(10);
+  const [offset, setOffset] = useState(0);
+  const [totalRecords, setTotalRecords] = useState(0);
+  console.log("totalRecords", totalRecords);
+
+  const handlePageChange = ({ selected }) => {
+    setOffset(selected);
+  };
+  const handleAddBodyParts = () => {
+    setBodyPartsModal((pre) => ({ ...pre, show: true }));
+  };
+
+  const handleEditBodyParts = (item) => {
+    setBodyPartsModal((pre) => ({ ...pre, show: true, isEdit: true, item }));
+  };
+  useEffect(() => {
+    getBodyPartData();
+  }, [offset]);
+  //   const [formValues, setFormValues] = useState({
+  //     name: "",
+  //     status: "Active",
+  //   });
+
+  const allSelected =
+    bodyPartList.length > 0 && selectedRows.length === bodyPartList.length;
+  const handleSelectAll = (e) => {
+    if (e.target.checked) {
+      setSelectedRows(bodyPartList.map((r) => r.iBodypartMasterId));
+    } else {
+      setSelectedRows([]);
+    }
+  };
+  const handleSelectRow = (iBodypartMasterId) => {
+    setSelectedRows((prev) =>
+      prev.includes(iBodypartMasterId)
+        ? prev.filter((item) => item !== iBodypartMasterId)
+        : [...prev, iBodypartMasterId]
+    );
+  };
+  const getBodyPartData = async () => {
+    let data = { limit, offset };
+    try {
+      const response = await handleFetchBodyPartData(data);
+      console.log("API Response:", response);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const rawList = response?.data?.bodyParts;
+        console.log("Raw List:", rawList);
+        setBodyPartList(rawList);
+        setTotalRecords(response?.data?.totalRecords);
+      }
+    } catch (error) {}
+  };
+  //   const handleEditClick = () => {
+  //     setEditModalData({
+  //       show: true,
+  //       key: "editEquipmentMaster",
+  //     });
+  //     setFormValues({
+  //       name: item.equipmentName,
+  //       status: item.status,
+  //     });
+  //   };
+
+  //   const [editModalData, setEditModalData] = useState({
+  //     show: false,
+  //     key: null,
+  //   });
+
+  const handleConfirm = () => {
+    alert("api call.");
+  };
+
+  const handleDeleteBodyPart = () => {
+    SweetDelete({
+      title: "Delete Body Part Master",
+      text: "Are you sure Delete?",
+      icon: "warning",
+      onConfirm: handleConfirm,
+    });
+  };
+
+  return (
+    <div className="mx-auto">
+      {/* Header */}
+      <div
+        className="h-[120px] items-center md:flex lg:flex lg:p-8 md:p-8 sm:p-4 p-4 justify-between"
+        style={{
+          backgroundImage: "linear-gradient(to right, #9f78ff, #32cafe)",
+        }}
+      >
+        <div
+          className="text-[#ffffff] font-comfortaa lg:text-[21px] md:text-[21px] sm:text-[24px] "
+          style={{ fontWeight: "700" }}
+        >
+          Bodypart Master
+        </div>
+        <div className="justify-end flex ">
+          <button onClick={() => handleAddBodyParts()}>
+            <div className="flex justify-between items-center bg-[#6967ce]  text-white font-muli px-[22px] py-[8px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
+              <div>
+                <FaPlus />
+              </div>
+              <div>Add Body Part Master</div>
+            </div>
+          </button>
+
+          <Button
+            className={` !px-6 !py-4  gap-2 md:ml-4 lg:ml-4 sm:ml-1
+                  text-[#fff] text-[14px] font-semibold bg-[#FA626B]
+                focus:shadow-none hover:bg-[#FA626B] font-comfortaa  rounded`}
+            onClick={handleDeleteBodyPart}
+          >
+            Delete
+            <AiOutlineDelete />
+          </Button>
+        </div>
+      </div>
+
+      <div
+        className="bg-[#fff] rounded  p-5 -mt-8 mx-6 flex flex-col  overflow-x-auto "
+        style={{
+          boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
+        }}
+      >
+        <table className="min-w-full text-left text-sm border border-collapse table-auto border-[#626e82] border-b-transparent tableCommon">
+          <thead
+            className="bg-[#2A2E30] text-[#F9FAFD] font-muli border border-[#626e82] "
+            style={{ fontSize: "14px" }}
+          >
+            <tr className="divide-x divide-[#3c4244]">
+              <th className="pr-0.5 pl-1 ">
+                <input
+                  type="checkbox"
+                  checked={allSelected}
+                  onChange={handleSelectAll}
+                />
+              </th>
+              <th className="px-1 py-2">Body Part Master Name</th>
+              <th className="px-1 py-2">Added Date</th>
+              <th className="px-1 py-2">Modified Date</th>
+              <th className="px-1 py-2">Status</th>
+              <th className="px-1 py-2">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {bodyPartList.map((item) => (
+              <tr
+                key={item.iBodypartMasterId}
+                className=" text-[#6B6F80] font-muli group divide-x divide-[#e3ebf3]"
+                style={{
+                  fontSize: "14px",
+                  fontWeight: 400,
+                }}
+              >
+                <td className="!p-1">
+                  <input
+                    type="checkbox"
+                    checked={selectedRows.includes(item.iBodypartMasterId)}
+                    onChange={() => handleSelectRow(item.iBodypartMasterId)}
+                  />
+                </td>
+                <td className="!p-1">{item.vBodyPartName}</td>
+                <td className="p-1">{formatDate(item.dtAddedDate)}</td>
+                <td className="p-1">{formatDate(item.dtModifiedDate)}</td>
+                <td className="p-1">
+                  <span
+                    className={`${
+                      item.eStatus == "Active"
+                        ? "bg-[#5ED84F] "
+                        : "bg-[#fa626b]"
+                    } text-[#ffffff] p-1 rounded font-muli`}
+                    style={{ fontSize: "11px" }}
+                  >
+                    {item.eStatus}
+                  </span>
+                </td>
+                <td className="p-2 ">
+                  <BiEdit
+                    onClick={() => handleEditBodyParts(item)}
+                    size={20}
+                    className="text-[#6B6F80] opacity-0 group-hover:opacity-100"
+                  />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <Pagination
+          totalRecords={totalRecords}
+          limit={limit}
+          offset={offset}
+          onPageChange={handlePageChange}
+        />
+        <BodyPartModal
+          bodyPartsModal={bodyPartsModal}
+          setBodyPartsModal={setBodyPartsModal}
+          getBodyPartData={getBodyPartData}
+        />
+      </div>
+    </div>
+  );
+}

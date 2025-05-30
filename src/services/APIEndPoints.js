@@ -16,3 +16,6 @@ export const ADD_GUEST_MASTER = `${ADMIN_BASE}/addGuest`;
 export const GET_GUEST_MASTER = `${ADMIN_BASE}/guestlist`;
 export const GET_TAG_MASTER = `${ADMIN_BASE}/tagMasterList`;
 export const ADD_TAG_MASTER = `${ADMIN_BASE}/addTagMaster`;
+export const BODYPARTS_MASTER_LIST = `${ADMIN_BASE}/bodypartsMasterList`;
+export const ADD_BODYPARTS_MASTER = `${ADMIN_BASE}/addBodypart`;
+export const DELETE_EQUIPMENT_MASTER = `${ADMIN_BASE}/deleteEquipment`;
