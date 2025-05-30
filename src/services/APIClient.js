@@ -12,6 +12,8 @@ import {
   DASHBOARD_DETAILS,
   DELETE_BODYPARTS_MASTER,
   DELETE_EQUIPMENT_MASTER,
+  DELETE_GUEST_MASTER,
+  DELETE_TAG_MASTER,
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
@@ -20,6 +22,7 @@ import {
   UPDATE_BODYPART_MASTER,
   UPDATE_EQUIPMENT_MASTER,
   UPDATE_PAYPAL,
+  UPDATE_TAG_MASTER,
   UPDATE_VISIBILITY,
 } from "./APIEndPoints";
 import { deleteMethod, getMethod, postMethod } from "./APIInstance";
@@ -120,6 +123,14 @@ export const getGuestMasters = async (params) => {
   } catch (error) {}
 };
 
+//API: Masters delete guest data
+export const deleteGuestMasters = async (data) => {
+  try {
+    const response = await postMethod(DELETE_GUEST_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
 //API: Add equipment master
 export const handleAddEquipmentMaster = async (data) => {
   try {
@@ -132,6 +143,22 @@ export const handleAddEquipmentMaster = async (data) => {
 export const getTagMasters = async (params) => {
   try {
     const response = await getMethod(GET_TAG_MASTER, params);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters update tag data
+export const updateTagMasters = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_TAG_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters delete tag data
+export const deleteTagMasters = async (data) => {
+  try {
+    const response = await postMethod(DELETE_TAG_MASTER, data);
     return response;
   } catch (error) {}
 };

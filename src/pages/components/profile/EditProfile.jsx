@@ -65,8 +65,6 @@ export default function EditProfile() {
   };
 
   const onSubmit = async (data) => {
-    console.log("Form data:", data);
-
     const { fullName, loginName, email } = data;
     const formData = new FormData();
 
