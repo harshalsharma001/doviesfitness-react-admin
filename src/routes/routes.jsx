@@ -21,6 +21,8 @@ import QuickViewExerciseLibrary from "@/pages/components/exercise/QuickViewExerc
 import Guests from "@/pages/components/masters/createdBy/Guests";
 import Tags from "@/pages/components/masters/tags/Tags";
 import EquipmentMaster from "@/pages/components/masters/EquipmentMaster";
+import GoodFor from "@/pages/components/masters/goodFor/GoodFor";
+import Sliders from "@/pages/components/masters/sliders/Sliders";
 
 const routes = [
   {
@@ -184,6 +186,20 @@ const routes = [
     ],
   },
   {
+    path: ROUTES.MASTERS_GOODFOR,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <GoodFor />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
     path: ROUTES.MASTERS_TAGS,
     element: <Layout />,
     children: [
@@ -192,6 +208,20 @@ const routes = [
         element: (
           <PrivateRoute>
             <Tags />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.MASTERS_SLIDERS,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <Sliders />
           </PrivateRoute>
         ),
       },

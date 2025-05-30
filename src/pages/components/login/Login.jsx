@@ -106,7 +106,8 @@ export default function Login() {
               Admin Login
             </div>
             <div>
-              dovies <br /> dovies@123
+              dovies Doviesss
+              <br /> dovies@123 doviess@1234
             </div>
             <div
               className={`overflow-hidden text-sm text-center text-[#fa626b] font-medium rounded-md  transform transition-[transform,max-height,padding] duration-700 
@@ -118,7 +119,6 @@ export default function Login() {
             >
               {formError}
             </div>
-
             <div className="h-0.5"></div>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 ">
               <div className="relative">

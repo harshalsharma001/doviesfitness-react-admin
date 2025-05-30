@@ -45,6 +45,9 @@ export const validationRules = {
   tagName: {
     required: "Please fill tag master name",
   },
+  goodForName: {
+    required: "Please fill good for master name",
+  },
   exerciseName: {
     required: "Please fill exercise name",
   },
