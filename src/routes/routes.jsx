@@ -12,7 +12,7 @@ import NotFoundPage from "@/pages/components/notFound/NotFoundPage";
 import NewsFeedDetail from "@/pages/components/newsFeed/NewsFeedDetail";
 import EditProfile from "@/pages/components/profile/EditProfile";
 import ExerciseCategory from "@/pages/components/exercise/ExerciseCategory";
-import AddWorkout from "@/pages/components/Workouts/AddWorkout";
+import AddWorkout from "@/pages/components/workouts/AddWorkout";
 import PrivateRoute from "./wrapper/PrivateRoute";
 import PublicRoute from "./wrapper/PublicRoute";
 import ExerciseLibrary from "@/pages/components/exercise/ExerciseLibrary";
@@ -20,9 +20,10 @@ import EditExerciseLibrary from "@/pages/components/exercise/EditExerciseLibrary
 import QuickViewExerciseLibrary from "@/pages/components/exercise/QuickViewExerciseLibrary";
 import Guests from "@/pages/components/masters/createdBy/Guests";
 import Tags from "@/pages/components/masters/tags/Tags";
-import EquipmentMaster from "@/pages/components/masters/EquipmentMaster";
 import GoodFor from "@/pages/components/masters/goodFor/GoodFor";
 import Sliders from "@/pages/components/masters/sliders/Sliders";
+import EquipmentMaster from "@/pages/components/masters/equipmentMaster/EquipmentMaster";
+import BodyPartsMaster from "@/pages/components/masters/bodyPartMaster/BodyPartMaster";
 
 const routes = [
   {
@@ -181,7 +182,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <EquipmentMaster />,
+        element: (
+          <PrivateRoute>
+            <EquipmentMaster />
+          </PrivateRoute>
+        ),
       },
     ],
   },
@@ -222,6 +227,20 @@ const routes = [
         element: (
           <PrivateRoute>
             <Sliders />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.BODYPARTS_MASTER,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <BodyPartsMaster />
           </PrivateRoute>
         ),
       },

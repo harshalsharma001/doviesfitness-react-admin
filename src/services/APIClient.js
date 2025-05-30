@@ -1,18 +1,24 @@
 import {
+  ADD_BODYPARTS_MASTER,
   ADD_EQUIPMENT_MASTER,
   ADD_FEED_CONTENT,
   ADD_GUEST_MASTER,
   ADD_TAG_MASTER,
   ADMIN_LOGIN,
   ADMIN_LOGOUT,
+  BODYPARTS_MASTER_LIST,
   CHANGE_PASSWORD,
   CREATE_EXERCISE,
   DASHBOARD_DETAILS,
+  DELETE_BODYPARTS_MASTER,
+  DELETE_EQUIPMENT_MASTER,
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
   GET_GUEST_MASTER,
   GET_TAG_MASTER,
+  UPDATE_BODYPART_MASTER,
+  UPDATE_EQUIPMENT_MASTER,
   UPDATE_PAYPAL,
   UPDATE_VISIBILITY,
 } from "./APIEndPoints";
@@ -142,6 +148,43 @@ export const handleFetchEquipmentData = async (data) => {
 export const addTagMasters = async (data) => {
   try {
     const response = await postMethod(ADD_TAG_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+//API: fetch body part master
+export const handleFetchBodyPartData = async (data) => {
+  try {
+    const response = await getMethod(BODYPARTS_MASTER_LIST, data);
+    return response;
+  } catch (error) {}
+};
+export const addBodyPartsMasters = async (data) => {
+  try {
+    const response = await postMethod(ADD_BODYPARTS_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+export const deleteEquipmentMaster = async (data) => {
+  try {
+    const response = await postMethod(DELETE_EQUIPMENT_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+export const deleteBodyPartMaster = async (data) => {
+  try {
+    const response = await postMethod(DELETE_BODYPARTS_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+export const updateEquipmentMaster = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_EQUIPMENT_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+export const updateBodyPartMaster = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_BODYPART_MASTER, data);
     return response;
   } catch (error) {}
 };

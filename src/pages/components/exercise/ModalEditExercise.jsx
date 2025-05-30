@@ -10,10 +10,14 @@ import "toastr/build/toastr.min.css";
 import { useForm } from "react-hook-form";
 import { validationRules } from "@/utils/validationRules";
 import { cleanInputSpaces } from "@/utils/constants";
+import { handleAddEquipmentMaster } from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
+import { showAlert } from "@/utils/sweetAlert";
 export default function ModalEditExercise({
   showModal,
   setShowModal,
   editKey,
+  getEquipmentData,
 }) {
   const onValid = () => {
     toastr.success("Updated successfully.");
@@ -30,14 +34,13 @@ export default function ModalEditExercise({
   const [selectedLevel, setSelectedLevel] = useState("Basic");
   const [selectedStatus, setSelectedStatus] = useState("Active");
   const [selectedEditStatus, setSelectedEditStatus] = useState("Active");
+  const [isActive, setIsActive] = useState(true);
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm();
-  const onSubmit = (data) => {
-    console.log("Form submitted:", data);
-  };
+
   const handleLevelChange = (e) => {
     setSelectedLevel(e.target.value);
   };
@@ -47,13 +50,7 @@ export default function ModalEditExercise({
   const handleEditStatusChange = (e) => {
     setSelectedEditStatus(e.target.value);
   };
-  const handleClick = () => {
-    if (editKey === "equipmentMaster") {
-      handleSubmit(onSubmit)();
-    } else {
-      onValid();
-    }
-  };
+
   const equipment = [
     { value: "Abdominal Bench", label: "abdominalBench" },
     { value: "fruit", label: "Fruit" },
@@ -76,40 +73,16 @@ export default function ModalEditExercise({
         className="bg-[#fff] w-full max-w-[31rem] rounded shadow-lg p-3 h-fit"
       >
         <div className="flex justify-between mb-10">
-          {editKey === "equipmentMaster" ? (
-            <div
-              style={{
-                color: "#464855",
-                fontFamily: "Comfortaa",
-                fontWeight: 400,
-                fontSize: "20px",
-              }}
-            >
-              Add Equipment Master
-            </div>
-          ) : editKey === "editEquipmentMaster" ? (
-            <div
-              style={{
-                color: "#464855",
-                fontFamily: "Comfortaa",
-                fontWeight: 400,
-                fontSize: "20px",
-              }}
-            >
-              Edit Equipment Master
-            </div>
-          ) : (
-            <div
-              style={{
-                color: "#464855",
-                fontFamily: "Comfortaa",
-                fontWeight: 400,
-                fontSize: "20px",
-              }}
-            >
-              Edit Exercise
-            </div>
-          )}
+          <div
+            style={{
+              color: "#464855",
+              fontFamily: "Comfortaa",
+              fontWeight: 400,
+              fontSize: "20px",
+            }}
+          >
+            Edit Exercise
+          </div>
 
           <button
             onClick={() => setShowModal(false)}
@@ -217,105 +190,6 @@ export default function ModalEditExercise({
               />
             </div>
           </div>
-        ) : editKey === "equipmentMaster" ? (
-          <div>
-            <div className="mt-2">
-              <label
-                className="block  text-[14px] text-[#2b335e] font-muli mb-1"
-                style={{ fontWeight: 400 }}
-              >
-                Equipment Master Name
-              </label>
-              <Input
-                id="equipmentmastername"
-                type="text"
-                placeholder="Equipment Master Name"
-                className=" py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded !shadow-none
-                             text-[#3B4781] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px]  focus:border-[#6967CE] focus-visible:outline-none"
-                {...register(
-                  "equipmentMasterName",
-                  validationRules.equipmentMasterName
-                )}
-                onInput={cleanInputSpaces}
-              />
-              {errors.equipmentMasterName && (
-                <p className="text-[#FF0000] text-sm mt-1">
-                  {errors.equipmentMasterName.message}
-                </p>
-              )}
-            </div>
-
-            <div className="mt-4">
-              <div
-                className="text-[#2b335e] font-muli"
-                style={{ fontSize: "14px", fontWeight: "400" }}
-              >
-                Status
-              </div>
-              <div className="flex gap-2 flex-wrap mt-2">
-                {["Active", "Inactive"].map((status) => (
-                  <label
-                    key={status}
-                    className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
-                     font-muli"
-                  >
-                    <input
-                      type="radio"
-                      value={status}
-                      checked={selectedStatus === status}
-                      onChange={handleStatusChange}
-                      className="accent-[#007bff] w-3.5 h-3.5"
-                    />
-                    <span>{status}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : editKey === "editEquipmentMaster" ? (
-          <div>
-            <div className="mt-2">
-              <label
-                className="block  text-[14px] text-[#2b335e] font-muli mb-1"
-                style={{ fontWeight: 400 }}
-              >
-                Equipment Master Name
-              </label>
-              <CustomSelect
-                placeholder="Equipment Master Name"
-                options={equipment}
-                isMulti
-                hideSelectedOptions={false}
-              />
-            </div>
-
-            <div className="mt-4">
-              <div
-                className="text-[#2b335e] font-muli"
-                style={{ fontSize: "14px", fontWeight: "400" }}
-              >
-                Status
-              </div>
-              <div className="flex gap-2 flex-wrap mt-2">
-                {["Active", "Inactive"].map((status) => (
-                  <label
-                    key={status}
-                    className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
-                     font-muli"
-                  >
-                    <input
-                      type="radio"
-                      value={status}
-                      checked={selectedEditStatus === status}
-                      onChange={handleEditStatusChange}
-                      className="accent-[#007bff] w-3.5 h-3.5"
-                    />
-                    <span>{status}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-          </div>
         ) : (
           <div className="mx-3">
             <div className="mt-2">
@@ -336,11 +210,11 @@ export default function ModalEditExercise({
           </div>
         )}
 
-        <div className="flex justify-end mt-15 mb-1">
+        <div className="flex justify-end mt-10 mb-1">
           <Button
             onClick={handleClick}
             type="submit"
-            className="!px-4 !py-6 gap-2 flex justify-end text-[#fff] text-[14px] font-semibold bg-[#5ED84F] focus:shadow-none hover:bg-[#5ED84F] font-muli rounded"
+            className="!px-4 !py-6 gap-2 flex justify-end text-[#fff] text-[14px] font-semibold bg-[#5ED84F] focus:shadow-none hover:bg-[#5ED84F] font-muli rounded hover:brightness-105 transition-all duration-200"
           >
             Yes
             <LiaCheckSquareSolid size={25} />

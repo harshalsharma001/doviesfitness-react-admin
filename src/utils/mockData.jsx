@@ -80,7 +80,7 @@ export const sidebarOptions = [
     label: "Masters",
     children: [
       { label: "Equipment Master", link: ROUTES.EQUIPMENT_MASTER },
-      { label: "Bodypart Master" },
+      { label: "Bodypart Master", link: ROUTES.BODYPARTS_MASTER },
       { label: "Tag Master", link: ROUTES.MASTERS_TAGS },
       { label: "Goodfor Master", link: ROUTES.MASTERS_GOODFOR },
       { label: "Created By", link: ROUTES.MASTERS_GUESTS },

@@ -18,6 +18,7 @@ export const ROUTES = {
   MASTERS_GOODFOR: "/masters/goodfor",
   MASTERS_SLIDERS: "/masters/sliders",
   EQUIPMENT_MASTER: "/masters/equipmentmaster",
+  BODYPARTS_MASTER: "/masters/bodypartsmaster",
 };
 
 export const cleanInputSpaces = (e) => {
