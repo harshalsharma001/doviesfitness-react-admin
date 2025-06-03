@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/carousel";
 import { showAlert } from "@/utils/sweetAlert";
 
-export default function VideoType({ handleCreateFeed }) {
+export default function VideoType({ handleCreateFeed, createdOptions }) {
   const [options, setOptions] = useState({
     type: "square",
     allowComment: "Yes",
@@ -36,14 +36,6 @@ export default function VideoType({ handleCreateFeed }) {
   const [thumbFile, setThumbFile] = useState(null);
   const [thumbnails, setThumbnails] = useState([]);
   const [descText, setDescText] = useState("");
-
-  const createdOptions = [
-    { value: "fruit", label: "3fitstyle" },
-    { value: "vanilla", label: "Dovies" },
-    { value: "mango", label: "MIX MAX TEAM" },
-    { value: "strawberry", label: "mindiii" },
-    { value: "food", label: "Doviesfitness" },
-  ];
 
   useEffect(() => {
     if (thumbnails.length) {
@@ -148,6 +140,7 @@ export default function VideoType({ handleCreateFeed }) {
       videoFile,
       imageFile: thumbFile,
       contentType: "video",
+      id: selected[0].value,
     });
   };
 

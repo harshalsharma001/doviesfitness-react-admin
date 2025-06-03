@@ -7,6 +7,8 @@ import { SETTINGS } from "@/utils/statusCodes";
 import { formatDate } from "@/helper/dateFormatter";
 import Pagination from "../../common/pagination/Pagination";
 import GoodForModal from "./GoodForModal";
+import { deleteGoodForMasters, getGoodForMasters } from "@/services/APIClient";
+import toastr from "toastr";
 
 export default function GoodFor() {
   const [goodForModal, setGoodForModal] = useState({
@@ -29,14 +31,14 @@ export default function GoodFor() {
   const fetchGoodForData = async () => {
     let params = { limit, offset };
 
-    // try {
-    //   const response = await getGoodForMasters(params);
-    //   if (response?.settings?.success == SETTINGS.ONE) {
-    //     const responseData = response?.data?.tagList;
-    //     setGoodForData(responseData);
-    //     setTotalRecords(response?.data?.totalRecords);
-    //   }
-    // } catch (error) {}
+    try {
+      const response = await getGoodForMasters(params);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const responseData = response?.data?.goodForList;
+        setGoodForData(responseData);
+        setTotalRecords(response?.data?.totalRecords);
+      }
+    } catch (error) {}
   };
 
   const handlePageChange = ({ selected }) => {
@@ -45,18 +47,18 @@ export default function GoodFor() {
 
   const handleSelectAll = (e) => {
     if (e.target.checked) {
-      //   setSelectedRows(tagData.map((r) => r.iTagMasterId));
+      setSelectedRows(goodForData.map((r) => r.iGoogforMasterId));
     } else {
       setSelectedRows([]);
     }
   };
 
-  const handleSelectRow = (iTagMasterId) => {
-    // setSelectedRows((prev) =>
-    //   prev.includes(iTagMasterId)
-    //     ? prev.filter((item) => item !== iTagMasterId)
-    //     : [...prev, iTagMasterId]
-    // );
+  const handleSelectRow = (iGoogforMasterId) => {
+    setSelectedRows((prev) =>
+      prev.includes(iGoogforMasterId)
+        ? prev.filter((item) => item !== iGoogforMasterId)
+        : [...prev, iGoogforMasterId]
+    );
   };
 
   const handleAddGoodFor = () => {
@@ -67,11 +69,27 @@ export default function GoodFor() {
     setGoodForModal((pre) => ({ ...pre, show: true, isEdit: true, item }));
   };
 
-  const handleConfirm = () => {
-    alert("api call.");
+  const handleConfirm = async () => {
+    const selectedGoodFor = selectedRows.join(",");
+    const postData = new FormData();
+    postData.append("id", selectedGoodFor);
+
+    try {
+      const response = await deleteGoodForMasters(postData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        setSelectedRows([]);
+        fetchGoodForData();
+      }
+    } catch (error) {}
   };
 
   const handleDeleteGoodFor = () => {
+    if (!selectedRows.length) {
+      toastr.warning("Please select atleast one goodfor master");
+      return;
+    }
+
     SweetDelete({
       title: "Delete Goodfor Master",
       text: "Are you sure Delete?",
@@ -146,18 +164,18 @@ export default function GoodFor() {
               <tbody>
                 {goodForData.map((item, ind) => (
                   <tr
-                    key={item.iTagMasterId}
+                    key={item.iGoogforMasterId}
                     className=" text-[#6B6F80] font-muli group hover:bg-gray-50"
                     style={{ fontSize: "14px", fontWeight: 400 }}
                   >
                     <td className="p-1">
                       <input
                         type="checkbox"
-                        checked={selectedRows.includes(item.iTagMasterId)}
-                        onChange={() => handleSelectRow(item.iTagMasterId)}
+                        checked={selectedRows.includes(item.iGoogforMasterId)}
+                        onChange={() => handleSelectRow(item.iGoogforMasterId)}
                       />
                     </td>
-                    <td className="p-1">{item.vTagName}</td>
+                    <td className="p-1">{item.vDisplayName}</td>
                     <td className="p-1">{formatDate(item.dtAddedDate)}</td>
                     <td className="p-1">{formatDate(item.dtModifiedDate)}</td>
                     <td className="p-1">

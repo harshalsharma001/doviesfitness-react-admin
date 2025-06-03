@@ -6,10 +6,14 @@ import VideoType from "./VideoType";
 import { createNewFeed, getGuestMasters } from "@/services/APIClient";
 import toastr from "toastr";
 import { SETTINGS } from "@/utils/statusCodes";
+import { useNavigate } from "react-router-dom";
+import { ROUTES } from "@/utils/constants";
 
 export default function addfeed() {
+  const navigate = useNavigate();
   const [activeFeed, setActiveFeed] = useState("");
   const [guestOptions, setGuestOptions] = useState([]);
+  console.log(guestOptions, "guestOptions");
   // const [callChildFunction, setCallChildFunction] = useState(null);
 
   useEffect(() => {
@@ -21,7 +25,7 @@ export default function addfeed() {
     try {
       var response = await getGuestMasters(params);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const responseData = response?.data?.guestlist;
+        const responseData = response?.settings?.data?.guestlist;
 
         const createdOptions = responseData
           ?.filter((val) => val.eStatus === "Active")
@@ -56,12 +60,13 @@ export default function addfeed() {
     formData.append("allowNotification", options.allowNotification);
     formData.append("allowComment", options.allowComment);
     formData.append("displayNewTag", options.newTag);
-    // formData.append("createdBy", options.id);
+    formData.append("createdBy", options.id);
 
     try {
       const response = await createNewFeed(formData);
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
+        navigate(ROUTES.NEWS_FEED);
         // callChildFunction();
       } else {
         toastr.error(response?.settings?.message);
@@ -127,7 +132,10 @@ export default function addfeed() {
         />
       )}
       {activeFeed == "video" && (
-        <VideoType handleCreateFeed={handleCreateFeed} />
+        <VideoType
+          handleCreateFeed={handleCreateFeed}
+          createdOptions={guestOptions}
+        />
       )}
     </>
   );
