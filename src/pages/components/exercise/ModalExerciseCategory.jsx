@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { addExerciseCategory } from "@/services/APIClient";
+import { showAlert } from "@/utils/sweetAlert";
 import { validationRules } from "@/utils/validationRules";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -13,6 +15,7 @@ export default function ModalExerciseCategory({
   showModal,
   setShowModal,
   modalType,
+  getExerciseCategoryData,
 }) {
   const [access, setAccess] = useState("Admin only");
   const {
@@ -42,6 +45,28 @@ export default function ModalExerciseCategory({
     }
   };
 
+  //addExerciseCategory
+  const handleAddExerciseCategory = async (data) => {
+    const formData = new FormData();
+    formData.append("exerciseCategoryName", data.categoryname);
+    formData.append("thumbnail", options.imageFile);
+    formData.append("allowAccess", isActive ? "Active" : "Inactive");
+
+    try {
+      const response = await addExerciseCategory(formData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        getExerciseCategoryData();
+        setShowModal(false);
+      } else {
+        showAlert({
+          title: "Oops!",
+          text: response?.settings?.message,
+          icon: "error",
+        });
+      }
+    } catch (error) {}
+  };
   return (
     <div
       onClick={() => setShowModal(false)}
@@ -139,6 +164,7 @@ export default function ModalExerciseCategory({
             </div>
             <div className="flex justify-end mt-10 mb-1">
               <Button
+                onClick={() => handleAddExerciseCategory()}
                 type="submit"
                 className={` !px-3 !py-5.5  gap-2 flex justify-end
                   text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
@@ -149,6 +175,12 @@ export default function ModalExerciseCategory({
               </Button>
             </div>
           </>
+          {/* <CropperModal
+            showCropper={showCropper}
+            setShowCropper={setShowCropper}
+            handleCropDone={handleCropDone}
+            aspectRatio={aspectRatio}
+          /> */}
         </form>
       </div>
     </div>

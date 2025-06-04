@@ -201,7 +201,7 @@ export default function EquipmentMaster() {
                       <span
                         className={`${
                           item.eStatus == "Active"
-                            ? "bg-[#5ED84F] "
+                            ? "bg-[#5ED84F]"
                             : "bg-[#fa626b]"
                         } text-[#ffffff] p-1 rounded font-muli`}
                         style={{ fontSize: "11px" }}

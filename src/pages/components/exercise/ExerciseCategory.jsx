@@ -1,91 +1,48 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaPlus, FaTrash } from "react-icons/fa6";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { BiEdit } from "react-icons/bi";
-import dummyExerciseImg from "../../../assets/dummyExerciseImg.jpeg";
 import { Card } from "@/components/ui/card";
 import { BsCheckLg } from "react-icons/bs";
 import ModalExerciseCategory from "./ModalExerciseCategory";
 import { SweetDelete } from "../common/modal/SweetDelete";
 import { Button } from "@/components/ui/button";
 import { AiOutlineDelete } from "react-icons/ai";
-import { RxCross2 } from "react-icons/rx";
+import { handleGetExerciseCategory } from "@/services/APIClient";
+import Pagination from "../common/pagination/Pagination";
+import { SETTINGS } from "@/utils/statusCodes";
 
 export default function ExerciseCategory() {
   const [modalType, setModalType] = useState("");
+  const [exerciseCategory, setExerciseCategory] = useState([]);
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [limit] = useState(10);
+  const [offset, setOffset] = useState(0);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedIndexes, setSelectedIndexes] = useState([]);
 
-  //addExerciseCategory
-  const handleAddExerciseCategory = async (data) => {
-    const formaData = new FormData();
-    formaData.append("vEquipmentName", data.equipmentName);
-    formaData.append("eStatus", isActive ? "Active" : "Inactive");
-
-    try {
-      const response = await handleAddExerciseCategory(formaData);
-      if (response?.settings?.success == SETTINGS.ONE) {
-        toastr.success(response?.settings?.message);
-        getEquipmentData();
-        handleCloseModal();
-      } else {
-        showAlert({
-          title: "Oops!",
-          text: response?.settings?.message,
-          icon: "error",
-        });
-      }
-    } catch (error) {}
+  const handlePageChange = ({ selected }) => {
+    setOffset(selected);
   };
+  useEffect(() => {
+    getExerciseCategoryData();
+  }, [offset]);
 
   //get exercise category
   const getExerciseCategoryData = async () => {
+    let data = { limit, offset };
     try {
-      const response = await handleFetchEquipmentData(data);
+      const response = await handleGetExerciseCategory(data);
       console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const rawList = response?.settings?.data?.listing;
+        const rawList = response?.data?.categoryList;
         console.log("Raw List:", rawList);
-        setEquipmentList(rawList);
+        setExerciseCategory(rawList);
         setTotalRecords(response?.data?.totalRecords);
       }
     } catch (error) {}
   };
 
-  const [showModal, setShowModal] = useState(false);
-  const [selectedIndexes, setSelectedIndexes] = useState([]);
-  const categoryData = [
-    {
-      exerciseImg: dummyExerciseImg,
-      exercisename: "Abs",
-    },
-    {
-      exerciseImg: dummyExerciseImg,
-      exercisename: "Back",
-    },
-    {
-      exerciseImg: dummyExerciseImg,
-      exercisename: "Forearm",
-    },
-    {
-      exerciseImg: dummyExerciseImg,
-      exercisename: "Chest",
-    },
-    {
-      exerciseImg: dummyExerciseImg,
-      exercisename: "Triceps",
-    },
-    {
-      exerciseImg: dummyExerciseImg,
-      exercisename: "Biceps",
-    },
-    {
-      exerciseImg: dummyExerciseImg,
-      exercisename: "Obliques",
-    },
-    {
-      exerciseImg: dummyExerciseImg,
-      exercisename: "Quadriceps",
-    },
-  ];
   //single delete modal
   const handleDeleteEquipment = () => {
     SweetDelete({
@@ -143,9 +100,9 @@ export default function ExerciseCategory() {
         </div>
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-7 md:p-6 lg:p-6 p-2 ml-2 z-30 lg:-mt-10 md:-mt-10">
-        {categoryData.map((category, index) => (
+        {exerciseCategory.map((item, index) => (
           <Card
-            key={index}
+            key={item.ExerciseCategoryId}
             className=" rounded-t relative   border-0"
             style={{
               boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
@@ -153,8 +110,8 @@ export default function ExerciseCategory() {
           >
             <div className=" mb-2 overflow-hidden rounded-t">
               <img
-                src={category.exerciseImg}
-                alt={category.exercisename}
+                src={item.vImage}
+                alt={item.vDisplayName}
                 className="w-full h-full object-cover "
               />
             </div>
@@ -164,7 +121,7 @@ export default function ExerciseCategory() {
                 className=" text-[#464855]  font-comfortaa  mb-4"
                 style={{ fontSize: "17px", fontWeight: 700 }}
               >
-                {category.exercisename}
+                {item.vDisplayName}
               </div>
 
               <div className="flex justify-between">
@@ -196,7 +153,8 @@ export default function ExerciseCategory() {
                 </div>
                 <div className=" right-4 flex gap-1">
                   <button
-                    onClick={() => handleDeleteEquipment()}
+                    // onClick={() => handleDeleteEquipment()}
+                    onClick={() => alert(item.vDisplayName)}
                     className="p-3 rounded bg-[#FA626B] text-white hover:brightness-120"
                   >
                     <RiDeleteBinLine size={16} />
@@ -216,6 +174,13 @@ export default function ExerciseCategory() {
           </Card>
         ))}
       </div>
+      <Pagination
+        totalRecords={totalRecords}
+        limit={limit}
+        offset={offset}
+        onPageChange={handlePageChange}
+        getExerciseCategoryData={getExerciseCategoryData}
+      />
       <ModalExerciseCategory
         showModal={showModal}
         setShowModal={setShowModal}

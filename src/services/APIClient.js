@@ -20,6 +20,7 @@ import {
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
+  GET_EXERCISE_CATEGORY,
   GET_FEED_CONTENT,
   GET_GOODFOR_MASTER,
   GET_GUEST_MASTER,
@@ -274,6 +275,12 @@ export const updateBodyPartMaster = async (data) => {
 export const addExerciseCategory = async (data) => {
   try {
     const response = await postMethod(ADD_EXERCISE_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+export const handleGetExerciseCategory = async (data) => {
+  try {
+    const response = await getMethod(GET_EXERCISE_CATEGORY, data);
     return response;
   } catch (error) {}
 };
