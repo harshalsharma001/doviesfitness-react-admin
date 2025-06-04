@@ -13,6 +13,7 @@ import { RxCross2 } from "react-icons/rx";
 
 export default function ExerciseCategory() {
   const [modalType, setModalType] = useState("");
+
   //addExerciseCategory
   const handleAddExerciseCategory = async (data) => {
     const formaData = new FormData();
