@@ -31,6 +31,10 @@ export default function Guests() {
     guestMasters();
   }, [offset, debouncedInput]);
 
+  useEffect(() => {
+    setOffset(0);
+  }, [debouncedInput]);
+
   const guestMasters = async () => {
     let params = { limit, offset, search: debouncedInput };
     try {

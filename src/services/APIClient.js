@@ -2,6 +2,7 @@ import {
   ADD_BODYPARTS_MASTER,
   ADD_EQUIPMENT_MASTER,
   ADD_FEED_CONTENT,
+  ADD_GOODFOR_MASTER,
   ADD_GUEST_MASTER,
   ADD_TAG_MASTER,
   ADMIN_LOGIN,
@@ -12,15 +13,20 @@ import {
   DASHBOARD_DETAILS,
   DELETE_BODYPARTS_MASTER,
   DELETE_EQUIPMENT_MASTER,
+  DELETE_GOODFOR_MASTER,
   DELETE_GUEST_MASTER,
   DELETE_TAG_MASTER,
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
+  GET_FEED_CONTENT,
+  GET_GOODFOR_MASTER,
   GET_GUEST_MASTER,
   GET_TAG_MASTER,
   UPDATE_BODYPART_MASTER,
   UPDATE_EQUIPMENT_MASTER,
+  UPDATE_GOODFOR_MASTER,
+  UPDATE_GUEST_MASTER,
   UPDATE_PAYPAL,
   UPDATE_TAG_MASTER,
   UPDATE_VISIBILITY,
@@ -99,6 +105,14 @@ export const createNewFeed = async (data) => {
   } catch (error) {}
 };
 
+//API: Fetch feed data
+export const getFeedListning = async (data) => {
+  try {
+    const response = await getMethod(GET_FEED_CONTENT, data);
+    return response;
+  } catch (error) {}
+};
+
 //API: Add exercise
 export const addExercise = async (data) => {
   try {
@@ -127,6 +141,46 @@ export const getGuestMasters = async (params) => {
 export const deleteGuestMasters = async (data) => {
   try {
     const response = await postMethod(DELETE_GUEST_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters update guest data
+export const updateGuestMasters = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_GUEST_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters add goodFor data
+export const addGoodForMasters = async (data) => {
+  try {
+    const response = await postMethod(ADD_GOODFOR_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters get goodFor data
+export const getGoodForMasters = async (data) => {
+  try {
+    const response = await getMethod(GET_GOODFOR_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters delete goodFor data
+export const deleteGoodForMasters = async (data) => {
+  try {
+    const response = await postMethod(DELETE_GOODFOR_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters update goodFor data
+export const updateGoodForMasters = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_GOODFOR_MASTER, data);
     return response;
   } catch (error) {}
 };

@@ -13,6 +13,7 @@ import { cleanInputSpaces } from "@/utils/constants";
 import { SETTINGS } from "@/utils/statusCodes";
 import toastr from "toastr";
 import { showAlert } from "@/utils/sweetAlert";
+import { addGoodForMasters, updateGoodForMasters } from "@/services/APIClient";
 
 export default function GoodForModal({
   goodForModal,
@@ -31,35 +32,41 @@ export default function GoodForModal({
 
   useEffect(() => {
     if (goodForModal.isEdit) {
-      setValue("tagName", goodForModal?.item?.vTagName);
+      setValue("goodForName", goodForModal?.item?.vDisplayName);
       setIsActive(goodForModal?.item?.eStatus == "Active" ? true : false);
     }
   }, [goodForModal.isEdit]);
 
   const handleCloseModal = () => {
     setGoodForModal((pre) => ({ ...pre, show: false, isEdit: false }));
+    setIsActive(true);
     reset();
   };
 
   const handleAddGoodFor = async (data) => {
     const formaData = new FormData();
-    formaData.append("vTagName", data.tagName);
+
+    goodForModal.isEdit &&
+      formaData.append("iGoodforMasterId", goodForModal.item.iGoogforMasterId);
+    formaData.append("vDisplayName", data.goodForName);
     formaData.append("eStatus", isActive ? "Active" : "Inactive");
 
-    // try {
-    //   const response = await addTagMasters(formaData);
-    //   if (response?.settings?.success == SETTINGS.ONE) {
-    //     toastr.success(response?.settings?.message);
-    //     fetchGoodForData();
-    //     handleCloseModal();
-    //   } else {
-    //     showAlert({
-    //       title: "Oops!",
-    //       text: response?.settings?.message,
-    //       icon: "error",
-    //     });
-    //   }
-    // } catch (error) {}
+    try {
+      const response = goodForModal.isEdit
+        ? await updateGoodForMasters(formaData)
+        : await addGoodForMasters(formaData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        fetchGoodForData();
+        handleCloseModal();
+      } else {
+        showAlert({
+          title: "Oops!",
+          text: response?.settings?.message,
+          icon: "error",
+        });
+      }
+    } catch (error) {}
   };
 
   return (
@@ -87,7 +94,7 @@ export default function GoodForModal({
               </div>
               <Input
                 type="text"
-                placeholder="Tag Master Name"
+                placeholder="Goodfor Master Name"
                 className="py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded !shadow-none
                  text-[#3B4781] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px]  focus:border-[#6967CE] focus-visible:outline-none"
                 {...register("goodForName", validationRules.goodForName)}

@@ -13,7 +13,7 @@ import { cleanInputSpaces } from "@/utils/constants";
 import CropperModal from "../../common/CropperModal";
 import { RxCross2 } from "react-icons/rx";
 import { showAlert } from "@/utils/sweetAlert";
-import { addGuestMasters } from "@/services/APIClient";
+import { addGuestMasters, updateGuestMasters } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import toastr from "toastr";
 
@@ -22,6 +22,7 @@ export default function GuestModal({
   setGuestModal,
   guestMasters,
 }) {
+  console.log(guestModal, "guestModal");
   const {
     register,
     handleSubmit,
@@ -229,6 +230,8 @@ export default function GuestModal({
       .join(",");
     const formaData = new FormData();
 
+    guestModal.isEdit &&
+      formaData.append("iDeviosGuestId", guestModal.item.iDeviosGuestId);
     formaData.append("vGuestName", data.guestName);
     formaData.append("vSubTitle", data.subTitle);
     formaData.append("eStatus", isActive ? "Active" : "Inactive");
@@ -239,20 +242,20 @@ export default function GuestModal({
     try {
       const response = !guestModal.isEdit
         ? await addGuestMasters(formaData)
-        : "";
+        : await updateGuestMasters(formaData);
 
       if (!response) {
         return;
       }
 
-      if (response?.success == SETTINGS.ONE) {
-        toastr.success(response?.message);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
         guestMasters();
         handleCloseModal();
       } else {
         showAlert({
           title: "Error",
-          text: response?.message,
+          text: response?.settings?.message,
           icon: "error",
         });
       }
