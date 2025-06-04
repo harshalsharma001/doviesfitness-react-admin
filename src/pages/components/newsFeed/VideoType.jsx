@@ -12,8 +12,13 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import { showAlert } from "@/utils/sweetAlert";
+import { sanitizeUrl } from "@/helper/sanitizeUrl";
 
-export default function VideoType({ handleCreateFeed, createdOptions }) {
+export default function VideoType({
+  handleCreateFeed,
+  createdOptions,
+  feedData,
+}) {
   const [options, setOptions] = useState({
     type: "square",
     allowComment: "Yes",
@@ -23,7 +28,25 @@ export default function VideoType({ handleCreateFeed, createdOptions }) {
   });
 
   useEffect(() => {
-    setThumbSrc(null);
+    if (feedData && false) {
+      setOptions({
+        type: feedData?.nf_size == "landscape" ? "full" : "square",
+        allowComment: feedData.nf_comment_allow,
+        newTag: feedData.nf_IsDisplayNewTag,
+        allowNotification: feedData.nf_is_NotificationAllow,
+        featured: feedData.nf_is_featured,
+      });
+      setDescText(feedData.nf_description);
+      setSelected([
+        { value: feedData.nf_iCreatorId, label: feedData.dg_guest_name },
+      ]);
+      setVideoSrc(feedData.nf_video);
+      setThumbSrc(feedData.nf_image);
+    }
+  }, []);
+
+  useEffect(() => {
+    // setThumbSrc(null);
   }, [options.type]);
 
   const [selected, setSelected] = useState([]);
@@ -44,12 +67,24 @@ export default function VideoType({ handleCreateFeed, createdOptions }) {
     }
   }, [thumbnails]);
 
-  const handleVideoChange = (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setVideoFile(file);
+  const handleVideoChange = (e, type) => {
+    let videoURL;
 
-    const videoURL = URL.createObjectURL(file);
+    // For uploaded file
+    if (!type) {
+      const file = e?.target?.files?.[0];
+      if (!file) return;
+
+      setVideoFile(file); // or however you handle file state
+      videoURL = URL.createObjectURL(file);
+      setVideoSrc(videoURL);
+    }
+
+    // For edit mode with existing URL
+    if (type === "getThumb") {
+      videoURL = sanitizeUrl(feedData.nf_video); // this should be a valid video URL
+    }
+
     const video = document.createElement("video");
     video.src = videoURL;
     video.crossOrigin = "anonymous";
@@ -141,6 +176,7 @@ export default function VideoType({ handleCreateFeed, createdOptions }) {
       imageFile: thumbFile,
       contentType: "video",
       id: selected[0].value,
+      feedId: feedData?.nf_news_feed_id || false,
     });
   };
 
@@ -225,6 +261,14 @@ export default function VideoType({ handleCreateFeed, createdOptions }) {
                   >
                     <RxCross2 size={16} /> Remove Video
                   </button>
+                  {/* {feedData && !thumbnails.length && (
+                    <button
+                      className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 cursor-pointer text-sm font-semibold justify-end ml-1"
+                      onClick={() => handleVideoChange(null, "getThumb")}
+                    >
+                      <RxCross2 size={16} /> Get Thumb
+                    </button>
+                  )} */}
                 </div>
               )}
 
@@ -233,7 +277,7 @@ export default function VideoType({ handleCreateFeed, createdOptions }) {
                 type="file"
                 accept="video/*"
                 ref={fileInputRef}
-                onChange={handleVideoChange}
+                onChange={(e) => handleVideoChange(e, "")}
                 style={{ display: "none" }}
               />
             </div>
@@ -399,7 +443,7 @@ export default function VideoType({ handleCreateFeed, createdOptions }) {
                 className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer"
                 onClick={handleAddFeed}
               >
-                Save <IoMdCheckmark size={22} />
+                {feedData ? "Update" : "Save"} <IoMdCheckmark size={22} />
               </button>
               <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
                 Cancel <RxCross2 size={22} />

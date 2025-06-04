@@ -3,18 +3,33 @@ import { FiImage } from "react-icons/fi";
 import { FiVideo } from "react-icons/fi";
 import ImageType from "./ImageType";
 import VideoType from "./VideoType";
-import { createNewFeed, getGuestMasters } from "@/services/APIClient";
+import {
+  createNewFeed,
+  getGuestMasters,
+  updateFeedContent,
+} from "@/services/APIClient";
 import toastr from "toastr";
 import { SETTINGS } from "@/utils/statusCodes";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { ROUTES } from "@/utils/constants";
 
 export default function addfeed() {
   const navigate = useNavigate();
+  const location = useLocation();
+
   const [activeFeed, setActiveFeed] = useState("");
   const [guestOptions, setGuestOptions] = useState([]);
-  console.log(guestOptions, "guestOptions");
   // const [callChildFunction, setCallChildFunction] = useState(null);
+
+  useEffect(() => {
+    if (location.state) {
+      setActiveFeed(
+        location.state.nf_ContentType == "Image" ? "image" : "video"
+      );
+    } else {
+      setActiveFeed("");
+    }
+  }, [location.state]);
 
   useEffect(() => {
     fetchguestMasters();
@@ -42,6 +57,8 @@ export default function addfeed() {
   const handleCreateFeed = async (options) => {
     const formData = new FormData();
 
+    options.feedId && formData.append("feedId", options.feedId);
+
     formData.append("contentType", options.contentType);
 
     if (options.contentType == "image") {
@@ -51,10 +68,17 @@ export default function addfeed() {
       formData.append("vThumbnail", options.imageFile);
     }
 
-    formData.append(
-      "contentSizeType",
-      options.type == "square" ? "Small" : "Large"
-    );
+    if (options.contentType == "image") {
+      formData.append(
+        "contentSizeType",
+        options.type == "square" ? "squre" : "portrait"
+      );
+    } else {
+      formData.append(
+        "contentSizeType",
+        options.type == "square" ? "squre" : "landscape"
+      );
+    }
     formData.append("description", options.descText);
     formData.append("featured", options.featured);
     formData.append("allowNotification", options.allowNotification);
@@ -63,7 +87,9 @@ export default function addfeed() {
     formData.append("createdBy", options.id);
 
     try {
-      const response = await createNewFeed(formData);
+      const response = options.feedId
+        ? await updateFeedContent(formData)
+        : await createNewFeed(formData);
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
         navigate(ROUTES.NEWS_FEED);
@@ -82,23 +108,27 @@ export default function addfeed() {
           backgroundImage: "linear-gradient(to right, #9f78ff, #32cafe)",
         }}
       >
-        {activeFeed === "" || activeFeed === "video" ? (
-          <div
-            className="bg-[#464855] py-[10px] px-[12px] rounded cursor-pointer"
-            onClick={() => setActiveFeed("image")}
-          >
-            <FiImage color="white" size={22} />
-          </div>
-        ) : null}
+        {!location.state && (
+          <>
+            {(activeFeed === "" || activeFeed === "video") && (
+              <div
+                className="bg-[#464855] py-[10px] px-[12px] rounded cursor-pointer"
+                onClick={() => setActiveFeed("image")}
+              >
+                <FiImage color="white" size={22} />
+              </div>
+            )}
 
-        {activeFeed === "" || activeFeed === "image" ? (
-          <div
-            className="bg-[#464855] py-[10px] px-[12px] rounded cursor-pointer"
-            onClick={() => setActiveFeed("video")}
-          >
-            <FiVideo color="white" size={22} />
-          </div>
-        ) : null}
+            {(activeFeed === "" || activeFeed === "image") && (
+              <div
+                className="bg-[#464855] py-[10px] px-[12px] rounded cursor-pointer"
+                onClick={() => setActiveFeed("video")}
+              >
+                <FiVideo color="white" size={22} />
+              </div>
+            )}
+          </>
+        )}
       </div>
       {!activeFeed && (
         <>
@@ -128,6 +158,7 @@ export default function addfeed() {
         <ImageType
           handleCreateFeed={handleCreateFeed}
           createdOptions={guestOptions}
+          feedData={location.state}
           // setCallChildFunction={setCallChildFunction}
         />
       )}
@@ -135,6 +166,7 @@ export default function addfeed() {
         <VideoType
           handleCreateFeed={handleCreateFeed}
           createdOptions={guestOptions}
+          feedData={location.state}
         />
       )}
     </>

@@ -22,11 +22,14 @@ import {
   FETCH_PROFILE,
   GET_EXERCISE_CATEGORY,
   GET_FEED_CONTENT,
+  GET_FEED_DETAILS,
   GET_GOODFOR_MASTER,
   GET_GUEST_MASTER,
   GET_TAG_MASTER,
   UPDATE_BODYPART_MASTER,
   UPDATE_EQUIPMENT_MASTER,
+  UPDATE_FEED_ACTIONS,
+  UPDATE_FEED_CONTENT,
   UPDATE_GOODFOR_MASTER,
   UPDATE_GUEST_MASTER,
   UPDATE_PAYPAL,
@@ -111,6 +114,30 @@ export const createNewFeed = async (data) => {
 export const getFeedListning = async (data) => {
   try {
     const response = await getMethod(GET_FEED_CONTENT, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Fetch feed details
+export const getFeedDetails = async (data) => {
+  try {
+    const response = await getMethod(GET_FEED_DETAILS, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Update feed content
+export const updateFeedContent = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_FEED_CONTENT, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Update feed actions
+export const updateFeedActions = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_FEED_ACTIONS, data);
     return response;
   } catch (error) {}
 };

@@ -31,7 +31,7 @@ export default function NewsFeed() {
       if (response?.settings?.success == SETTINGS.ONE) {
         const responseData = response?.settings?.data;
         setFeedData(responseData);
-        setOffset((prev) => prev + 1);
+        // setOffset((prev) => prev + 1);
         setTotalRecords(response?.settings?.totalRecords);
       }
     } catch (error) {}
@@ -64,12 +64,12 @@ export default function NewsFeed() {
         <InfiniteScroll
           dataLength={feedData.length}
           next={() => setOffset((prev) => prev + 1)}
-          // hasMore={feedData.length < totalRecords}
+          hasMore={feedData.length < totalRecords}
           // hasMore={true}
           loader={<p className="text-center py-4">Loading...</p>}
-          // endMessage={
-          //   <p className="text-center py-4 text-gray-500">No more feeds.</p>
-          // }
+          endMessage={
+            <p className="text-center py-4 text-gray-500">No more feeds.</p>
+          }
           scrollThreshold="50%" // 👈 Trigger API when 50% of scroll is reached
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-x-7 gap-y-4">

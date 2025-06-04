@@ -40,9 +40,9 @@ export default function Guests() {
     try {
       var response = await getGuestMasters(params);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const responseData = response?.data?.guestlist;
+        const responseData = response?.settings?.data?.guestlist;
         setGuestData(responseData);
-        setTotalRecords(response?.data?.totalRecords);
+        setTotalRecords(response?.settings?.totalRecords);
       }
     } catch (error) {}
   };

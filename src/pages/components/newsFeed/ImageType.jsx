@@ -9,6 +9,7 @@ import { showAlert } from "@/utils/sweetAlert";
 export default function ImageType({
   handleCreateFeed,
   createdOptions,
+  feedData,
   setCallChildFunction,
 }) {
   const [options, setOptions] = useState({
@@ -26,8 +27,23 @@ export default function ImageType({
   });
 
   useEffect(() => {
-    setImageSrc(null);
+    if (feedData) {
+      setOptions({
+        type: feedData?.nf_size == "squre" ? "square" : "portrait",
+        allowComment: feedData.nf_comment_allow,
+        newTag: feedData.nf_IsDisplayNewTag,
+        allowNotification: feedData.nf_is_NotificationAllow,
+        featured: feedData.nf_is_featured,
+      });
+      setDescText(feedData.nf_description);
+      setSelected([
+        { value: feedData.nf_iCreatorId, label: feedData.dg_guest_name },
+      ]);
+      setImageSrc(feedData.nf_image);
+    }
+  }, []);
 
+  useEffect(() => {
     if (options.type == "portrait") {
       setAspectRatio(3 / 4);
     } else {
@@ -127,6 +143,7 @@ export default function ImageType({
       imageFile,
       contentType: "image",
       id: selected[0].value,
+      feedId: feedData?.nf_news_feed_id || false,
     });
   };
 
@@ -211,9 +228,10 @@ export default function ImageType({
                     name="type"
                     value="square"
                     checked={options.type === "square"}
-                    onChange={(e) =>
-                      setOptions((prev) => ({ ...prev, type: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      setOptions((prev) => ({ ...prev, type: e.target.value }));
+                      setImageSrc(null);
+                    }}
                   />
                   Square
                 </label>
@@ -223,9 +241,10 @@ export default function ImageType({
                     name="type"
                     value="portrait"
                     checked={options.type === "portrait"}
-                    onChange={(e) =>
-                      setOptions((prev) => ({ ...prev, type: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      setOptions((prev) => ({ ...prev, type: e.target.value }));
+                      setImageSrc(null);
+                    }}
                   />
                   Portrait
                 </label>
@@ -324,7 +343,7 @@ export default function ImageType({
                   className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer"
                   onClick={handleAddFeed}
                 >
-                  Save <IoMdCheckmark size={22} />
+                  {feedData ? "Update" : "Save"} <IoMdCheckmark size={22} />
                 </button>
                 <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
                   Cancel <RxCross2 size={22} />

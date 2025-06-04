@@ -105,7 +105,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <NewsFeedDetail />,
+        element: (
+          <PrivateRoute>
+            <NewsFeedDetail />
+          </PrivateRoute>
+        ),
       },
     ],
   },
