@@ -9,7 +9,11 @@ import { LiaCheckSquareSolid } from "react-icons/lia";
 import toastr from "toastr";
 import "toastr/build/toastr.min.css";
 
-export default function ModalExerciseCategory({ showModal, setShowModal }) {
+export default function ModalExerciseCategory({
+  showModal,
+  setShowModal,
+  modalType,
+}) {
   const [access, setAccess] = useState("Admin only");
   const {
     register,
@@ -57,7 +61,9 @@ export default function ModalExerciseCategory({ showModal, setShowModal }) {
               fontSize: "20px",
             }}
           >
-            Create New Exercise Category
+            {modalType === "add"
+              ? "Create New Exercise Category"
+              : "Edit Exercise Category"}
           </div>
           <button
             onClick={() => setShowModal(false)}

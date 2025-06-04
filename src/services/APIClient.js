@@ -1,6 +1,7 @@
 import {
   ADD_BODYPARTS_MASTER,
   ADD_EQUIPMENT_MASTER,
+  ADD_EXERCISE_CATEGORY,
   ADD_FEED_CONTENT,
   ADD_GOODFOR_MASTER,
   ADD_GUEST_MASTER,
@@ -266,6 +267,13 @@ export const updateEquipmentMaster = async (data) => {
 export const updateBodyPartMaster = async (data) => {
   try {
     const response = await postMethod(UPDATE_BODYPART_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+export const addExerciseCategory = async (data) => {
+  try {
+    const response = await postMethod(ADD_EXERCISE_CATEGORY, data);
     return response;
   } catch (error) {}
 };

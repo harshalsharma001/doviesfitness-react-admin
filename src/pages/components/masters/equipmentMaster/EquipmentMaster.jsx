@@ -57,7 +57,7 @@ export default function EquipmentMaster() {
       const response = await handleFetchEquipmentData(data);
       console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const rawList = response?.data?.listing;
+        const rawList = response?.settings?.data?.listing;
         console.log("Raw List:", rawList);
         setEquipmentList(rawList);
         setTotalRecords(response?.data?.totalRecords);

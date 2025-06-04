@@ -31,7 +31,7 @@ export default function Tags() {
     try {
       const response = await getTagMasters(params);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const responseData = response?.data?.tagList;
+        const responseData = response?.settings?.data?.tagList;
         setTagData(responseData);
         setTotalRecords(response?.data?.totalRecords);
       }
