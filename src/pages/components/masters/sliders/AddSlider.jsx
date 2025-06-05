@@ -9,8 +9,15 @@ import { FiCheckSquare, FiUploadCloud } from "react-icons/fi";
 import CropperModal from "../../common/CropperModal";
 import { RxCross2 } from "react-icons/rx";
 import { showAlert } from "@/utils/sweetAlert";
+import { addSlidersData } from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
+import toastr from "toastr";
 
-export default function AddSlider({ addSlider, setAddSlider }) {
+export default function AddSlider({
+  addSlider,
+  setAddSlider,
+  fetchSliderData,
+}) {
   const fileInputRefs = {
     web: useRef(null),
     iPad: useRef(null),
@@ -155,6 +162,29 @@ export default function AddSlider({ addSlider, setAddSlider }) {
     }));
   };
 
+  const postSliderData = async () => {
+    const postData = new FormData();
+
+    if (currentStatus.type == "web") {
+      postData.append("imageType", currentStatus.type);
+      postData.append("webImage", imagesFile.web);
+    } else {
+      postData.append("imageType", "app");
+      postData.append("ipadImage", imagesFile.iPad);
+      postData.append("mobileImage", imagesFile.mobile);
+      return;
+    }
+
+    try {
+      const response = await addSlidersData(postData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        fetchSliderData();
+        handleCloseModal();
+      }
+    } catch (error) {}
+  };
+
   const handleSaveImage = () => {
     if (imageType == "web") {
       if (!imagesSrc.web) {
@@ -176,7 +206,7 @@ export default function AddSlider({ addSlider, setAddSlider }) {
       }
     }
 
-    alert("api call.");
+    postSliderData();
   };
 
   return (

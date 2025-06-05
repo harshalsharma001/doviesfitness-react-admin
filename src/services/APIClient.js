@@ -5,6 +5,7 @@ import {
   ADD_FEED_CONTENT,
   ADD_GOODFOR_MASTER,
   ADD_GUEST_MASTER,
+  ADD_SLIDERS_MASTER,
   ADD_TAG_MASTER,
   ADMIN_LOGIN,
   ADMIN_LOGOUT,
@@ -16,6 +17,7 @@ import {
   DELETE_EQUIPMENT_MASTER,
   DELETE_GOODFOR_MASTER,
   DELETE_GUEST_MASTER,
+  DELETE_SLIDERS_MASTER,
   DELETE_TAG_MASTER,
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
@@ -25,6 +27,7 @@ import {
   GET_FEED_DETAILS,
   GET_GOODFOR_MASTER,
   GET_GUEST_MASTER,
+  GET_SLIDERS_MASTER,
   GET_TAG_MASTER,
   UPDATE_BODYPART_MASTER,
   UPDATE_EQUIPMENT_MASTER,
@@ -308,6 +311,30 @@ export const addExerciseCategory = async (data) => {
 export const handleGetExerciseCategory = async (data) => {
   try {
     const response = await getMethod(GET_EXERCISE_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters get sliders data
+export const getSlidersData = async (params) => {
+  try {
+    const response = await getMethod(GET_SLIDERS_MASTER, params);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters add sliders data
+export const addSlidersData = async (data) => {
+  try {
+    const response = await postMethod(ADD_SLIDERS_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Masters delete sliders data
+export const deleteSlidersData = async (data) => {
+  try {
+    const response = await postMethod(DELETE_SLIDERS_MASTER, data);
     return response;
   } catch (error) {}
 };

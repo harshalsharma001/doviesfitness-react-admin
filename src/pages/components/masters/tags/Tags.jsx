@@ -33,7 +33,7 @@ export default function Tags() {
       if (response?.settings?.success == SETTINGS.ONE) {
         const responseData = response?.settings?.data?.tagList;
         setTagData(responseData);
-        setTotalRecords(response?.data?.totalRecords);
+        setTotalRecords(response?.settings?.totalRecords);
       }
     } catch (error) {}
   };

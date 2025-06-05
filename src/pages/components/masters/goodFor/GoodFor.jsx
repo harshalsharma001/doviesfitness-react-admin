@@ -34,15 +34,16 @@ export default function GoodFor() {
     try {
       const response = await getGoodForMasters(params);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const responseData = response?.data?.goodForList;
+        const responseData = response?.settings?.data?.goodForList;
         setGoodForData(responseData);
-        setTotalRecords(response?.data?.totalRecords);
+        setTotalRecords(response?.settings?.totalRecords);
       }
     } catch (error) {}
   };
 
   const handlePageChange = ({ selected }) => {
     setOffset(selected);
+    setSelectedRows([]);
   };
 
   const handleSelectAll = (e) => {

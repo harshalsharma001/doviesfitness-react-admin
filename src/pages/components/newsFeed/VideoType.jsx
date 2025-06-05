@@ -28,7 +28,7 @@ export default function VideoType({
   });
 
   useEffect(() => {
-    if (feedData && false) {
+    if (feedData) {
       setOptions({
         type: feedData?.nf_size == "landscape" ? "full" : "square",
         allowComment: feedData.nf_comment_allow,

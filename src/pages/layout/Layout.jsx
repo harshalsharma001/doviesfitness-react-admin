@@ -344,7 +344,7 @@ const Layout = () => {
         </div>
       </Sidebar>
 
-      <main className="w-full overflow-y-auto">
+      <main className="w-full overflow-y-auto" id="scrollableFeed">
         <Header
           collapsed={collapsed}
           setCollapsed={setCollapsed}
