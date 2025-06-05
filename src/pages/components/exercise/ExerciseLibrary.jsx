@@ -544,6 +544,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                         />
                       </div>
                     </div>
+
                     <div className=" right-4 flex gap-1">
                       <button
                         onClick={handleAddFeed}

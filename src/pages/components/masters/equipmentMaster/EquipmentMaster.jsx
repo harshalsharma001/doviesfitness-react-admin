@@ -57,7 +57,7 @@ export default function EquipmentMaster() {
       const response = await handleFetchEquipmentData(data);
       console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const rawList = response?.data?.listing;
+        const rawList = response?.settings?.data?.listing;
         console.log("Raw List:", rawList);
         setEquipmentList(rawList);
         setTotalRecords(response?.data?.totalRecords);
@@ -201,7 +201,7 @@ export default function EquipmentMaster() {
                       <span
                         className={`${
                           item.eStatus == "Active"
-                            ? "bg-[#5ED84F] "
+                            ? "bg-[#5ED84F]"
                             : "bg-[#fa626b]"
                         } text-[#ffffff] p-1 rounded font-muli`}
                         style={{ fontSize: "11px" }}

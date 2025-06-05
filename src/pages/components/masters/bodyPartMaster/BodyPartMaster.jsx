@@ -67,7 +67,7 @@ export default function BodyPartsMaster() {
       const response = await handleFetchBodyPartData(data);
       console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const rawList = response?.data?.bodyParts;
+        const rawList = response?.settings?.data?.bodyParts;
         console.log("Raw List:", rawList);
         setBodyPartList(rawList);
         setTotalRecords(response?.data?.totalRecords);

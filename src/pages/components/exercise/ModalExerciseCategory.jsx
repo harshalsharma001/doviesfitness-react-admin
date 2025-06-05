@@ -1,5 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { addExerciseCategory } from "@/services/APIClient";
+import { showAlert } from "@/utils/sweetAlert";
 import { validationRules } from "@/utils/validationRules";
 import React, { useState } from "react";
 import { useForm } from "react-hook-form";
@@ -9,7 +11,12 @@ import { LiaCheckSquareSolid } from "react-icons/lia";
 import toastr from "toastr";
 import "toastr/build/toastr.min.css";
 
-export default function ModalExerciseCategory({ showModal, setShowModal }) {
+export default function ModalExerciseCategory({
+  showModal,
+  setShowModal,
+  modalType,
+  getExerciseCategoryData,
+}) {
   const [access, setAccess] = useState("Admin only");
   const {
     register,
@@ -38,6 +45,28 @@ export default function ModalExerciseCategory({ showModal, setShowModal }) {
     }
   };
 
+  //addExerciseCategory
+  const handleAddExerciseCategory = async (data) => {
+    const formData = new FormData();
+    formData.append("exerciseCategoryName", data.categoryname);
+    formData.append("thumbnail", options.imageFile);
+    formData.append("allowAccess", isActive ? "Active" : "Inactive");
+
+    try {
+      const response = await addExerciseCategory(formData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        getExerciseCategoryData();
+        setShowModal(false);
+      } else {
+        showAlert({
+          title: "Oops!",
+          text: response?.settings?.message,
+          icon: "error",
+        });
+      }
+    } catch (error) {}
+  };
   return (
     <div
       onClick={() => setShowModal(false)}
@@ -57,7 +86,9 @@ export default function ModalExerciseCategory({ showModal, setShowModal }) {
               fontSize: "20px",
             }}
           >
-            Create New Exercise Category
+            {modalType === "add"
+              ? "Create New Exercise Category"
+              : "Edit Exercise Category"}
           </div>
           <button
             onClick={() => setShowModal(false)}
@@ -133,6 +164,7 @@ export default function ModalExerciseCategory({ showModal, setShowModal }) {
             </div>
             <div className="flex justify-end mt-10 mb-1">
               <Button
+                onClick={() => handleAddExerciseCategory()}
                 type="submit"
                 className={` !px-3 !py-5.5  gap-2 flex justify-end
                   text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
@@ -143,6 +175,12 @@ export default function ModalExerciseCategory({ showModal, setShowModal }) {
               </Button>
             </div>
           </>
+          {/* <CropperModal
+            showCropper={showCropper}
+            setShowCropper={setShowCropper}
+            handleCropDone={handleCropDone}
+            aspectRatio={aspectRatio}
+          /> */}
         </form>
       </div>
     </div>

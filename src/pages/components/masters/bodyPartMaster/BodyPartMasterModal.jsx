@@ -101,7 +101,8 @@ export default function BodyPartModal({
     <div>
       <Dialog open={bodyPartsModal?.show} onOpenChange={handleCloseModal}>
         <DialogContent
-          className="!max-w-[510px] w-full max-h-[95vh] overflow-y-auto px-4 sm:px-6"
+          className="!max-w-[510px] !rounded  w-full max-h-[95vh] overflow-y-auto px-4 sm:px-6 !fixed !top-10 !left-1/2 !translate-x-[-50%] !translate-y-[10%]
+       "
           onInteractOutside={(e) => e.preventDefault()}
         >
           <DialogHeader>

@@ -31,3 +31,5 @@ export const UPDATE_EQUIPMENT_MASTER = `${ADMIN_BASE}/updateEquipment`;
 export const UPDATE_BODYPART_MASTER = `${ADMIN_BASE}/updateBodypart`;
 export const UPDATE_TAG_MASTER = `${ADMIN_BASE}/updateTagMaster`;
 export const DELETE_TAG_MASTER = `${ADMIN_BASE}/deleteTagMaster`;
+export const ADD_EXERCISE_CATEGORY = `${ADMIN_BASE}/add_exercise_category`;
+export const GET_EXERCISE_CATEGORY = `${ADMIN_BASE}/exerciseCategoryList`;

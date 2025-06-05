@@ -6,12 +6,18 @@ import { Button } from "@/components/ui/button";
 import { RxCross2 } from "react-icons/rx";
 import { LiaCheckSolid } from "react-icons/lia";
 import CustomSelect from "../common/CustomSelect";
-import { addExercise, handleFetchEquipmentData } from "@/services/APIClient";
+import {
+  addExercise,
+  getTagMasters,
+  handleFetchBodyPartData,
+  handleFetchEquipmentData,
+} from "@/services/APIClient";
 import { Controller, useForm } from "react-hook-form";
 import { validationRules } from "@/utils/validationRules";
 import { cleanInputSpaces } from "@/utils/constants";
 import { SETTINGS } from "@/utils/statusCodes";
 import { useEffect } from "react";
+import { showAlert } from "@/utils/sweetAlert";
 
 export default function AddExercise() {
   const [selectedLevel, setSelectedLevel] = useState("Basic");
@@ -19,27 +25,102 @@ export default function AddExercise() {
   const [selectedStatus, setSelectedStatus] = useState("Active");
   const [selectedNotification, setSelectedNotification] = useState("No");
 
-  const [equipmentList, setEquipmentList] = useState([]);
-  console.log("hello", equipmentList);
-
+  const [equipmentOptions, setEquipmentOptions] = useState([]);
+  const [bodyPartOptions, setBodyPartOptions] = useState([]);
+  const [tagOptions, setTagOptions] = useState([]);
+  //get equipment list api call
   useEffect(() => {
     getEquipmentData();
   }, []);
 
   const getEquipmentData = async () => {
+    let params = { limit: "", offset: "" };
+
     try {
-      const response = await handleFetchEquipmentData();
-      console.log("API Response:", response);
+      var response = await handleFetchEquipmentData(params);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const rawList = response?.settings?.data?.listing || [];
-        console.log("Raw List:", rawList);
-        const formatted = rawList.map((item) => ({
+        const responseData = response?.settings?.data?.listing;
+
+        const equipment = responseData.map((item) => ({
           label: item.vEquipmentName,
           value: item.iEquipmentMasterId,
         }));
-        setEquipmentList(formatted);
+
+        setEquipmentOptions(equipment);
+      } else {
+        showAlert({
+          title: "Oops!",
+          text: response?.settings?.message,
+          icon: "error",
+        });
       }
-    } catch (error) {}
+    } catch (error) {
+      console.log("Error", response?.settings?.message);
+    }
+  };
+
+  //get bodypart api call
+  useEffect(() => {
+    getBodyPartData();
+  }, []);
+
+  const getBodyPartData = async () => {
+    let params = { limit: "", offset: "" };
+
+    try {
+      var response = await handleFetchBodyPartData(params);
+      console.log("API Response:", response);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const responseData = response?.settings?.data?.bodyParts;
+
+        const bodyPart = responseData.map((item) => ({
+          label: item.vBodyPartName,
+          value: item.iBodypartMasterId,
+        }));
+
+        setBodyPartOptions(bodyPart);
+      } else {
+        showAlert({
+          title: "Oops!",
+          text: response?.settings?.message,
+          icon: "error",
+        });
+      }
+    } catch (error) {
+      console.log("Error", response?.settings?.message);
+    }
+  };
+
+  //get Tags api call
+  useEffect(() => {
+    TagMasters();
+  }, []);
+
+  const TagMasters = async () => {
+    let params = { limit: "", offset: "" };
+
+    try {
+      var response = await getTagMasters(params);
+      console.log("API Response:", response);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const responseData = response?.settings?.data?.tagList;
+
+        const Tags = responseData.map((item) => ({
+          label: item.vTagName,
+          value: item.iTagMasterId,
+        }));
+
+        setTagOptions(Tags);
+      } else {
+        showAlert({
+          title: "Oops!",
+          text: response?.settings?.message,
+          icon: "error",
+        });
+      }
+    } catch (error) {
+      console.log("Error", response?.settings?.message);
+    }
   };
 
   const handleLevelChange = (e) => {
@@ -96,6 +177,7 @@ export default function AddExercise() {
     //   }
     // } catch (error) {}
   };
+
   const options = [
     { value: "chocolate", label: "Chocolate" },
     { value: "fruit", label: "Fruit" },
@@ -425,11 +507,11 @@ export default function AddExercise() {
                         <CustomSelect
                           label="Equipment"
                           placeholder="Please Select Equipment"
-                          options={equipmentList}
+                          options={equipmentOptions}
                           isMulti
                           hideSelectedOptions={false}
                           isAstrick
-                          value={field?.value?.vEquipmentName}
+                          value={field.value}
                           onChange={field.onChange}
                           onBlur={field.onBlur}
                         />
@@ -444,6 +526,7 @@ export default function AddExercise() {
                 </div>
               </div>
               <div className="mt-4 " />
+
               <div>
                 <div className="mt-2">
                   <Controller
@@ -457,7 +540,7 @@ export default function AddExercise() {
                         <CustomSelect
                           label="Body Part"
                           placeholder="Please Select Body Part"
-                          options={equipment}
+                          options={bodyPartOptions}
                           isMulti
                           hideSelectedOptions={false}
                           isAstrick
@@ -489,7 +572,7 @@ export default function AddExercise() {
                         <CustomSelect
                           label="Tag"
                           placeholder="Please Select Tag"
-                          options={equipment}
+                          options={tagOptions}
                           isMulti
                           hideSelectedOptions={false}
                           isAstrick
