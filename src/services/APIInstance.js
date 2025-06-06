@@ -15,14 +15,30 @@ const apiInstance = axios.create({
 });
 
 // Dynamically get token from Redux store before every request
+// apiInstance.interceptors.request.use(
+//   (config) => {
+//     store.dispatch(handleLoading(true));
+//     const state = store.getState();
+//     const token = state.auth?.authToken;
+//     if (token) {
+//       config.headers.authtoken = token;
+//     }
+//     return config;
+//   },
+//   (error) => Promise.reject(error)
+// );
+
 apiInstance.interceptors.request.use(
   (config) => {
-    store.dispatch(handleLoading(true));
-    const state = store.getState();
-    const token = state.auth?.authToken;
+    if (!config.skipLoader) {
+      store.dispatch(handleLoading(true));
+    }
+
+    const token = store.getState()?.auth?.authToken;
     if (token) {
       config.headers.authtoken = token;
     }
+
     return config;
   },
   (error) => Promise.reject(error)
@@ -47,8 +63,8 @@ apiInstance.interceptors.response.use(
 );
 
 // API methods
-export const getMethod = async (url, params) => {
-  const response = await apiInstance.get(url, { params });
+export const getMethod = async (url, params, config = {}) => {
+  const response = await apiInstance.get(url, { params, ...config });
   return response.data;
 };
 

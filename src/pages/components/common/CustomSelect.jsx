@@ -101,7 +101,7 @@ const CustomSelect = ({
   return (
     <>
       <label
-        className="block  text-[18px] text-[#2b335e] font-muli mb-1"
+        className="block  text-[18px] text-[#2b335e] font-muli mb-2"
         style={{ fontWeight: 400 }}
       >
         {label}

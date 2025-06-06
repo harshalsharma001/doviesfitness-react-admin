@@ -39,3 +39,5 @@ export const ADD_SLIDERS_MASTER = `${ADMIN_BASE}/addSliderImg`;
 export const DELETE_SLIDERS_MASTER = `${ADMIN_BASE}/deleteSliderImg`;
 export const ADD_EXERCISE_CATEGORY = `${ADMIN_BASE}/add_exercise_category`;
 export const GET_EXERCISE_CATEGORY = `${ADMIN_BASE}/exerciseCategoryList`;
+export const DELETE_EXERCISE_CATEGORY = `${ADMIN_BASE}/delete_category`;
+export const EDIT_EXERCISE_CATEGORY = `${ADMIN_BASE}/edit_exercise_category`;

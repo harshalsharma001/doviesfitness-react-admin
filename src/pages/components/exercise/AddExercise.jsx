@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import thumbnail from "../../../assets/thumbnail.png";
 import { FiUploadCloud } from "react-icons/fi";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,13 @@ import { cleanInputSpaces } from "@/utils/constants";
 import { SETTINGS } from "@/utils/statusCodes";
 import { useEffect } from "react";
 import { showAlert } from "@/utils/sweetAlert";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 
 export default function AddExercise() {
   const [selectedLevel, setSelectedLevel] = useState("Basic");
@@ -28,6 +35,21 @@ export default function AddExercise() {
   const [equipmentOptions, setEquipmentOptions] = useState([]);
   const [bodyPartOptions, setBodyPartOptions] = useState([]);
   const [tagOptions, setTagOptions] = useState([]);
+
+  const fileInputRef = useRef(null);
+  const [videoSrc, setVideoSrc] = useState(null);
+  const [videoFile, setVideoFile] = useState(null);
+  const [thumbSrc, setThumbSrc] = useState(null);
+  const [thumbFile, setThumbFile] = useState(null);
+  const [thumbnails, setThumbnails] = useState([]);
+
+  useEffect(() => {
+    if (thumbnails.length) {
+      setThumbSrc(thumbnails[0].imageSrc);
+      setThumbFile(thumbnails[0].file);
+    }
+  }, [thumbnails]);
+
   //get equipment list api call
   useEffect(() => {
     getEquipmentData();
@@ -219,6 +241,82 @@ export default function AddExercise() {
     } catch (error) {}
   };
 
+  const handleVideoChange = (e, type) => {
+    let videoURL;
+
+    // For uploaded file
+    if (!type) {
+      const file = e?.target?.files?.[0];
+      if (!file) return;
+
+      setVideoFile(file); // or however you handle file state
+      videoURL = URL.createObjectURL(file);
+      setVideoSrc(videoURL);
+    }
+
+    // For edit mode with existing URL
+    if (type === "getThumb") {
+      videoURL = sanitizeUrl(feedData.nf_video); // this should be a valid video URL
+    }
+
+    const video = document.createElement("video");
+    video.src = videoURL;
+    video.crossOrigin = "anonymous";
+    video.preload = "metadata";
+
+    setVideoSrc(videoURL);
+
+    video.onloadedmetadata = async () => {
+      const duration = video.duration;
+
+      // Set desired interval in seconds (e.g., every 2.5 seconds)
+      const interval = 3;
+
+      // Calculate how many thumbnails we'll generate
+      const totalThumbnails = Math.floor(duration / interval);
+
+      const generateThumbnail = (time, index) =>
+        new Promise((resolve) => {
+          video.currentTime = time;
+          video.onseeked = () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            // resolve(canvas.toDataURL("image/png"));
+            canvas.toBlob((blob) => {
+              resolve({
+                imageSrc: canvas.toDataURL("image/png"),
+                file: new File([blob], `thumb_${index}.png`, {
+                  type: "image/png",
+                }),
+              });
+            }, "image/png");
+          };
+        });
+
+      const thumbnails = [];
+
+      for (let i = 1; i <= totalThumbnails; i++) {
+        const time = i * interval;
+        if (time < duration) {
+          const thumb = await generateThumbnail(time);
+          thumbnails.push(thumb);
+        }
+      }
+
+      setThumbnails(thumbnails);
+      URL.revokeObjectURL(videoURL);
+    };
+  };
+
+  const handleRemoveVideo = () => {
+    setVideoSrc(null);
+    setThumbSrc(null);
+    setThumbnails([]);
+  };
+
   return (
     <div className="mx-auto">
       {/* Header */}
@@ -241,39 +339,106 @@ export default function AddExercise() {
         className="bg-[#1437e6] p-6 md:p-16 mx-4 md:mx-7 flex flex-col  gap-8 md:gap-20 justify-between w-full"
         style={{ minHeight: "400px" }}
       > */}
-      <div
-        className="bg-[#fff] rounded shadow-xl p-6 -mt-10 mx-6 flex flex-col md:justify-between lg:justify-between sm:flex-row "
-        style={{ minHeight: "450px" }}
-      >
-        {/* Upload Box */}
-        <div
-          className="flex-1 border-2 border-dashed 
-      border-[#6967ce]  bg-gray-50 p-12  flex flex-col items-center justify-center text-center sm:mr-6"
-        >
-          <FiUploadCloud size={60} color="#6967ce" />
-          <div
-            className="text-[#464855] font-comfortaa "
-            style={{ fontSize: "21.12px", fontWeight: "400" }}
-          >
-            Select a Media Files
-          </div>
-        </div>
+      <div className="-mt-6 mx-8 my-8">
+        <div className="bg-white p-5 rounded">
+          <div className="grid grid-cols-12 space-x-5">
+            {/* Left Section */}
+            <div className="col-span-12 lg:col-span-8">
+              <div
+                className={`border-2 border-dashed border-[#6967ce] bg-[#f4f5fa] flex items-center justify-center cursor-pointer max-w-[640px] aspect-[16/9] mx-auto`}
+                onClick={() =>
+                  !videoSrc ? fileInputRef.current?.click() : null
+                }
+              >
+                {!videoSrc ? (
+                  <div
+                    className={`text-gray-500 flex flex-col gap-3 items-center justify-center`}
+                  >
+                    <FiUploadCloud size={70} color="#6967ce" />
+                    <p className="text-center font-comfortaa text-[18px] text-[#464855] font-normal mx-2">
+                      Select a Media Files
+                    </p>
+                  </div>
+                ) : (
+                  <video
+                    src={videoSrc}
+                    controls
+                    autoPlay
+                    className={`aspect-[16/9]`}
+                  />
+                )}
+              </div>
 
-        {/* Thumbnail Preview */}
-        <div className="flex flex-col  items-start  md:ml-6 lg:ml-6 ">
-          <div
-            className="text-[#464855] font-comfortaa "
-            style={{ fontWeight: "700", fontSize: "20.8px", marginTop: "20px" }}
-          >
-            Thumbnail Image
+              {!videoSrc && (
+                <p className="font-muli text-[14px] mt-1 mb-6 text-[#6b6f80] text-center m-auto max-w-[640px]">
+                  Please select maximum video size of 10 mb.
+                </p>
+              )}
+
+              {videoSrc && (
+                <div className={`flex justify-end mt-3 mx-auto max-w-[800px]`}>
+                  <button
+                    className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 cursor-pointer text-sm font-semibold justify-end"
+                    onClick={handleRemoveVideo}
+                  >
+                    <RxCross2 size={16} /> Remove Video
+                  </button>
+                </div>
+              )}
+              {/* Hidden file input */}
+              <input
+                type="file"
+                accept="video/*"
+                ref={fileInputRef}
+                onChange={(e) => handleVideoChange(e, "")}
+                style={{ display: "none" }}
+              />
+            </div>
+
+            {/* Right Section */}
+            <div className="col-span-12 lg:col-span-4 text-[#2b335e]">
+              <div className="flex flex-col max-w-[270px]">
+                <div className="font-comfortaa text-[#464855] text-[18px] font-bold mb-3">
+                  Thumbnail Image
+                </div>
+                <div className="p-1 border border-[#626e82] rounded bg-[#f9fafd] aspect-[1/1]">
+                  <img
+                    src={thumbSrc || thumbnail}
+                    alt="Thumbnail"
+                    className="w-full max-w-[270px] object-cover rounded aspect-[1]"
+                  />
+                </div>
+              </div>
+            </div>
           </div>
-          <div className="p-1 border border-[#626e82] rounded bg-[#f9fafd]  sm:w-52 lg:w-72 md:w-52 mt-2">
-            <img
-              src={thumbnail}
-              alt="Thumbnail"
-              className="h-full w-full object-cover rounded"
-            />
-          </div>
+
+          {thumbnails.length > 0 && (
+            <Carousel
+              opts={{
+                align: "start",
+                loop: false,
+              }}
+              className="mt-4"
+            >
+              <CarouselContent className="flex-nowrap">
+                {thumbnails.map((thumb, index) => (
+                  <CarouselItem key={index} className="flex-none">
+                    <img
+                      src={thumb.imageSrc}
+                      alt={`Thumbnail ${index}`}
+                      className="w-[140px] h-auto aspect-[1/1] border-1 rounded border-black p-1 object-cover cursor-pointer"
+                      onClick={() => {
+                        setThumbSrc(thumb.imageSrc);
+                        setThumbFile(thumb.file);
+                      }}
+                    />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious className="left-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4] data-[disabled]:hidden" />
+              <CarouselNext className="right-[-16px] bg-[#9872f4] text-white hover:!bg-[#9872f4] data-[disabled]:hidden" />
+            </Carousel>
+          )}
         </div>
       </div>
 
@@ -284,7 +449,7 @@ export default function AddExercise() {
               <div>
                 <div
                   className="text-[#2b335e] font-muli"
-                  style={{ fontSize: "18.8px", fontWeight: "400" }}
+                  style={{ fontSize: "18.2px", fontWeight: "400" }}
                 >
                   Exercise Name<span className="text-[#FA626B] ml-1.5">*</span>
                 </div>
@@ -292,8 +457,8 @@ export default function AddExercise() {
                   id="username"
                   type="text"
                   placeholder="Exercise Name"
-                  className=" py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded
-            text-slate-950 placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none"
+                  className="py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded
+            text-slate-950 placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
                   {...registerExercise(
                     "exerciseName",
                     validationRules.exerciseName
@@ -312,15 +477,15 @@ export default function AddExercise() {
               <div>
                 <div
                   className="text-[#2b335e] font-muli "
-                  style={{ fontSize: "18.8px", fontWeight: "400" }}
+                  style={{ fontSize: "18.2px", fontWeight: "400" }}
                 >
                   Description{" "}
                 </div>
                 <textarea
-                  className="w-full border-[1px] border-solid rounded mt-2 p-2 min-h-[60px] focus:border-[#6967ce] focus:outline-none placeholder:text-[#9CA3AF]"
+                  className="w-full border-[1px] border-[#cacfe7] rounded mt-2 p-2 min-h-[60px] focus:border-[#6967ce] focus:outline-none placeholder:text-[#9CA3AF]"
                   id="description"
                   placeholder="Enter description"
-                  rows="4"
+                  rows="2"
                   {...registerExercise("description")}
                 />
                 {/* {errors.username && (
@@ -333,7 +498,7 @@ export default function AddExercise() {
               <div>
                 <div
                   className="text-[#2b335e] font-muli"
-                  style={{ fontSize: "18.8px", fontWeight: "400" }}
+                  style={{ fontSize: "18.2px", fontWeight: "400" }}
                 >
                   Level<span className="text-[#FA626B] ml-1.5">*</span>
                 </div>
@@ -364,7 +529,7 @@ export default function AddExercise() {
               <div>
                 <div
                   className="text-[#2b335e] font-muli"
-                  style={{ fontSize: "18.8px", fontWeight: "400" }}
+                  style={{ fontSize: "18.2px", fontWeight: "400" }}
                 >
                   Access Level<span className="text-[#FA626B] ml-1.5">*</span>
                 </div>
@@ -391,7 +556,7 @@ export default function AddExercise() {
               <div className="mt-4 " />
               <div
                 className="text-[#2b335e] font-muli"
-                style={{ fontSize: "18.8px", fontWeight: "400" }}
+                style={{ fontSize: "18.2px", fontWeight: "400" }}
               >
                 Status<span className="text-[#FA626B] ml-1.5">*</span>
               </div>
@@ -416,7 +581,7 @@ export default function AddExercise() {
               <div className="mt-4" />
               <div
                 className="text-[#2b335e] font-muli"
-                style={{ fontSize: "18.8px", fontWeight: "400" }}
+                style={{ fontSize: "18.2px", fontWeight: "400" }}
               >
                 Allow Notification?
                 <span className="text-[#FA626B] ml-1.5">*</span>
@@ -440,30 +605,11 @@ export default function AddExercise() {
                 ))}
               </div>
               <div className="mt-8" />
-              <Button
-                type="submit"
-                className={` !px-6 !py-6  gap-2
-                  text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
-                focus:shadow-none hover:bg-[#5ED84F] font-muli  rounded`}
-              >
-                Save
-                <LiaCheckSolid />
-              </Button>
-
-              <Button
-                type="submit"
-                className={` !px-6 !py-6 ml-1 gap-2
-                  text-[#fff] text-[14px] font-semibold bg-[#FA626B]
-                 focus:shadow-none hover:bg-[#FA626B] font-muli   rounded`}
-              >
-                Cancel
-                <RxCross2 />
-              </Button>
             </div>
 
             <div className="col-span-12 lg:col-span-3">
               <div>
-                <div className="mt-2">
+                <div className="mt-0">
                   <Controller
                     name="category"
                     control={controlExercise}
@@ -593,6 +739,27 @@ export default function AddExercise() {
               <div className="mt-4" />
               <div className="mb-16" />
             </div>
+          </div>
+          <div>
+            <Button
+              type="submit"
+              className={` !px-6 !py-6  gap-2
+                  text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
+                focus:shadow-none hover:bg-[#5ED84F] font-muli  rounded`}
+            >
+              Save
+              <LiaCheckSolid />
+            </Button>
+
+            <Button
+              type="submit"
+              className={` !px-6 !py-6 ml-1 gap-2
+                  text-[#fff] text-[14px] font-semibold bg-[#FA626B]
+                 focus:shadow-none hover:bg-[#FA626B] font-muli   rounded`}
+            >
+              Cancel
+              <RxCross2 />
+            </Button>
           </div>
         </form>
       </div>

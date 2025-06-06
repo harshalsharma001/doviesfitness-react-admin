@@ -15,10 +15,12 @@ import {
   DASHBOARD_DETAILS,
   DELETE_BODYPARTS_MASTER,
   DELETE_EQUIPMENT_MASTER,
+  DELETE_EXERCISE_CATEGORY,
   DELETE_GOODFOR_MASTER,
   DELETE_GUEST_MASTER,
   DELETE_SLIDERS_MASTER,
   DELETE_TAG_MASTER,
+  EDIT_EXERCISE_CATEGORY,
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
@@ -116,7 +118,9 @@ export const createNewFeed = async (data) => {
 //API: Fetch feed data
 export const getFeedListning = async (data) => {
   try {
-    const response = await getMethod(GET_FEED_CONTENT, data);
+    const response = await getMethod(GET_FEED_CONTENT, data, {
+      skipLoader: true,
+    });
     return response;
   } catch (error) {}
 };
@@ -308,9 +312,28 @@ export const addExerciseCategory = async (data) => {
     return response;
   } catch (error) {}
 };
+
+//API: Delete exercise data
+export const deleteExerciseCategory = async (data) => {
+  try {
+    const response = await postMethod(DELETE_EXERCISE_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit exercise data
+export const editExerciseCategory = async (data) => {
+  try {
+    const response = await postMethod(EDIT_EXERCISE_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+
 export const handleGetExerciseCategory = async (data) => {
   try {
-    const response = await getMethod(GET_EXERCISE_CATEGORY, data);
+    const response = await getMethod(GET_EXERCISE_CATEGORY, data, {
+      skipLoader: true,
+    });
     return response;
   } catch (error) {}
 };

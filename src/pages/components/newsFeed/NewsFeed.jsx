@@ -7,6 +7,7 @@ import { getFeedListning } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import { sanitizeUrl } from "@/helper/sanitizeUrl";
 import InfiniteScroll from "react-infinite-scroll-component";
+import MiniLoader from "../common/loader/MiniLoader";
 
 export default function NewsFeed() {
   const navigate = useNavigate();
@@ -76,10 +77,10 @@ export default function NewsFeed() {
           dataLength={feedData.length}
           next={handleNextScroll}
           hasMore={feedData.length < totalRecords}
-          loader={loading && <p className="text-center py-4">Loading...</p>}
-          endMessage={
-            <p className="text-center py-4 text-gray-500">No more feeds.</p>
-          }
+          loader={loading && <MiniLoader />}
+          // endMessage={
+          //   <p className="text-center py-4 text-gray-500">No more feeds.</p>
+          // }
           scrollThreshold="95%" // 👈 Trigger API when 95% of scroll is reached
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-x-7 gap-y-4">

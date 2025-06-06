@@ -1,63 +1,165 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { addExerciseCategory } from "@/services/APIClient";
+import {
+  addExerciseCategory,
+  editExerciseCategory,
+} from "@/services/APIClient";
 import { showAlert } from "@/utils/sweetAlert";
 import { validationRules } from "@/utils/validationRules";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
-import { FiUploadCloud } from "react-icons/fi";
+import { FiCheckSquare, FiUploadCloud } from "react-icons/fi";
 import { IoCloseSharp } from "react-icons/io5";
-import { LiaCheckSquareSolid } from "react-icons/lia";
 import toastr from "toastr";
-import "toastr/build/toastr.min.css";
+import CropperModal from "../common/CropperModal";
+import { RxCross2 } from "react-icons/rx";
+import { SETTINGS } from "@/utils/statusCodes";
 
 export default function ModalExerciseCategory({
-  showModal,
-  setShowModal,
-  modalType,
+  modalStatus,
+  setModalStatus,
   getExerciseCategoryData,
 }) {
   const [access, setAccess] = useState("Admin only");
+  const fileInputRef = useRef(null);
+  const [imageSrc, setImageSrc] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [showCropper, setShowCropper] = useState({
+    show: false,
+    imageSrc: "",
+    type: "",
+  });
+
   const {
     register,
     handleSubmit,
+    reset,
+    setValue,
     formState: { errors },
   } = useForm();
 
-  if (!showModal) return null;
+  useEffect(() => {
+    if (modalStatus?.isEdit) {
+      setValue("categoryName", modalStatus?.item?.vDisplayName);
+      setAccess(
+        modalStatus?.item?.allowAccess == "1" ? "Admin only" : "All users"
+      );
+      setImageSrc(modalStatus?.item?.vImage);
+    }
+  }, [modalStatus?.isEdit]);
+
   const handleAccess = (e) => {
     setAccess(e.target.value);
   };
 
+  const closeModal = () => {
+    setModalStatus({ show: false });
+    setImageSrc("");
+    reset();
+  };
+
+  const handleCropDone = async (file, url) => {
+    setImageSrc(url);
+    setImageFile(file);
+    setShowCropper(() => ({
+      show: false,
+      imageSrc: "",
+    }));
+  };
+
   const onValid = (data) => {
-    console.log("Form data:", data);
-    toastr.success("Category created successfully!");
+    if (!imageSrc) {
+      showAlert({
+        title: "error",
+        text: "Exercise category image is required",
+        icon: "error",
+      });
+      return;
+    }
+
+    handleAddExerciseCategory(data);
+  };
+
+  const handleImageChange = (event) => {
+    const fileInput = event.target;
+    const file = fileInput.files[0];
+
+    if (file) {
+      const fileUrl = URL.createObjectURL(file);
+
+      // Run only in the browser
+      if (typeof window !== "undefined") {
+        const img = document.createElement("img");
+        img.src = fileUrl;
+
+        img.onload = () => {
+          const { width, height } = img;
+
+          // Validate image dimensions
+          if (width < 640 || height < 640) {
+            showAlert({
+              title: "Oops!",
+              text: "Image dimensions is not acceptable. Please upload at least 640 X 640 dimensions image.",
+              icon: "error",
+            });
+
+            setShowCropper({
+              show: false,
+              imageSrc: "",
+            });
+            fileInput.value = "";
+            return;
+          }
+
+          // Set the image for cropping or further processing
+          setShowCropper({
+            show: true,
+            imageSrc: fileUrl,
+          });
+
+          // Reset file input value to allow reselecting the same file
+          fileInput.value = "";
+        };
+
+        img.onerror = () => {
+          fileInput.value = "";
+        };
+      }
+    } else {
+      fileInput.value = "";
+    }
+  };
+
+  const handleRemoveImage = () => {
+    setImageSrc(null);
   };
 
   const onError = (errors) => {
-    if (errors.categoryname) {
-      toastr.options = {
-        closeButton: false,
-        positionClass: "toast-top-center",
-        timeOut: 3000,
-      };
+    if (errors.categoryName) {
       toastr.error("Please fill required fields before proceeding.");
     }
   };
 
-  //addExerciseCategory
   const handleAddExerciseCategory = async (data) => {
     const formData = new FormData();
-    formData.append("exerciseCategoryName", data.categoryname);
-    formData.append("thumbnail", options.imageFile);
-    formData.append("allowAccess", isActive ? "Active" : "Inactive");
+
+    if (modalStatus.isEdit) {
+      formData.append("catId", modalStatus?.item?.iExerciseCategoryId);
+      formData.append("catName", data.categoryName);
+    } else {
+      formData.append("exerciseCategoryName", data.categoryName);
+    }
+    formData.append("thumbnail", imageFile);
+    formData.append("allowAccess", access == "Admin only" ? 1 : 2);
 
     try {
-      const response = await addExerciseCategory(formData);
+      const response = modalStatus.isEdit
+        ? await editExerciseCategory(formData)
+        : await addExerciseCategory(formData);
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
         getExerciseCategoryData();
-        setShowModal(false);
+        closeModal();
       } else {
         showAlert({
           title: "Oops!",
@@ -67,9 +169,11 @@ export default function ModalExerciseCategory({
       }
     } catch (error) {}
   };
+
+  if (!modalStatus.show) return null;
+
   return (
     <div
-      onClick={() => setShowModal(false)}
       className="fixed inset-0 z-50 flex px-[20px] py-[70px] justify-center overflow-y-auto"
       style={{ backgroundColor: "rgb(0, 0, 0, 0.6)" }}
     >
@@ -83,15 +187,15 @@ export default function ModalExerciseCategory({
               color: "#464855",
               fontFamily: "Comfortaa",
               fontWeight: 400,
-              fontSize: "20px",
+              fontSize: "18px",
             }}
           >
-            {modalType === "add"
+            {!modalStatus.isEdit
               ? "Create New Exercise Category"
               : "Edit Exercise Category"}
           </div>
           <button
-            onClick={() => setShowModal(false)}
+            onClick={closeModal}
             className="text-gray-500 hover:text-gray-700 font-bold"
           >
             <IoCloseSharp size={18} />
@@ -101,38 +205,66 @@ export default function ModalExerciseCategory({
           <>
             <div className="flex justify-center items-center ">
               <div
-                className=" w-full max-w-[21rem] border-2 border-dashed bg-[#f4f5fa] border-[#6967ce]  mt-4 flex flex-col items-center justify-center text-center"
-                style={{ minHeight: "350px" }}
+                className="aspect-[1/1] w-full max-w-[340px] border-2 border-dashed bg-[#f4f5fa] border-[#6967ce]  mt-4 flex flex-col items-center justify-center text-center"
+                onClick={() =>
+                  !imageSrc ? fileInputRef.current?.click() : null
+                }
               >
-                <FiUploadCloud size={65} color="#6967ce" />
+                {!imageSrc ? (
+                  <div>
+                    <FiUploadCloud size={70} color="#6967ce" />
+                  </div>
+                ) : (
+                  <img src={imageSrc} alt="loading" />
+                )}
+
+                {/* Hidden file input */}
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={fileInputRef}
+                  onChange={handleImageChange}
+                  style={{ display: "none" }}
+                />
               </div>
             </div>
-            <div
-              className="text-[#6B6F80] font-muli flex items-center justify-center mt-5"
-              style={{ fontSize: "12px", fontWeight: 400 }}
-            >
-              {" "}
-              Please upload at least 640 X 640 dimensions image.
-            </div>
+
+            {imageSrc ? (
+              <div className="flex justify-end mt-3 max-w-[340px] m-auto">
+                <button
+                  className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 cursor-pointer text-sm font-semibold justify-end"
+                  onClick={handleRemoveImage}
+                >
+                  <RxCross2 size={16} /> Remove Image
+                </button>
+              </div>
+            ) : (
+              <div
+                className="text-[#6B6F80] font-muli flex items-center justify-center mt-2"
+                style={{ fontSize: "12px", fontWeight: 400 }}
+              >
+                Please upload at least 640 X 640 dimensions image.
+              </div>
+            )}
 
             <div>
               <div
-                className="text-[#2b335e] font-muli mt-2"
+                className="text-[#2b335e] font-muli mt-3"
                 style={{ fontSize: "14px", fontWeight: "400" }}
               >
                 Category Name<span className="text-[#FA626B] ml-1.5">*</span>
               </div>
               <Input
-                id="categoryname"
+                id="categoryName"
                 type="text"
                 placeholder="Exercise category"
                 className=" py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded !shadow-none
                  text-[#3B4781] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px]  focus:border-[#6967CE] focus-visible:outline-none"
-                {...register("categoryname", validationRules.categoryName)}
+                {...register("categoryName", validationRules.categoryName)}
               />
-              {errors.categoryname && (
+              {errors.categoryName && (
                 <p className="text-[#FF0000] text-sm mt-1">
-                  {errors.categoryname.message}
+                  {errors.categoryName.message}
                 </p>
               )}
             </div>
@@ -164,25 +296,25 @@ export default function ModalExerciseCategory({
             </div>
             <div className="flex justify-end mt-10 mb-1">
               <Button
-                onClick={() => handleAddExerciseCategory()}
                 type="submit"
                 className={` !px-3 !py-5.5  gap-2 flex justify-end
                   text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
                 focus:shadow-none hover:bg-[#5ED84F] font-muli  rounded `}
               >
                 Save
-                <LiaCheckSquareSolid size={25} />
+                <FiCheckSquare size={18} />
               </Button>
             </div>
           </>
-          {/* <CropperModal
-            showCropper={showCropper}
-            setShowCropper={setShowCropper}
-            handleCropDone={handleCropDone}
-            aspectRatio={aspectRatio}
-          /> */}
         </form>
       </div>
+
+      <CropperModal
+        showCropper={showCropper}
+        setShowCropper={setShowCropper}
+        handleCropDone={handleCropDone}
+        aspectRatio={1 / 1}
+      />
     </div>
   );
 }
