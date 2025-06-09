@@ -119,7 +119,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <AddExercise />,
+        element: (
+          <PrivateRoute>
+            <AddExercise />
+          </PrivateRoute>
+        ),
       },
     ],
   },

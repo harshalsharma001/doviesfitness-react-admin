@@ -212,7 +212,7 @@ export default function ModalEditExercise({
 
         <div className="flex justify-end mt-10 mb-1">
           <Button
-            onClick={handleClick}
+            // onClick={handleClick}
             type="submit"
             className="!px-4 !py-6 gap-2 flex justify-end text-[#fff] text-[14px] font-semibold bg-[#5ED84F] focus:shadow-none hover:bg-[#5ED84F] font-muli rounded hover:brightness-105 transition-all duration-200"
           >

@@ -24,28 +24,39 @@ export default function ExerciseCategory() {
   const [modalStatus, setModalStatus] = useState({ show: false });
   const [selectedItems, setSelectedItems] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
+
+  // useEffect(() => {
+  //   getExerciseCategoryData();
+  // }, [offset]);
 
   useEffect(() => {
-    getExerciseCategoryData();
-  }, [offset]);
+    getExerciseCategoryData({ reset: offset === 0 });
+  }, [offset, refreshKey]);
 
   //get exercise category
-  const getExerciseCategoryData = async () => {
+  const getExerciseCategoryData = async ({ reset = false } = {}) => {
     if (loading) return;
     setLoading(true);
 
-    let data = { limit, offset };
+    // let data = { limit, offset };
+
+    // If reset requested, use offset 0
+
+    const currentOffset = reset ? 0 : offset;
+    const data = { limit, offset: currentOffset };
+
     try {
       const response = await handleGetExerciseCategory(data);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const rawList = response?.data?.categoryList;
+        const rawList = response?.settings?.data?.categoryList;
 
         if (offset == 0) {
           setExerciseCategory(rawList);
         } else {
           setExerciseCategory((prev) => [...prev, ...rawList]);
         }
-        setTotalRecords(response?.data?.totalRecords);
+        setTotalRecords(response?.settings?.totalRecords);
         setLoading(false);
       }
     } catch (error) {
@@ -66,7 +77,7 @@ export default function ExerciseCategory() {
     try {
       const response = await deleteExerciseCategory(postData);
       if (response?.settings?.success == SETTINGS.ONE) {
-        getExerciseCategoryData();
+        await getExerciseCategoryData({ reset: true });
         setOffset(0);
         setSelectedItems([]);
         toastr.success(response?.settings?.message);
@@ -96,6 +107,7 @@ export default function ExerciseCategory() {
   };
 
   const handleNextScroll = () => {
+    if (loading) return;
     setOffset((prev) => prev + 1);
   };
 
@@ -147,7 +159,7 @@ export default function ExerciseCategory() {
           dataLength={exerciseCategory.length}
           next={handleNextScroll}
           hasMore={exerciseCategory.length < totalRecords}
-          loader={true && <MiniLoader />}
+          loader={loading && <MiniLoader />}
           scrollThreshold="95%"
         >
           <div className="grid grid-cols-1 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-7 p-8 z-30">
@@ -225,6 +237,10 @@ export default function ExerciseCategory() {
         modalStatus={modalStatus}
         setModalStatus={setModalStatus}
         getExerciseCategoryData={getExerciseCategoryData}
+        offset={offset}
+        setOffset={setOffset}
+        setExerciseCategory={setExerciseCategory}
+        setRefreshKey={setRefreshKey}
       />
     </div>
   );

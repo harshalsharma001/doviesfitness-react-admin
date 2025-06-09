@@ -25,6 +25,7 @@ import {
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
   GET_EXERCISE_CATEGORY,
+  GET_EXERCISE_LIST,
   GET_FEED_CONTENT,
   GET_FEED_DETAILS,
   GET_GOODFOR_MASTER,
@@ -153,6 +154,14 @@ export const updateFeedActions = async (data) => {
 export const addExercise = async (data) => {
   try {
     const response = await postMethod(CREATE_EXERCISE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get exercise
+export const getExerciseList = async (data) => {
+  try {
+    const response = await getMethod(GET_EXERCISE_LIST, data);
     return response;
   } catch (error) {}
 };

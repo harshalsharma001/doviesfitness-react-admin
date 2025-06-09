@@ -14,11 +14,16 @@ import toastr from "toastr";
 import CropperModal from "../common/CropperModal";
 import { RxCross2 } from "react-icons/rx";
 import { SETTINGS } from "@/utils/statusCodes";
+import { cleanInputSpaces } from "@/utils/constants";
 
 export default function ModalExerciseCategory({
   modalStatus,
   setModalStatus,
   getExerciseCategoryData,
+  offset,
+  setOffset,
+  setExerciseCategory,
+  setRefreshKey,
 }) {
   const [access, setAccess] = useState("Admin only");
   const fileInputRef = useRef(null);
@@ -158,7 +163,16 @@ export default function ModalExerciseCategory({
         : await addExerciseCategory(formData);
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
-        getExerciseCategoryData();
+        // setOffset(0);
+        // setExerciseCategory([]);
+        if (offset === 0) {
+          setExerciseCategory([]);
+          setRefreshKey((prev) => prev + 1); // force re-fetch
+        } else {
+          setExerciseCategory([]);
+          setOffset(0); // triggers useEffect when offset changes
+        }
+        // await getExerciseCategoryData({ reset: true });
         closeModal();
       } else {
         showAlert({
@@ -168,6 +182,12 @@ export default function ModalExerciseCategory({
         });
       }
     } catch (error) {}
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+    }
   };
 
   if (!modalStatus.show) return null;
@@ -258,6 +278,8 @@ export default function ModalExerciseCategory({
                 id="categoryName"
                 type="text"
                 placeholder="Exercise category"
+                onInput={cleanInputSpaces}
+                onKeyDown={handleKeyDown}
                 className=" py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded !shadow-none
                  text-[#3B4781] placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px]  focus:border-[#6967CE] focus-visible:outline-none"
                 {...register("categoryName", validationRules.categoryName)}

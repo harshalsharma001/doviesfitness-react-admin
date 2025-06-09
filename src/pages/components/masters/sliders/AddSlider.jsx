@@ -172,7 +172,6 @@ export default function AddSlider({
       postData.append("imageType", "app");
       postData.append("ipadImage", imagesFile.iPad);
       postData.append("mobileImage", imagesFile.mobile);
-      return;
     }
 
     try {

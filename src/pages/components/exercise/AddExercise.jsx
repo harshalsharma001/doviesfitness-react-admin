@@ -11,10 +11,11 @@ import {
   getTagMasters,
   handleFetchBodyPartData,
   handleFetchEquipmentData,
+  handleGetExerciseCategory,
 } from "@/services/APIClient";
 import { Controller, useForm } from "react-hook-form";
 import { validationRules } from "@/utils/validationRules";
-import { cleanInputSpaces } from "@/utils/constants";
+import { cleanInputSpaces, ROUTES } from "@/utils/constants";
 import { SETTINGS } from "@/utils/statusCodes";
 import { useEffect } from "react";
 import { showAlert } from "@/utils/sweetAlert";
@@ -25,13 +26,18 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import toastr from "toastr";
+import { useNavigate } from "react-router-dom";
 
 export default function AddExercise() {
+  const navigate = useNavigate();
+
   const [selectedLevel, setSelectedLevel] = useState("Basic");
   const [selectedAccessLevel, setSelectedAccessLevel] = useState("Subscribers");
   const [selectedStatus, setSelectedStatus] = useState("Active");
   const [selectedNotification, setSelectedNotification] = useState("No");
 
+  const [categoryOptions, setCategoryOptions] = useState([]);
   const [equipmentOptions, setEquipmentOptions] = useState([]);
   const [bodyPartOptions, setBodyPartOptions] = useState([]);
   const [tagOptions, setTagOptions] = useState([]);
@@ -50,10 +56,32 @@ export default function AddExercise() {
     }
   }, [thumbnails]);
 
-  //get equipment list api call
+  //get options data list api call
   useEffect(() => {
+    getCategoryData();
     getEquipmentData();
+    getBodyPartData();
+    TagMasters();
   }, []);
+
+  //get exercise category
+  const getCategoryData = async () => {
+    let params = { limit: "", offset: "" };
+
+    try {
+      const response = await handleGetExerciseCategory(params);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        const responseData = response?.settings?.data?.categoryList;
+
+        const categoryList = responseData.map((item) => ({
+          label: item.vDisplayName,
+          value: item.iExerciseCategoryId,
+        }));
+
+        setCategoryOptions(categoryList);
+      }
+    } catch (error) {}
+  };
 
   const getEquipmentData = async () => {
     let params = { limit: "", offset: "" };
@@ -81,11 +109,6 @@ export default function AddExercise() {
     }
   };
 
-  //get bodypart api call
-  useEffect(() => {
-    getBodyPartData();
-  }, []);
-
   const getBodyPartData = async () => {
     let params = { limit: "", offset: "" };
 
@@ -112,11 +135,6 @@ export default function AddExercise() {
       console.log("Error", response?.settings?.message);
     }
   };
-
-  //get Tags api call
-  useEffect(() => {
-    TagMasters();
-  }, []);
 
   const TagMasters = async () => {
     let params = { limit: "", offset: "" };
@@ -157,6 +175,7 @@ export default function AddExercise() {
   const handleNotificationChange = (e) => {
     setSelectedNotification(e.target.value);
   };
+
   const {
     register: registerExercise,
     handleSubmit: handleSaveExercise,
@@ -164,79 +183,44 @@ export default function AddExercise() {
     setValue: setExerciseValue,
     formState: { errors: addExerciseErrors },
   } = useForm();
-  const onSubmit = async (data) => {
-    console.log("Form data:", data);
 
-    const {
-      exerciseName,
-      category,
-      equipment,
-      bodyPart,
-      tag,
-      selectedLevel,
-      selectedAccessLevel,
-      selectedStatus,
-      description,
-    } = data;
+  const onSubmit = async (data) => {
+    if (!videoFile) {
+      toastr.error("Please select Video.");
+      return;
+    }
+
+    const { exerciseName, category, equipment, bodyPart, tag, description } =
+      data;
+
     const formData = new FormData();
 
     formData.append("exerciseName", exerciseName);
-    formData.append("exeCategory", category);
-    formData.append("equipments", equipment);
-    formData.append("bodyarts", bodyPart);
-    formData.append("tags", tag);
+    formData.append(
+      "exeCategory",
+      category.map((item) => item.value).join(",")
+    );
+    formData.append(
+      "equipments",
+      equipment.map((item) => item.value).join(",")
+    );
+    formData.append("bodyarts", bodyPart.map((item) => item.value).join(","));
+    formData.append("tags", tag.map((item) => item.value).join(","));
     formData.append("level", selectedLevel);
     formData.append("accesslevel", selectedAccessLevel);
     formData.append("status", selectedStatus);
     formData.append("notification", selectedNotification);
     formData.append("exeDiscribtion", description || "");
+    formData.append("video", videoFile);
+    formData.append("thumbnail", thumbFile);
 
-    // try {
-    //   const response = await editAdminProfile(formData);
-    //   if (response?.settings?.success == SETTINGS.ONE) {
-    //     setImageBinary(null);
-    //     fetchProfileData();
-    //   }
-    // } catch (error) {}
-  };
-
-  const options = [
-    { value: "chocolate", label: "Chocolate" },
-    { value: "fruit", label: "Fruit" },
-    { value: "vanilla", label: "Vanilla" },
-    { value: "mango", label: "Mango" },
-    { value: "strawberry", label: "Strawberry" },
-    { value: "darkchocolate", label: "DarkChocolate" },
-    { value: "kuafachocolate", label: "KunafaChocolate" },
-    { value: "food", label: "Food" },
-    { value: "icecake", label: "IceCake" },
-  ];
-  const equipment = [
-    { value: "Abdominal Bench", label: "abdominalBench" },
-    { value: "fruit", label: "Fruit" },
-    { value: "vanilla", label: "Vanilla" },
-    { value: "mango", label: "Mango" },
-    { value: "strawberry", label: "Strawberry" },
-    { value: "darkchocolate", label: "DarkChocolate" },
-    { value: "kuafachocolate", label: "KunafaChocolate" },
-    { value: "food", label: "Food" },
-    { value: "icecake", label: "IceCake" },
-  ];
-
-  const addExerciseData = async () => {
     try {
-      const response = await addExercise();
+      const response = await addExercise(formData);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const { exerciseName, exeCategory, equipments, bodyarts, tags } =
-          response?.data;
-        setExerciseValue("exerciseName", exerciseName);
-        setExerciseValue("category", exeCategory);
-        setExerciseValue("equipment", equipments);
-        setExerciseValue("bodyPart", bodyarts);
-        setExerciseValue("tag", tags);
-        setImageSrc(vImage);
-        setImageFile(vImage);
-        // dispatch(handlelogin({ ...userInfo, image: vImage }));
+        toastr.success(response?.settings?.message);
+        navigate(ROUTES.EXERCISE_LIBRARY);
+      } else {
+        toastr.error(response?.settings?.message);
       }
     } catch (error) {}
   };
@@ -248,6 +232,16 @@ export default function AddExercise() {
     if (!type) {
       const file = e?.target?.files?.[0];
       if (!file) return;
+
+      // ✅ Check if file size is greater than 10MB (10 * 1024 * 1024 bytes)
+      const MAX_SIZE = 10 * 1024 * 1024;
+      if (file.size > MAX_SIZE) {
+        toastr.error("File size is too large. Valid size : Less than 10 MB");
+        return;
+      }
+
+      const nameWithoutExtension = file.name.split(".").slice(0, -1).join(".");
+      setExerciseValue("exerciseName", nameWithoutExtension);
 
       setVideoFile(file); // or however you handle file state
       videoURL = URL.createObjectURL(file);
@@ -352,7 +346,7 @@ export default function AddExercise() {
               >
                 {!videoSrc ? (
                   <div
-                    className={`text-gray-500 flex flex-col gap-3 items-center justify-center`}
+                    className={`text-gray-500 flex flex-col gap-0.5 items-center justify-center`}
                   >
                     <FiUploadCloud size={70} color="#6967ce" />
                     <p className="text-center font-comfortaa text-[18px] text-[#464855] font-normal mx-2">
@@ -488,11 +482,6 @@ export default function AddExercise() {
                   rows="2"
                   {...registerExercise("description")}
                 />
-                {/* {errors.username && (
-          <p className="text-[#fa626b] text-sm mt-1">
-            {errors.username.message}
-          </p>
-        )} */}
               </div>
               <div className="mt-4 " />
               <div>
@@ -621,7 +610,7 @@ export default function AddExercise() {
                         <CustomSelect
                           label="Category"
                           placeholder="Please Select Category"
-                          options={options}
+                          options={categoryOptions}
                           isMulti
                           hideSelectedOptions={false}
                           isAstrick
@@ -679,7 +668,7 @@ export default function AddExercise() {
                     name="bodyPart"
                     control={controlExercise}
                     rules={{
-                      required: "Body Part is required",
+                      required: "Body part is required",
                     }}
                     render={({ field, fieldState }) => (
                       <>
@@ -740,7 +729,7 @@ export default function AddExercise() {
               <div className="mb-16" />
             </div>
           </div>
-          <div>
+          <div className="flex">
             <Button
               type="submit"
               className={` !px-6 !py-6  gap-2
