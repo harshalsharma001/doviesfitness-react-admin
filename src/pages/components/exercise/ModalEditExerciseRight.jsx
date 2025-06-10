@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { LiaCheckSolid } from "react-icons/lia";
 import { RxCross2 } from "react-icons/rx";
+
 export default function ModalEditExerciseRight({ setShowModal, showModal }) {
   return (
     <>
@@ -34,7 +35,7 @@ export default function ModalEditExerciseRight({ setShowModal, showModal }) {
           position: "fixed",
           top: 0,
           // right: 0,
-          backgroundColor: "#fff",
+          backgroundColor: "#f4f5fa",
           zIndex: 99999,
           // transform: showModal ? "translateX(0)" : "translateX(100vw)",
           transition: showModal

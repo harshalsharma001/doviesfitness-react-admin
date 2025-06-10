@@ -1,226 +1,178 @@
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import React from "react";
-import { useState } from "react";
+import React, { useState } from "react";
+import { Controller, useForm } from "react-hook-form";
 import { IoCloseSharp } from "react-icons/io5";
 import { LiaCheckSquareSolid } from "react-icons/lia";
-import CustomSelect from "../common/CustomSelect";
+import { Input } from "@/components/ui/input";
 import toastr from "toastr";
-import "toastr/build/toastr.min.css";
-import { useForm } from "react-hook-form";
+import CustomSelect from "../common/CustomSelect";
 import { validationRules } from "@/utils/validationRules";
-import { cleanInputSpaces } from "@/utils/constants";
-import { handleAddEquipmentMaster } from "@/services/APIClient";
-import { SETTINGS } from "@/utils/statusCodes";
-import { showAlert } from "@/utils/sweetAlert";
-export default function ModalEditExercise({
-  showModal,
-  setShowModal,
-  editKey,
-  getEquipmentData,
-}) {
-  const onValid = () => {
-    toastr.success("Updated successfully.");
-    toastr.success("Total records found: 28");
-    setShowModal(false);
-  };
-  toastr.options = {
-    positionClass: "toast-top-center",
-    hideDuration: 300,
-    timeOut: 3000,
-  };
 
-  if (!showModal) return null;
+export default function ModalEditExercise({ editModalData, setEditModalData }) {
   const [selectedLevel, setSelectedLevel] = useState("Basic");
-  const [selectedStatus, setSelectedStatus] = useState("Active");
-  const [selectedEditStatus, setSelectedEditStatus] = useState("Active");
-  const [isActive, setIsActive] = useState(true);
+
   const {
     register,
     handleSubmit,
+    control,
+    setValue,
+    reset,
     formState: { errors },
   } = useForm();
 
-  const handleLevelChange = (e) => {
-    setSelectedLevel(e.target.value);
-  };
-  const handleStatusChange = (e) => {
-    setSelectedStatus(e.target.value);
-  };
-  const handleEditStatusChange = (e) => {
-    setSelectedEditStatus(e.target.value);
+  const onValid = (data) => {
+    handleClose();
   };
 
-  const equipment = [
-    { value: "Abdominal Bench", label: "abdominalBench" },
-    { value: "fruit", label: "Fruit" },
-    { value: "vanilla", label: "Vanilla" },
-    { value: "mango", label: "Mango" },
-    { value: "strawberry", label: "Strawberry" },
-    { value: "darkchocolate", label: "DarkChocolate" },
-    { value: "kuafachocolate", label: "KunafaChocolate" },
-    { value: "food", label: "Food" },
-    { value: "icecake", label: "IceCake" },
-  ];
-  return (
-    <div
-      onClick={() => setShowModal(false)}
-      className="fixed inset-0 z-50 flex px-[20px] py-[70px] justify-center overflow-y-auto"
-      style={{ backgroundColor: "rgb(0, 0, 0, 0.6)" }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="bg-[#fff] w-full max-w-[31rem] rounded shadow-lg p-3 h-fit"
-      >
-        <div className="flex justify-between mb-10">
-          <div
-            style={{
-              color: "#464855",
-              fontFamily: "Comfortaa",
-              fontWeight: 400,
-              fontSize: "20px",
-            }}
-          >
-            Edit Exercise
-          </div>
+  const onError = (error) => {};
 
-          <button
-            onClick={() => setShowModal(false)}
-            className="text-gray-500 hover:text-gray-700 font-bold"
-          >
-            <IoCloseSharp size={18} />
-          </button>
-        </div>
-
-        {/* Use editKey here */}
-        {editKey === "ExerciseName" ? (
-          <div className="mx-3">
-            <div
-              className="text-[#2b335e] font-muli"
-              style={{ fontSize: "14px", fontWeight: "400" }}
-            >
+  const renderField = () => {
+    switch (editModalData.key) {
+      case "ExerciseName":
+        return (
+          <>
+            <label className="text-sm font-muli text-[#2b335e] font-normal">
               Exercise Name<span className="text-[#FA626B] ml-1.5">*</span>
-            </div>
+            </label>
             <Input
-              id="username"
-              type="text"
+              {...register("exerciseName", validationRules.exerciseName)}
               placeholder="Exercise Name"
-              className=" py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded
-           text-slate-950 placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none"
+              className="py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded
+            text-slate-950 placeholder:text-[#cacfe7] [placeholder-font-weight:800] border-[1px] border-solid focus:border-[#6967CE] focus-visible:outline-none shadow-none"
             />
-          </div>
-        ) : editKey === "Level" ? (
-          <div className="mx-3">
-            <div
-              className="text-[#2b335e] font-muli"
-              style={{ fontSize: "14px", fontWeight: "400" }}
-            >
-              Level<span className="text-[#FA626B] ml-1.5">*</span>
-            </div>
-            <div className="flex gap-2 flex-wrap mt-2">
+            {errors.exerciseName && (
+              <p className="text-[#FF0000] text-sm mt-1">
+                {errors.exerciseName.message}
+              </p>
+            )}
+          </>
+        );
+
+      case "Level":
+        return (
+          <>
+            <label className="text-sm font-muli text-[#2b335e] font-normal">
+              Level
+            </label>
+            <div className="flex gap-3 flex-wrap mt-2">
               {["Basic", "Moderate", "Advance", "All Levels"].map((level) => (
                 <label
                   key={level}
-                  className="flex items-center space-x-2 cursor-pointer  text-[#2b335e] text-[14px] font-normal
-         font-muli"
+                  className="flex items-center gap-2 text-sm cursor-pointer"
                 >
                   <input
                     type="radio"
                     value={level}
                     checked={selectedLevel === level}
-                    onChange={handleLevelChange}
-                    className="accent-[#007bff] w-3.5 h-3.5"
+                    onChange={() => {
+                      setSelectedLevel(level);
+                      setValue("level", level);
+                    }}
+                    className="accent-[#007bff]"
                   />
                   <span>{level}</span>
                 </label>
               ))}
             </div>
-          </div>
-        ) : editKey === "Equipment" ? (
-          <div className="mx-3">
-            <div className="mt-2">
-              <label
-                className="block  text-[14px] text-[#2b335e] font-muli mb-1"
-                style={{ fontWeight: 400 }}
-              >
-                Equipment
-                <span className="text-[#fa626b] ml-1.5">*</span>
-              </label>
-              <CustomSelect
-                placeholder="Please Select Equipment"
-                options={equipment}
-                isMulti
-                hideSelectedOptions={false}
-              />
-            </div>
-          </div>
-        ) : editKey === "TargetBody" ? (
-          <div className="mx-3">
-            <div className="mt-2">
-              <label
-                className="block  text-[14px] text-[#2b335e] font-muli mb-1"
-                style={{ fontWeight: 400 }}
-              >
-                Body Part
-                <span className="text-[#fa626b] ml-1.5">*</span>
-              </label>
-              <CustomSelect
-                placeholder="Please Select Body Part"
-                options={equipment}
-                isMulti
-                hideSelectedOptions={false}
-              />
-            </div>
-          </div>
-        ) : editKey === "Tags" ? (
-          <div className="mx-3">
-            <div className="mt-2">
-              <label
-                className="block  text-[14px] text-[#2b335e] font-muli mb-1"
-                style={{ fontWeight: 400 }}
-              >
-                Tags
-                <span className="text-[#fa626b] ml-1.5">*</span>
-              </label>
-              <CustomSelect
-                placeholder="Please Select Tags"
-                options={equipment}
-                isMulti
-                hideSelectedOptions={false}
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="mx-3">
-            <div className="mt-2">
-              <label
-                className="block  text-[14px] text-[#2b335e] font-muli mb-1"
-                style={{ fontWeight: 400 }}
-              >
-                Category
-                <span className="text-[#fa626b] ml-1.5">*</span>
-              </label>
-              <CustomSelect
-                placeholder="Please Select Category"
-                options={equipment}
-                isMulti
-                hideSelectedOptions={false}
-              />
-            </div>
-          </div>
-        )}
+            {errors.level && (
+              <p className="text-[#FF0000] text-sm mt-1">
+                {errors.level.message}
+              </p>
+            )}
+          </>
+        );
 
-        <div className="flex justify-end mt-10 mb-1">
-          <Button
-            // onClick={handleClick}
-            type="submit"
-            className="!px-4 !py-6 gap-2 flex justify-end text-[#fff] text-[14px] font-semibold bg-[#5ED84F] focus:shadow-none hover:bg-[#5ED84F] font-muli rounded hover:brightness-105 transition-all duration-200"
+      case "Equipment":
+      case "TargetBody":
+      case "Tags":
+      case "Category":
+        const label =
+          editModalData.key === "Equipment"
+            ? "Equipment"
+            : editModalData.key === "TargetBody"
+            ? "Body Part"
+            : editModalData.key === "Tags"
+            ? "Tags"
+            : "Category";
+
+        return (
+          <>
+            <label className="text-sm font-muli text-[#2b335e] font-normal mb-1 block">
+              {label}
+              <span className="text-[#FA626B] ml-1.5">*</span>
+            </label>
+            <Controller
+              name="equipment"
+              control={control}
+              rules={{ required: `${label} is required` }}
+              render={({ field, fieldState }) => (
+                <>
+                  <CustomSelect
+                    placeholder={`Please Select ${label}`}
+                    options={editModalData.options}
+                    isMulti
+                    hideSelectedOptions={false}
+                    value={field.value}
+                    onChange={field.onChange}
+                    onBlur={field.onBlur}
+                  />
+                  {fieldState.error && (
+                    <p className="text-red-500 text-sm mt-1">
+                      {fieldState.error.message}
+                    </p>
+                  )}
+                </>
+              )}
+            />
+          </>
+        );
+
+      default:
+        return null;
+    }
+  };
+
+  const handleClose = () => {
+    setEditModalData({ show: false, key: null, options: [] });
+    reset();
+  };
+
+  if (!editModalData?.show) return null;
+
+  return (
+    <div
+      onClick={() => handleClose()}
+      className="fixed inset-0 z-50 flex justify-center items-start px-5 py-20 bg-opacity-60 overflow-y-auto"
+      style={{ backgroundColor: "rgb(0, 0, 0, 0.6)" }}
+    >
+      <form
+        onClick={(e) => e.stopPropagation()}
+        onSubmit={handleSubmit(onValid, onError)}
+        className="bg-white w-full max-w-[500px] rounded shadow-lg p-5"
+      >
+        <div className="flex justify-between mb-6">
+          <h2 className="text-xl font-semibold text-[#464855] font-comfortaa">
+            Edit Exercise
+          </h2>
+          <button
+            type="button"
+            onClick={() => handleClose()}
+            className="text-gray-500 hover:text-gray-700"
           >
-            Yes
-            <LiaCheckSquareSolid size={25} />
-          </Button>
+            <IoCloseSharp size={18} />
+          </button>
         </div>
-      </div>
+
+        <div className="mx-1">{renderField()}</div>
+
+        <div className="flex justify-end mt-10">
+          <button
+            className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer text-sm"
+            type="submit"
+          >
+            Update <LiaCheckSquareSolid size={20} />
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

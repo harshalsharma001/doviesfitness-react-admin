@@ -14,6 +14,7 @@ import {
   CREATE_EXERCISE,
   DASHBOARD_DETAILS,
   DELETE_BODYPARTS_MASTER,
+  DELETE_BY_ADMIN,
   DELETE_EQUIPMENT_MASTER,
   DELETE_EXERCISE_CATEGORY,
   DELETE_GOODFOR_MASTER,
@@ -161,7 +162,17 @@ export const addExercise = async (data) => {
 //API: Get exercise
 export const getExerciseList = async (data) => {
   try {
-    const response = await getMethod(GET_EXERCISE_LIST, data);
+    const response = await getMethod(GET_EXERCISE_LIST, data, {
+      skipLoader: true,
+    });
+    return response;
+  } catch (error) {}
+};
+
+//API: delete exercise
+export const deleteByAdmin = async (data) => {
+  try {
+    const response = await postMethod(DELETE_BY_ADMIN, data);
     return response;
   } catch (error) {}
 };

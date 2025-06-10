@@ -10,6 +10,7 @@ export const DASHBOARD_DETAILS = `${ADMIN_BASE}/dashboard_details`;
 export const UPDATE_VISIBILITY = `${ADMIN_BASE}/updateVisibility`;
 export const CREATE_EXERCISE = `${ADMIN_BASE}/createExercise`;
 export const GET_EXERCISE_LIST = `${ADMIN_BASE}/exercise_list`;
+export const DELETE_BY_ADMIN = `${ADMIN_BASE}/deleteByAdmin`;
 export const ADD_FEED_CONTENT = `${ADMIN_BASE}/addFeedContent`;
 export const GET_FEED_CONTENT = `${ADMIN_BASE}/feedlisting`;
 export const GET_FEED_DETAILS = `${ADMIN_BASE}/feedDetails`;

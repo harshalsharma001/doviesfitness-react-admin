@@ -221,7 +221,10 @@ export default function ModalExerciseCategory({
             <IoCloseSharp size={18} />
           </button>
         </div>
-        <form onSubmit={handleSubmit(onValid, onError)}>
+        <form
+          onSubmit={handleSubmit(onValid, onError)}
+          onKeyDown={handleKeyDown}
+        >
           <>
             <div className="flex justify-center items-center ">
               <div

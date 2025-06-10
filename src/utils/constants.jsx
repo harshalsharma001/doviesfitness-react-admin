@@ -12,7 +12,7 @@ export const ROUTES = {
   EXERCISE_QUICK_VIEW: "/exercise/quick-view",
   EXERCISE_CATEGORY: "/exercise/category",
   WORKOUT_ADD: "/workout/addworkout",
-  QUICK_VIEW_EXERCISE_LIBRARY: "/exercise/quickviewexerciselibrary",
+  QUICK_VIEW_EXERCISE_LIBRARY: "/exercise/quickview-exercise-library",
   MASTERS_GUESTS: "/masters/guests",
   MASTERS_TAGS: "/masters/tags",
   MASTERS_GOODFOR: "/masters/goodfor",

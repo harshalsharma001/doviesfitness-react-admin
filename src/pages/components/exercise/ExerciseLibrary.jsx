@@ -18,6 +18,7 @@ import { RxCross2 } from "react-icons/rx";
 import { AiOutlineDelete } from "react-icons/ai";
 import ModalCommonVideo from "./ModalCommonVideo";
 import {
+  deleteByAdmin,
   getExerciseList,
   getTagMasters,
   handleFetchBodyPartData,
@@ -30,8 +31,10 @@ import useDebounce from "../common/debounce/useDebounce";
 import { Input } from "@/components/ui/input";
 import { showAlert } from "@/utils/sweetAlert";
 import toastr from "toastr";
+import { SweetDelete } from "../common/modal/SweetDelete";
+import MiniLoader from "../common/loader/MiniLoader";
 
-export default function ExerciseLibrary({ editExerciseKey }) {
+export default function ExerciseLibrary() {
   const navigate = useNavigate();
 
   const [level, setLevel] = useState("");
@@ -47,7 +50,6 @@ export default function ExerciseLibrary({ editExerciseKey }) {
 
   const [searchKey, setSearchKey] = useState("");
   const [exerciseData, setExerciseData] = useState([]);
-  console.log(exerciseData, "exerciseData");
   const [totalRecords, setTotalRecords] = useState(0);
   const [limit] = useState(8);
   const [offset, setOffset] = useState(0);
@@ -56,43 +58,58 @@ export default function ExerciseLibrary({ editExerciseKey }) {
 
   const debouncedInput = useDebounce(searchKey, 500);
 
-  const [selectedIndexes, setSelectedIndexes] = useState([]);
-  // const [selectedExerciseIds, setSelectedExerciseIds] = useState([]);
+  useEffect(() => {
+    if (searchKey) {
+      setOffset(0);
+    }
+  }, [searchKey]);
 
   const [editModalData, setEditModalData] = useState({
     show: false,
     key: null,
+    options: [],
   });
+
   const [showVideoModal, setShowVideoModal] = useState({
     show: false,
     url: "",
   });
 
+  const isSearching =
+    debouncedInput.length ||
+    level?.value ||
+    equipment.length ||
+    targetBody.length ||
+    category.length ||
+    tags.length;
+
   const handleConfirmDelete = async (id) => {
     const postData = new FormData();
+    postData.append("type", "exercise");
 
-    // if (id == "mainDelete") {
-    //   const selectedIds = selectedItems.join(",");
-    //   postData.append("id", selectedIds);
-    // } else {
-    //   postData.append("id", id);
-    // }
+    if (id == "mainDelete") {
+      const selectedIds = selectedItems.join(",");
+      postData.append("id", selectedIds);
+    } else {
+      postData.append("id", id);
+    }
 
-    // try {
-    //   const response = await deleteExerciseCategory(postData);
-    //   if (response?.settings?.success == SETTINGS.ONE) {
-    //     await getExerciseCategoryData({ reset: true });
-    //     setOffset(0);
-    //     setSelectedItems([]);
-    //     toastr.success(response?.settings?.message);
-    //   } else {
-    //     toastr.error(response?.settings?.message);
-    //   }
-    // } catch (error) {}
+    try {
+      const response = await deleteByAdmin(postData);
+      if (response?.settings?.success == SETTINGS.ONE) {
+        setOffset(0);
+        await handleGetExerciseList({ reset: true });
+        handleClearSearch();
+        setSelectedItems([]);
+        toastr.success(response?.settings?.message);
+      } else {
+        toastr.error(response?.settings?.message);
+      }
+    } catch (error) {}
   };
 
-  const handleDeleteLibrary = () => {
-    showAlertDelete({
+  const handleDeleteLibrary = (id) => {
+    SweetDelete({
       title: "Are you sure?",
       text: "You want to delete exercise?",
       icon: "warning",
@@ -103,63 +120,25 @@ export default function ExerciseLibrary({ editExerciseKey }) {
 
   const [showEditScreen, setShowEditScreen] = useState(false);
 
-  const [categoryData, setCategoryData] = useState([
-    {
-      exerciseId: 1,
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Abs",
-    },
-    {
-      exerciseId: 2,
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Back",
-    },
-    {
-      exerciseId: 3,
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Forearm",
-    },
-    {
-      exerciseId: 4,
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Chest",
-    },
-    {
-      exerciseId: 5,
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Triceps",
-    },
-    {
-      exerciseId: 6,
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Biceps",
-    },
-    {
-      exerciseId: 7,
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Obliques",
-    },
-    {
-      exerciseId: 8,
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Quadriceps",
-    },
-  ]);
-
   useEffect(() => {
-    // totalRecords && toastr.success(`Total records found: ${totalRecords}`);
+    totalRecords && toastr.success(`Total records found: ${totalRecords}`);
   }, [totalRecords]);
 
   useEffect(() => {
     handleGetExerciseList();
   }, [offset, debouncedInput, level, equipment, targetBody, category, tags]);
 
-  const handleGetExerciseList = async () => {
+  const handleGetExerciseList = async ({ reset = false } = {}) => {
+    if (loading) return;
+    setLoading(true);
+
+    const currentOffset = reset ? 0 : offset;
+
     let params = {
       limit,
-      offset,
+      offset: currentOffset,
       exercise: debouncedInput,
-      level: level?.label,
+      level: level?.value,
       equipment: equipment.map((item) => item.value).join(","),
       bodyPart: targetBody.map((item) => item.value).join(","),
       category: category.map((item) => item.value).join(","),
@@ -177,10 +156,15 @@ export default function ExerciseLibrary({ editExerciseKey }) {
           setExerciseData((prev) => [...prev, ...responseData]);
         }
 
-        setTotalRecords(response?.total_records);
-        // toastr.success(`Total records found: ${response?.total_records}`);
+        setTotalRecords(response?.settings?.total_records);
+        setLoading(false);
+      } else {
+        setExerciseData([]);
+        setLoading(false);
       }
-    } catch (error) {}
+    } catch (error) {
+      setLoading(false);
+    }
   };
 
   const handleNextScroll = () => {
@@ -206,22 +190,13 @@ export default function ExerciseLibrary({ editExerciseKey }) {
   const handleCancel = () => {
     setSelectedItems([]);
   };
-  // const handleDelete = () => {
-  //   const updatedExercises = categoryData.filter(
-  //     (exercise) => !selectedIndexes.includes(exercise.exerciseId)
-  //   );
-
-  //   setCategoryData(updatedExercises);
-  //   setSelectedIndexes([]);
-  //   console.log("categoryData", categoryData);
-  // };
 
   const levelOptions = [
-    { value: "selectLevel", label: "Select Level" },
+    { value: "", label: "Select Level" },
     { value: "basic", label: "Basic" },
     { value: "moderate", label: "Moderate" },
     { value: "advance", label: "Advance" },
-    { value: "allLevels", label: "All Levels" },
+    { value: "All", label: "All Levels" },
   ];
 
   //get options data list api call
@@ -329,6 +304,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
   };
 
   const handleClearSearch = () => {
+    setOffset(0);
     setSearchKey("");
     setLevel("");
     setEquipment([]);
@@ -352,7 +328,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
             transition: showEditScreen
               ? "transform 0.5s ease-in-out"
               : "transform 0.5s ease-in-out",
-            padding: "2rem",
+            // padding: "2rem",
           }}
         >
           <ModalEditExerciseRight
@@ -378,7 +354,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
 
             <div className="flex">
               {selectedItems.length > 0 && (
-                <div className="flex gap-4 mt-4 mr-4">
+                <div className="flex gap-1 mt-4 mr-4">
                   <Button
                     className={` !px-5 !py-5  gap-2
                   text-[#fff] text-[14px] font-semibold bg-[#FA626B]
@@ -401,13 +377,14 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                 </div>
               )}
               <button>
-                <div className="flex justify-between items-center hover:brightness-110 transition-all duration-200 bg-[#6967ce] sm:mt-3 text-white font-muli px-[18px] py-[10px] rounded text-[14px] cursor-pointer gap-2 font-semibold">
+                <div
+                  className="flex justify-between items-center hover:brightness-110 transition-all duration-200 bg-[#6967ce] sm:mt-3 text-white font-muli px-[18px] py-[10px] rounded text-[14px] cursor-pointer gap-2 font-semibold"
+                  onClick={() => navigate(ROUTES.EXERCISE_ADD)}
+                >
                   <div>
                     <FaPlus />
                   </div>
-                  <div onClick={() => navigate(ROUTES.EXERCISE_ADD)}>
-                    Create New Exercise
-                  </div>
+                  <div>Create New Exercise</div>
                 </div>
               </button>
             </div>
@@ -537,15 +514,15 @@ export default function ExerciseLibrary({ editExerciseKey }) {
               />
             </div>
 
-            <div className="flex gap-1 mt-6">
+            <div className="flex gap-1 mt-7">
               <button>
-                <div className="w-[120px] hover:brightness-110 transition-all duration-200 items-center bg-[#28AFD0]  text-white font-muli px-[22px] py-[10px] rounded text-[14px] cursor-pointer  font-semibold">
+                <div className="w-[120px] hover:brightness-110 transition-all duration-200 items-center bg-[#28AFD0]  text-white font-muli px-[22px] py-[11px] rounded text-[14px] cursor-pointer  font-semibold">
                   <div>Search</div>
                 </div>
               </button>
 
               <button onClick={() => handleClearSearch()}>
-                <div className="w-[130px] hover:brightness-110 transition-all duration-200  items-center bg-[#464855]  text-white font-muli px-[22px] py-[10px] rounded text-[14px] cursor-pointer  font-semibold">
+                <div className="w-[130px] hover:brightness-110 transition-all duration-200  items-center bg-[#464855]  text-white font-muli px-[22px] py-[11px] rounded text-[14px] cursor-pointer  font-semibold">
                   <div>Clear Search</div>
                 </div>
               </button>
@@ -605,20 +582,26 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                     </div>
                   </div>
                   <div className="p-2 flex flex-col gap-2">
-                    <div className="justify-between items-center flex gap-2">
-                      <span
+                    <div className="flex justify-between items-center gap-2">
+                      <div
                         className="font-muli  text-[#6B6F80] overflow-ellipsis overflow-hidden whitespace-nowrap"
                         style={{ fontSize: "14px", fontWeight: 700 }}
                       >
                         {category.vExerciseName}
-                      </span>
-                      <BiEdit
-                        onClick={() =>
-                          setEditModalData({ show: true, key: "ExerciseName" })
-                        }
-                        size={16}
-                        color="#6b6F80"
-                      />
+                      </div>
+                      <div>
+                        <BiEdit
+                          onClick={() =>
+                            setEditModalData({
+                              show: true,
+                              key: "ExerciseName",
+                            })
+                          }
+                          size={16}
+                          color="#6b6F80"
+                          className="cursor-pointer"
+                        />
+                      </div>
                     </div>
 
                     <div className=" items-center justify-between group flex  w-full max-w-full">
@@ -633,7 +616,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                           className="font-muli  text-[#6B6F80] ml-7  mx-2  overflow-hidden text-ellipsis whitespace-nowrap"
                           style={{ fontSize: "13px", fontWeight: 400 }}
                         >
-                          {category.eAccessLevel}
+                          {category.eExerciseLevel}
                         </span>
                       </div>
                       <BiEdit
@@ -641,7 +624,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                           setEditModalData({ show: true, key: "Level" })
                         }
                         size={15}
-                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                       />
                     </div>
 
@@ -657,15 +640,19 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                           className="font-muli  text-[#6B6F80]  ml-7 mx-2 overflow-hidden text-ellipsis whitespace-nowrap"
                           style={{ fontSize: "13px", fontWeight: 400 }}
                         >
-                          {category.vEquipment}
+                          {category.equipmentName}
                         </span>
                       </div>
                       <BiEdit
                         onClick={() =>
-                          setEditModalData({ show: true, key: "Equipment" })
+                          setEditModalData({
+                            show: true,
+                            key: "Equipment",
+                            options: equipmentOptions,
+                          })
                         }
                         size={15}
-                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                       />
                     </div>
 
@@ -681,15 +668,19 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                           className="font-muli  text-[#6B6F80] ml-7 mx-2 overflow-hidden text-ellipsis whitespace-nowrap "
                           style={{ fontSize: "13px", fontWeight: 400 }}
                         >
-                          {category.vBodyPart}
+                          {category.bodyPartName}
                         </span>
                       </div>
                       <BiEdit
                         onClick={() =>
-                          setEditModalData({ show: true, key: "TargetBody" })
+                          setEditModalData({
+                            show: true,
+                            key: "TargetBody",
+                            options: bodyPartOptions,
+                          })
                         }
                         size={15}
-                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                       />
                     </div>
 
@@ -705,15 +696,19 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                           className="font-muli  text-[#6B6F80] mx-2 ml-7 overflow-hidden text-ellipsis whitespace-nowrap"
                           style={{ fontSize: "13px", fontWeight: 400 }}
                         >
-                          {category.vTag}
+                          {category.tagName}
                         </span>
                       </div>
                       <BiEdit
                         onClick={() =>
-                          setEditModalData({ show: true, key: "Tags" })
+                          setEditModalData({
+                            show: true,
+                            key: "Tags",
+                            options: tagOptions,
+                          })
                         }
                         size={15}
-                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                       />
                     </div>
 
@@ -734,10 +729,14 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                       </div>
                       <BiEdit
                         onClick={() =>
-                          setEditModalData({ show: true, key: "Category" })
+                          setEditModalData({
+                            show: true,
+                            key: "Category",
+                            options: categoryOptions,
+                          })
                         }
                         size={15}
-                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
                       />
                     </div>
                   </div>
@@ -746,11 +745,11 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                       <div
                         onClick={() => {
                           if (selectedItems.includes(category.iExercisesId)) {
-                            setselectedItems((prev) =>
+                            setSelectedItems((prev) =>
                               prev.filter((i) => i !== category.iExercisesId)
                             );
                           } else {
-                            setselectedItems((prev) => [
+                            setSelectedItems((prev) => [
                               ...prev,
                               category.iExercisesId,
                             ]);
@@ -762,7 +761,7 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                           className={`w-7 h-7 border-2 rounded-full border-[#5ed84f] flex items-center justify-center cursor-pointer group
          ${
            selectedItems.includes(category.iExercisesId)
-             ? "bg-[#5ed84f]"
+             ? "bg-[#5ed84f] w-9 h-9"
              : "bg-white"
          }`}
                         >
@@ -779,8 +778,9 @@ export default function ExerciseLibrary({ editExerciseKey }) {
 
                       <div className=" right-4 flex gap-1">
                         <button
-                          // onClick={handleAddFeed}
-                          onClick={() => handleDeleteLibrary(item.iExercisesId)}
+                          onClick={() =>
+                            handleDeleteLibrary(category.iExercisesId)
+                          }
                           className="p-2.5 rounded bg-[#FA626B] text-white hover:brightness-110 transition-all duration-200"
                         >
                           <RiDeleteBinLine size={16} />
@@ -799,14 +799,18 @@ export default function ExerciseLibrary({ editExerciseKey }) {
                 </Card>
               ))}
             </div>
+            {isSearching !== 0 && exerciseData.length == 0 && (
+              <div className="flex justify-center text-[24px] font-normal font-comfortaa text-[#464855]">
+                No record found matching your criteria.
+              </div>
+            )}
           </InfiniteScroll>
+
           <ModalEditExercise
-            showModal={editModalData.show}
-            setShowModal={(show) =>
-              setEditModalData({ ...editModalData, show })
-            }
-            editKey={editModalData.key}
+            editModalData={editModalData}
+            setEditModalData={setEditModalData}
           />
+
           {showVideoModal && (
             <ModalCommonVideo
               showModal={showVideoModal}
