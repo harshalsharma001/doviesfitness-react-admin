@@ -90,7 +90,8 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
       if (response?.settings?.success == SETTINGS.ONE) {
         const responseData = response?.settings?.data;
 
-        if (offset == 0) {
+        // if (offset == 0) {
+        if (currentOffset == 0) {
           setExerciseData(responseData);
         } else {
           setExerciseData((prev) => [...prev, ...responseData]);
@@ -121,7 +122,11 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
     return;
   };
 
-  const [showEditScreen, setShowEditScreen] = useState(false);
+  const [showEditScreen, setShowEditScreen] = useState({
+    show: false,
+    value: "",
+  });
+
   const categoryData = [
     {
       exerciseImg: ExerciseLibraryImg,
@@ -227,7 +232,7 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
 
   return (
     <div className="mx-auto ">
-      {showEditScreen ? (
+      {showEditScreen.show ? (
         <div
           style={{
             width: "-webkit-fill-available",
@@ -235,17 +240,21 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
             position: "fixed",
             top: 0,
             backgroundColor: "#fff",
-            zIndex: 99999,
-            transform: showEditScreen ? "translateX(0)" : "translateX(100vw)",
-            transition: showEditScreen
+            zIndex: 99,
+            transform: showEditScreen.show
+              ? "translateX(0)"
+              : "translateX(100vw)",
+            transition: showEditScreen.show
               ? "transform 0.5s ease-in-out"
               : "transform 0.5s ease-in-out",
-            padding: "2rem",
+            // padding: "2rem",
           }}
         >
           <ModalEditExerciseRight
-            onBack={() => setShowEditScreen(false)}
-            setShowModal={setShowEditScreen}
+            showEditScreen={showEditScreen}
+            setShowEditScreen={setShowEditScreen}
+            handleGetExerciseList={handleGetExerciseList}
+            setOffset={setOffset}
           />
         </div>
       ) : (
@@ -388,7 +397,11 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
                       <button
                         onClick={(e) => {
                           e.stopPropagation(); // 👈 Prevent click from bubbling to parent
-                          setShowEditScreen(true);
+                          setShowEditScreen({
+                            show: true,
+                            value: category.vExerciseName,
+                            id: category.iExercisesId,
+                          });
                         }}
                         className="p-2.5 rounded z-1 bg-[#6967CE] text-white hover:brightness-110 transition-all duration-200"
                       >
@@ -418,10 +431,12 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
                             setEditModalData({
                               show: true,
                               key: "ExerciseName",
+                              details: category,
                             })
                           }
                           size={16}
                           color="#6b6F80"
+                          className="cursor-pointer"
                         />
                       </div>
                     </div>
@@ -474,7 +489,10 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
                         </button>
                         <button
                           onClick={() =>
-                            navigate(`/exercise/editexerciselibrary/${index}`)
+                            // navigate(`/exercise/editexerciselibrary/${index}`)
+                            navigate(ROUTES.EXERCISE_ADD, {
+                              state: category,
+                            })
                           }
                           className="p-2.5 rounded bg-[#6967CE] text-white hover:brightness-110 transition-all duration-200"
                         >
@@ -492,13 +510,27 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
               </div>
             )}
           </InfiniteScroll>
-          <ModalEditExercise
+
+          {/* <ModalEditExercise
             showModal={editModalData.show}
             setShowModal={(show) =>
               setEditModalData({ ...editModalData, show })
             }
             editKey={editModalData.key}
-          />
+          /> */}
+
+          {/* <ModalEditExercise
+            editModalData={editModalData}
+            setEditModalData={setEditModalData}
+          /> */}
+
+          {editModalData.show && (
+            <ModalEditExercise
+              editModalData={editModalData}
+              setEditModalData={setEditModalData}
+              handleGetExerciseList={handleGetExerciseList}
+            />
+          )}
 
           {showVideoModal && (
             <ModalCommonVideo

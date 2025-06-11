@@ -8,6 +8,7 @@ import { LiaCheckSolid } from "react-icons/lia";
 import CustomSelect from "../common/CustomSelect";
 import {
   addExercise,
+  editExercise,
   getTagMasters,
   handleFetchBodyPartData,
   handleFetchEquipmentData,
@@ -27,10 +28,20 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel";
 import toastr from "toastr";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function AddExercise() {
   const navigate = useNavigate();
+
+  const {
+    register: registerExercise,
+    handleSubmit: handleSaveExercise,
+    control: controlExercise,
+    setValue: setExerciseValue,
+    formState: { errors: addExerciseErrors },
+  } = useForm();
+
+  const location = useLocation();
 
   const [selectedLevel, setSelectedLevel] = useState("Basic");
   const [selectedAccessLevel, setSelectedAccessLevel] = useState("Subscribers");
@@ -48,6 +59,54 @@ export default function AddExercise() {
   const [thumbSrc, setThumbSrc] = useState(null);
   const [thumbFile, setThumbFile] = useState(null);
   const [thumbnails, setThumbnails] = useState([]);
+
+  useEffect(() => {
+    if (location.state) {
+      const data = location.state;
+
+      setExerciseValue("exerciseName", data.vExerciseName);
+      setExerciseValue("description", data.vDescription);
+      // setSelectedLevel(data.eExerciseLevel);
+      setSelectedAccessLevel(data.eAccessLevel);
+      setSelectedStatus(data.eStatus);
+      setSelectedNotification(data.allowNotification);
+
+      var selectedCatIds = data.vExerciseCategory.split(",");
+      var selectedCatOptions = categoryOptions.filter((option) =>
+        selectedCatIds.includes(option.value)
+      );
+      setExerciseValue("category", selectedCatOptions);
+
+      var selectedEqpIds = data.vExerciseCategory.split(",");
+      var selectedEqpOptions = equipmentOptions.filter((option) =>
+        selectedEqpIds.includes(option.value)
+      );
+      setExerciseValue("equipment", selectedEqpOptions);
+
+      var selectedPartIds = data.vBodyPart.split(",");
+      var selectedPartOptions = bodyPartOptions.filter((option) =>
+        selectedPartIds.includes(option.value)
+      );
+      setExerciseValue("bodyPart", selectedPartOptions);
+
+      var selectedTagIds = data.vTag.split(",");
+      var selectedTagOptions = tagOptions.filter((option) =>
+        selectedTagIds.includes(option.value)
+      );
+      setExerciseValue("tag", selectedTagOptions);
+
+      setVideoSrc(data.vVideo);
+      setThumbSrc(data.vImage);
+    } else {
+      setExerciseValue("exerciseName", "");
+      setExerciseValue("description", "");
+      setExerciseValue("category", []);
+      setExerciseValue("equipment", []);
+      setExerciseValue("bodyPart", []);
+      setExerciseValue("tag", []);
+      handleRemoveVideo();
+    }
+  }, [location.state, categoryOptions]);
 
   useEffect(() => {
     if (thumbnails.length) {
@@ -114,7 +173,6 @@ export default function AddExercise() {
 
     try {
       var response = await handleFetchBodyPartData(params);
-      console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
         const responseData = response?.settings?.data?.bodyParts;
 
@@ -141,7 +199,6 @@ export default function AddExercise() {
 
     try {
       var response = await getTagMasters(params);
-      console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
         const responseData = response?.settings?.data?.tagList;
 
@@ -176,16 +233,8 @@ export default function AddExercise() {
     setSelectedNotification(e.target.value);
   };
 
-  const {
-    register: registerExercise,
-    handleSubmit: handleSaveExercise,
-    control: controlExercise,
-    setValue: setExerciseValue,
-    formState: { errors: addExerciseErrors },
-  } = useForm();
-
   const onSubmit = async (data) => {
-    if (!videoFile) {
+    if (!videoSrc) {
       toastr.error("Please select Video.");
       return;
     }
@@ -194,6 +243,8 @@ export default function AddExercise() {
       data;
 
     const formData = new FormData();
+
+    location.state && formData.append("id", location.state.iExercisesId);
 
     formData.append("exerciseName", exerciseName);
     formData.append(
@@ -215,7 +266,10 @@ export default function AddExercise() {
     formData.append("thumbnail", thumbFile);
 
     try {
-      const response = await addExercise(formData);
+      const response = location.state
+        ? await editExercise(formData)
+        : await addExercise(formData);
+
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
         navigate(ROUTES.EXERCISE_LIBRARY);
@@ -324,7 +378,7 @@ export default function AddExercise() {
           className="text-white font-comfortaa text-[20px] sm:text-[24px]"
           style={{ fontWeight: "700" }}
         >
-          Add Exercise Library
+          {location.state ? "Edit" : "Add"} Exercise Library
         </div>
       </div>
 
@@ -436,7 +490,7 @@ export default function AddExercise() {
         </div>
       </div>
 
-      <div className="bg-[#fff] rounded shadow-xl  p-6 my-5  mx-6 ">
+      <div className="bg-[#fff] rounded shadow-xl  p-6 my-8  mx-8 ">
         <form onSubmit={handleSaveExercise(onSubmit)}>
           <div className="grid grid-cols-12 md:gap-x-12 lg:gap-x-12 gap-y-4">
             <div className="col-span-12 lg:col-span-5">
@@ -736,15 +790,16 @@ export default function AddExercise() {
                   text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
                 focus:shadow-none hover:bg-[#5ED84F] font-muli  rounded`}
             >
-              Save
-              <LiaCheckSolid />
+              {/* Save */}
+              {/* <LiaCheckSolid /> */}
+              {location.state ? "Update" : "Save"} <LiaCheckSolid />
             </Button>
 
             <Button
-              type="submit"
               className={` !px-6 !py-6 ml-1 gap-2
                   text-[#fff] text-[14px] font-semibold bg-[#FA626B]
                  focus:shadow-none hover:bg-[#FA626B] font-muli   rounded`}
+              type="button"
             >
               Cancel
               <RxCross2 />

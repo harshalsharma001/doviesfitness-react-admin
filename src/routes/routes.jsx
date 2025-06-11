@@ -147,7 +147,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <ExerciseLibrary />,
+        element: (
+          <PrivateRoute>
+            <ExerciseLibrary />
+          </PrivateRoute>
+        ),
       },
     ],
   },
@@ -177,7 +181,11 @@ const routes = [
     children: [
       {
         index: true,
-        element: <QuickViewExerciseLibrary />,
+        element: (
+          <PrivateRoute>
+            <QuickViewExerciseLibrary />
+          </PrivateRoute>
+        ),
       },
     ],
   },

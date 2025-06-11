@@ -1,14 +1,23 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { IoCloseSharp } from "react-icons/io5";
 import { LiaCheckSquareSolid } from "react-icons/lia";
 import { Input } from "@/components/ui/input";
-import toastr from "toastr";
 import CustomSelect from "../common/CustomSelect";
 import { validationRules } from "@/utils/validationRules";
+import { editExercise } from "@/services/APIClient";
+import { SETTINGS } from "@/utils/statusCodes";
+import toastr from "toastr";
 
-export default function ModalEditExercise({ editModalData, setEditModalData }) {
+export default function ModalEditExercise({
+  editModalData,
+  setEditModalData,
+  handleGetExerciseList,
+  setOffset,
+}) {
   const [selectedLevel, setSelectedLevel] = useState("Basic");
+
+  if (!editModalData?.show) return null;
 
   const {
     register,
@@ -19,9 +28,114 @@ export default function ModalEditExercise({ editModalData, setEditModalData }) {
     formState: { errors },
   } = useForm();
 
-  const onValid = (data) => {
-    handleClose();
+  const onValid = async (data) => {
+    const postData = new FormData();
+    postData.append("id", editModalData.details.iExercisesId);
+
+    switch (editModalData.key) {
+      case "ExerciseName":
+        postData.append("exerciseName", data.exerciseName);
+        break;
+
+      case "Level":
+        postData.append("level", data.level);
+        break;
+
+      case "equipment":
+        postData.append(
+          "equpmentId",
+          data.equipment.map((item) => item.value).join(",")
+        );
+        break;
+
+      case "bodyPart":
+        postData.append(
+          "bodyId",
+          data.bodyPart.map((item) => item.value).join(",")
+        );
+        break;
+
+      case "tag":
+        postData.append("tagId", data.tag.map((item) => item.value).join(","));
+        break;
+
+      case "category":
+        postData.append(
+          "catId",
+          data.category.map((item) => item.value).join(",")
+        );
+        break;
+
+      default:
+        break;
+    }
+
+    try {
+      const response = await editExercise(postData);
+
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        setOffset(0);
+        await handleGetExerciseList({ reset: true });
+        handleClose();
+      } else {
+        toastr.success(response?.settings?.message);
+      }
+    } catch (error) {}
   };
+
+  useEffect(() => {
+    const data = editModalData.details;
+    const allOptions = editModalData?.options;
+
+    if (data) {
+      switch (editModalData.key) {
+        case "ExerciseName":
+          setValue("exerciseName", data.vExerciseName);
+          break;
+
+        case "Level":
+          setValue("level", data.eExerciseLevel);
+          setSelectedLevel(data.eExerciseLevel);
+          break;
+
+        case "equipment":
+          var selectedIds = data.vEquipment.split(",");
+          var selectedOptions = allOptions.filter((option) =>
+            selectedIds.includes(option.value)
+          );
+          setValue("equipment", selectedOptions);
+          break;
+
+        case "bodyPart":
+          var selectedIds = data.vBodyPart.split(",");
+          var selectedOptions = allOptions.filter((option) =>
+            selectedIds.includes(option.value)
+          );
+          setValue("bodyPart", selectedOptions);
+          break;
+
+        case "tag":
+          var selectedIds = data.vTag.split(",");
+          var selectedOptions = allOptions.filter((option) =>
+            selectedIds.includes(option.value)
+          );
+          setValue("tag", selectedOptions);
+          break;
+
+        case "category":
+          var selectedIds = data.vExerciseCategory.split(",");
+          var selectedOptions = allOptions.filter((option) =>
+            selectedIds.includes(option.value)
+          );
+          setValue("category", selectedOptions);
+          break;
+
+        default:
+          break;
+      }
+    }
+  }, [editModalData]);
 
   const onError = (error) => {};
 
@@ -81,16 +195,16 @@ export default function ModalEditExercise({ editModalData, setEditModalData }) {
           </>
         );
 
-      case "Equipment":
-      case "TargetBody":
-      case "Tags":
-      case "Category":
+      case "equipment":
+      case "bodyPart":
+      case "tag":
+      case "category":
         const label =
-          editModalData.key === "Equipment"
+          editModalData.key === "equipment"
             ? "Equipment"
-            : editModalData.key === "TargetBody"
+            : editModalData.key === "bodyPart"
             ? "Body Part"
-            : editModalData.key === "Tags"
+            : editModalData.key === "tag"
             ? "Tags"
             : "Category";
 
@@ -101,7 +215,7 @@ export default function ModalEditExercise({ editModalData, setEditModalData }) {
               <span className="text-[#FA626B] ml-1.5">*</span>
             </label>
             <Controller
-              name="equipment"
+              name={editModalData.key}
               control={control}
               rules={{ required: `${label} is required` }}
               render={({ field, fieldState }) => (

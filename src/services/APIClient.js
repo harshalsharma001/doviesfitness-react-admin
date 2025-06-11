@@ -21,6 +21,7 @@ import {
   DELETE_GUEST_MASTER,
   DELETE_SLIDERS_MASTER,
   DELETE_TAG_MASTER,
+  EDIT_EXERCISE,
   EDIT_EXERCISE_CATEGORY,
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
@@ -155,6 +156,14 @@ export const updateFeedActions = async (data) => {
 export const addExercise = async (data) => {
   try {
     const response = await postMethod(CREATE_EXERCISE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit exercise
+export const editExercise = async (data) => {
+  try {
+    const response = await postMethod(EDIT_EXERCISE, data);
     return response;
   } catch (error) {}
 };

@@ -118,7 +118,10 @@ export default function ExerciseLibrary() {
     return;
   };
 
-  const [showEditScreen, setShowEditScreen] = useState(false);
+  const [showEditScreen, setShowEditScreen] = useState({
+    show: false,
+    value: "",
+  });
 
   useEffect(() => {
     totalRecords && toastr.success(`Total records found: ${totalRecords}`);
@@ -150,7 +153,8 @@ export default function ExerciseLibrary() {
       if (response?.settings?.success == SETTINGS.ONE) {
         const responseData = response?.settings?.data;
 
-        if (offset == 0) {
+        // if (offset == 0) {
+        if (currentOffset == 0) {
           setExerciseData(responseData);
         } else {
           setExerciseData((prev) => [...prev, ...responseData]);
@@ -173,18 +177,27 @@ export default function ExerciseLibrary() {
 
   const onChangeLevel = (selectedOption) => {
     setLevel(selectedOption);
+    setOffset(0);
   };
+
   const onChangeEquipment = (selectedOption) => {
     setEquipment(selectedOption);
+    setOffset(0);
   };
+
   const onChangeTargetBody = (selectedOption) => {
     setTargetBody(selectedOption);
+    setOffset(0);
   };
+
   const onChangeCategory = (selectedOption) => {
     setCategory(selectedOption);
+    setOffset(0);
   };
+
   const onChangeTags = (selectedOption) => {
     setTags(selectedOption);
+    setOffset(0);
   };
 
   const handleCancel = () => {
@@ -193,10 +206,10 @@ export default function ExerciseLibrary() {
 
   const levelOptions = [
     { value: "", label: "Select Level" },
-    { value: "basic", label: "Basic" },
-    { value: "moderate", label: "Moderate" },
-    { value: "advance", label: "Advance" },
-    { value: "All", label: "All Levels" },
+    { value: "Basic", label: "Basic" },
+    { value: "Moderate", label: "Moderate" },
+    { value: "Advance", label: "Advance" },
+    { value: "", label: "All Levels" },
   ];
 
   //get options data list api call
@@ -315,7 +328,7 @@ export default function ExerciseLibrary() {
 
   return (
     <div className="mx-auto ">
-      {showEditScreen ? (
+      {showEditScreen.show ? (
         <div
           style={{
             width: "-webkit-fill-available",
@@ -323,7 +336,7 @@ export default function ExerciseLibrary() {
             position: "fixed",
             top: 0,
             backgroundColor: "#fff",
-            zIndex: 99999,
+            zIndex: 99,
             transform: showEditScreen ? "translateX(0)" : "translateX(100vw)",
             transition: showEditScreen
               ? "transform 0.5s ease-in-out"
@@ -332,8 +345,11 @@ export default function ExerciseLibrary() {
           }}
         >
           <ModalEditExerciseRight
-            onBack={() => setShowEditScreen(false)}
-            setShowModal={setShowEditScreen}
+            // onBack={() => setShowEditScreen(false)}
+            showEditScreen={showEditScreen}
+            setShowEditScreen={setShowEditScreen}
+            handleGetExerciseList={handleGetExerciseList}
+            setOffset={setOffset}
           />
         </div>
       ) : (
@@ -566,7 +582,11 @@ export default function ExerciseLibrary() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation(); // 👈 Prevent click from bubbling to parent
-                          setShowEditScreen(true);
+                          setShowEditScreen({
+                            show: true,
+                            value: category.vExerciseName,
+                            id: category.iExercisesId,
+                          });
                         }}
                         className="p-2.5 rounded z-1 bg-[#6967CE] text-white hover:brightness-110 transition-all duration-200"
                       >
@@ -595,6 +615,7 @@ export default function ExerciseLibrary() {
                             setEditModalData({
                               show: true,
                               key: "ExerciseName",
+                              details: category,
                             })
                           }
                           size={16}
@@ -621,7 +642,11 @@ export default function ExerciseLibrary() {
                       </div>
                       <BiEdit
                         onClick={() =>
-                          setEditModalData({ show: true, key: "Level" })
+                          setEditModalData({
+                            show: true,
+                            key: "Level",
+                            details: category,
+                          })
                         }
                         size={15}
                         className="text-[#6B6F80] opacity-0 group-hover:opacity-100 transition-opacity duration-200 cursor-pointer"
@@ -647,8 +672,9 @@ export default function ExerciseLibrary() {
                         onClick={() =>
                           setEditModalData({
                             show: true,
-                            key: "Equipment",
+                            key: "equipment",
                             options: equipmentOptions,
+                            details: category,
                           })
                         }
                         size={15}
@@ -675,8 +701,9 @@ export default function ExerciseLibrary() {
                         onClick={() =>
                           setEditModalData({
                             show: true,
-                            key: "TargetBody",
+                            key: "bodyPart",
                             options: bodyPartOptions,
+                            details: category,
                           })
                         }
                         size={15}
@@ -703,8 +730,9 @@ export default function ExerciseLibrary() {
                         onClick={() =>
                           setEditModalData({
                             show: true,
-                            key: "Tags",
+                            key: "tag",
                             options: tagOptions,
+                            details: category,
                           })
                         }
                         size={15}
@@ -731,8 +759,9 @@ export default function ExerciseLibrary() {
                         onClick={() =>
                           setEditModalData({
                             show: true,
-                            key: "Category",
+                            key: "category",
                             options: categoryOptions,
+                            details: category,
                           })
                         }
                         size={15}
@@ -787,7 +816,10 @@ export default function ExerciseLibrary() {
                         </button>
                         <button
                           onClick={() =>
-                            navigate(`/exercise/editexerciselibrary/${index}`)
+                            // navigate(`/exercise/editexerciselibrary/${index}`)
+                            navigate(ROUTES.EXERCISE_ADD, {
+                              state: category,
+                            })
                           }
                           className="p-2.5 rounded bg-[#6967CE] text-white hover:brightness-110 transition-all duration-200"
                         >
@@ -806,10 +838,14 @@ export default function ExerciseLibrary() {
             )}
           </InfiniteScroll>
 
-          <ModalEditExercise
-            editModalData={editModalData}
-            setEditModalData={setEditModalData}
-          />
+          {editModalData.show && (
+            <ModalEditExercise
+              editModalData={editModalData}
+              setEditModalData={setEditModalData}
+              handleGetExerciseList={handleGetExerciseList}
+              setOffset={setOffset}
+            />
+          )}
 
           {showVideoModal && (
             <ModalCommonVideo
