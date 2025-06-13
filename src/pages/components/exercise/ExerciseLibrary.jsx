@@ -4,14 +4,12 @@ import { GoSearch } from "react-icons/go";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { BiEdit } from "react-icons/bi";
 import CustomSelect from "../common/CustomSelect";
-import ExerciseLibraryImg from "../../../assets/ExerciseLibrary.png";
 import { Card } from "@/components/ui/card";
 import { BsCheckLg } from "react-icons/bs";
 import { FiPlay } from "react-icons/fi";
 import { cleanInputSpaces, ROUTES } from "@/utils/constants";
 import { useNavigate } from "react-router-dom";
 import ModalEditExercise from "./ModalEditExercise";
-import { showAlertDelete } from "./AlertDelete";
 import ModalEditExerciseRight from "./ModalEditExerciseRight";
 import { Button } from "@/components/ui/button";
 import { RxCross2 } from "react-icons/rx";
@@ -97,8 +95,9 @@ export default function ExerciseLibrary() {
     try {
       const response = await deleteByAdmin(postData);
       if (response?.settings?.success == SETTINGS.ONE) {
+        setExerciseData([]);
         setOffset(0);
-        await handleGetExerciseList({ reset: true });
+        await handleGetExerciseList({ reset: true, forceOffset: 0 });
         handleClearSearch();
         setSelectedItems([]);
         toastr.success(response?.settings?.message);
@@ -131,11 +130,19 @@ export default function ExerciseLibrary() {
     handleGetExerciseList();
   }, [offset, debouncedInput, level, equipment, targetBody, category, tags]);
 
-  const handleGetExerciseList = async ({ reset = false } = {}) => {
+  const handleGetExerciseList = async ({
+    reset = false,
+    forceOffset = null,
+  } = {}) => {
     if (loading) return;
     setLoading(true);
 
-    const currentOffset = reset ? 0 : offset;
+    const currentOffset =
+      forceOffset !== null ? forceOffset : reset ? 0 : offset;
+
+    if (currentOffset === 0) {
+      setOffset(0);
+    }
 
     let params = {
       limit,
@@ -153,25 +160,24 @@ export default function ExerciseLibrary() {
       if (response?.settings?.success == SETTINGS.ONE) {
         const responseData = response?.settings?.data;
 
-        // if (offset == 0) {
-        if (currentOffset == 0) {
+        if (currentOffset === 0) {
           setExerciseData(responseData);
         } else {
           setExerciseData((prev) => [...prev, ...responseData]);
         }
 
         setTotalRecords(response?.settings?.total_records);
-        setLoading(false);
       } else {
         setExerciseData([]);
-        setLoading(false);
       }
     } catch (error) {
+    } finally {
       setLoading(false);
     }
   };
 
   const handleNextScroll = () => {
+    if (loading) return;
     setOffset((prev) => prev + 1);
   };
 
@@ -209,7 +215,7 @@ export default function ExerciseLibrary() {
     { value: "Basic", label: "Basic" },
     { value: "Moderate", label: "Moderate" },
     { value: "Advance", label: "Advance" },
-    { value: "", label: "All Levels" },
+    { value: "All Levels", label: "All Levels" },
   ];
 
   //get options data list api call

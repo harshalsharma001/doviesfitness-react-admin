@@ -5,6 +5,9 @@ import { RxCross2 } from "react-icons/rx";
 import CustomSelect from "../common/CustomSelect";
 import CropperModal from "../common/CropperModal";
 import { showAlert } from "@/utils/sweetAlert";
+// import Blocker from "../common/Blocker/Blocker";
+import { ROUTES } from "@/utils/constants";
+import { useNavigate } from "react-router-dom";
 
 export default function ImageType({
   handleCreateFeed,
@@ -12,6 +15,8 @@ export default function ImageType({
   feedData,
   setCallChildFunction,
 }) {
+  const navigate = useNavigate();
+
   const [options, setOptions] = useState({
     type: "square",
     allowComment: "Yes",
@@ -163,8 +168,13 @@ export default function ImageType({
   //   setChildFunction(() => childFunction);
   // }, [setChildFunction]);
 
+  const handleCancelClick = () => {
+    navigate(ROUTES.NEWS_FEED);
+  };
+
   return (
     <>
+      {/* <Blocker /> */}
       <div className="-mt-6 mx-8 my-8">
         <div className="grid grid-cols-12 gap-x-6 gap-y-4">
           {/* Left Section - Image Upload (4 columns on md+, full width on mobile) */}
@@ -345,7 +355,10 @@ export default function ImageType({
                 >
                   {feedData ? "Update" : "Save"} <IoMdCheckmark size={22} />
                 </button>
-                <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
+                <button
+                  className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer"
+                  onClick={handleCancelClick}
+                >
                   Cancel <RxCross2 size={22} />
                 </button>
               </div>

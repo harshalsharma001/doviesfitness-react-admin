@@ -24,6 +24,8 @@ import GoodFor from "@/pages/components/masters/goodFor/GoodFor";
 import Sliders from "@/pages/components/masters/sliders/Sliders";
 import EquipmentMaster from "@/pages/components/masters/equipmentMaster/EquipmentMaster";
 import BodyPartsMaster from "@/pages/components/masters/bodyPartMaster/BodyPartMaster";
+import NewDietPlan from "@/pages/components/dietPlan/NewDietPlan";
+import DietPlanCategory from "@/pages/components/dietPlan/DietPlanCategory";
 
 const routes = [
   {
@@ -269,6 +271,34 @@ const routes = [
         element: (
           <PrivateRoute>
             <BodyPartsMaster />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.ADD_DIET_PLAN,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <NewDietPlan />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.DIET_PLAN,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <DietPlanCategory />
           </PrivateRoute>
         ),
       },

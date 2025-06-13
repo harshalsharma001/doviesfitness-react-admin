@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/carousel";
 import toastr from "toastr";
 import { useLocation, useNavigate } from "react-router-dom";
+// import Blocker from "../common/Blocker/Blocker";
 
 export default function AddExercise() {
   const navigate = useNavigate();
@@ -255,7 +256,7 @@ export default function AddExercise() {
       "equipments",
       equipment.map((item) => item.value).join(",")
     );
-    formData.append("bodyarts", bodyPart.map((item) => item.value).join(","));
+    formData.append("bodyParts", bodyPart.map((item) => item.value).join(","));
     formData.append("tags", tag.map((item) => item.value).join(","));
     formData.append("level", selectedLevel);
     formData.append("accesslevel", selectedAccessLevel);
@@ -365,9 +366,14 @@ export default function AddExercise() {
     setThumbnails([]);
   };
 
+  const handleCancelClick = () => {
+    navigate(ROUTES.EXERCISE_LIBRARY);
+  };
+
   return (
     <div className="mx-auto">
       {/* Header */}
+      {/* <Blocker /> */}
       <div
         className="h-[120px] items-center p-8"
         style={{
@@ -381,7 +387,6 @@ export default function AddExercise() {
           {location.state ? "Edit" : "Add"} Exercise Library
         </div>
       </div>
-
       {/* Main Content */}
       {/* <div
         className="bg-[#1437e6] p-6 md:p-16 mx-4 md:mx-7 flex flex-col  gap-8 md:gap-20 justify-between w-full"
@@ -489,7 +494,6 @@ export default function AddExercise() {
           )}
         </div>
       </div>
-
       <div className="bg-[#fff] rounded shadow-xl  p-6 my-8  mx-8 ">
         <form onSubmit={handleSaveExercise(onSubmit)}>
           <div className="grid grid-cols-12 md:gap-x-12 lg:gap-x-12 gap-y-4">
@@ -800,6 +804,7 @@ export default function AddExercise() {
                   text-[#fff] text-[14px] font-semibold bg-[#FA626B]
                  focus:shadow-none hover:bg-[#FA626B] font-muli   rounded`}
               type="button"
+              onClick={handleCancelClick}
             >
               Cancel
               <RxCross2 />

@@ -13,12 +13,17 @@ import {
 } from "@/components/ui/carousel";
 import { showAlert } from "@/utils/sweetAlert";
 import { sanitizeUrl } from "@/helper/sanitizeUrl";
+import { useNavigate } from "react-router-dom";
+// import Blocker from "../common/Blocker/Blocker";
+import { ROUTES } from "@/utils/constants";
 
 export default function VideoType({
   handleCreateFeed,
   createdOptions,
   feedData,
 }) {
+  const navigate = useNavigate();
+
   const [options, setOptions] = useState({
     type: "square",
     allowComment: "Yes",
@@ -180,8 +185,14 @@ export default function VideoType({
     });
   };
 
+  const handleCancelClick = () => {
+    navigate(ROUTES.NEWS_FEED);
+  };
+
   return (
     <div>
+      {/* <Blocker /> */}
+
       <div className="-mt-6 mx-8 my-8">
         <div className="bg-white p-5 rounded">
           <div className="grid grid-cols-12 space-x-5">
@@ -445,7 +456,10 @@ export default function VideoType({
               >
                 {feedData ? "Update" : "Save"} <IoMdCheckmark size={22} />
               </button>
-              <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
+              <button
+                className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer"
+                onClick={handleCancelClick}
+              >
                 Cancel <RxCross2 size={22} />
               </button>
             </div>

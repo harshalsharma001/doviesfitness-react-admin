@@ -43,25 +43,25 @@ export default function ModalEditExercise({
 
       case "equipment":
         postData.append(
-          "equpmentId",
+          "equipments",
           data.equipment.map((item) => item.value).join(",")
         );
         break;
 
       case "bodyPart":
         postData.append(
-          "bodyId",
+          "bodyParts",
           data.bodyPart.map((item) => item.value).join(",")
         );
         break;
 
       case "tag":
-        postData.append("tagId", data.tag.map((item) => item.value).join(","));
+        postData.append("tags", data.tag.map((item) => item.value).join(","));
         break;
 
       case "category":
         postData.append(
-          "catId",
+          "exeCategory",
           data.category.map((item) => item.value).join(",")
         );
         break;
@@ -76,7 +76,7 @@ export default function ModalEditExercise({
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
         setOffset(0);
-        await handleGetExerciseList({ reset: true });
+        await handleGetExerciseList({ reset: true, forceOffset: 0 });
         handleClose();
       } else {
         toastr.success(response?.settings?.message);

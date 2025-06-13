@@ -33,8 +33,11 @@ export const validationRules = {
   workoutName: {
     required: "Please fill workout name",
   },
+  dietPlanName: {
+    required: "Please fill diet plan name",
+  },
   categoryName: {
-    required: "Please fill exercise category",
+    required: "Please fill category name",
   },
   guestName: {
     required: "Please fill guest name",

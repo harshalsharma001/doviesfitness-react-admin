@@ -55,9 +55,9 @@ export const sidebarOptions = [
   {
     label: "Diet Plan",
     children: [
-      { label: "Create New Diet Plan" },
+      { label: "Create New Diet Plan", link: ROUTES.ADD_DIET_PLAN },
       { label: "Diet Plans" },
-      { label: "Diet Plan Category" },
+      { label: "Diet Plan Category", link: ROUTES.DIET_PLAN },
     ],
     icon: <CiApple />,
   },

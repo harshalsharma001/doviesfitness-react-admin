@@ -1,5 +1,6 @@
 import {
   ADD_BODYPARTS_MASTER,
+  ADD_DIET_CATEGORY,
   ADD_EQUIPMENT_MASTER,
   ADD_EXERCISE_CATEGORY,
   ADD_FEED_CONTENT,
@@ -15,6 +16,7 @@ import {
   DASHBOARD_DETAILS,
   DELETE_BODYPARTS_MASTER,
   DELETE_BY_ADMIN,
+  DELETE_DIET_CATEGORY,
   DELETE_EQUIPMENT_MASTER,
   DELETE_EXERCISE_CATEGORY,
   DELETE_GOODFOR_MASTER,
@@ -26,6 +28,8 @@ import {
   EDIT_PROFILE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
+  GET_ALLOWED_USERS_LIST,
+  GET_DIET_CATEGORY,
   GET_EXERCISE_CATEGORY,
   GET_EXERCISE_LIST,
   GET_FEED_CONTENT,
@@ -35,6 +39,7 @@ import {
   GET_SLIDERS_MASTER,
   GET_TAG_MASTER,
   UPDATE_BODYPART_MASTER,
+  UPDATE_DIET_CATEGORY,
   UPDATE_EQUIPMENT_MASTER,
   UPDATE_FEED_ACTIONS,
   UPDATE_FEED_CONTENT,
@@ -387,6 +392,50 @@ export const addSlidersData = async (data) => {
 export const deleteSlidersData = async (data) => {
   try {
     const response = await postMethod(DELETE_SLIDERS_MASTER, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Fetch allowed users data
+export const fetchAllowUsersLists = async (data, skipLoader = false) => {
+  try {
+    const response = await getMethod(GET_ALLOWED_USERS_LIST, data, {
+      skipLoader: skipLoader,
+    });
+    return response;
+  } catch (error) {}
+};
+
+//API: Add diet plan category
+export const addDietPlanCategory = async (data) => {
+  try {
+    const response = await postMethod(ADD_DIET_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Update diet plan category
+export const updateDietPlanCategory = async (data) => {
+  try {
+    const response = await postMethod(UPDATE_DIET_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get diet plan category
+export const getDietPlanCategory = async (data) => {
+  try {
+    const response = await getMethod(GET_DIET_CATEGORY, data, {
+      skipLoader: true,
+    });
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete diet category data
+export const deleteDietCategory = async (data) => {
+  try {
+    const response = await postMethod(DELETE_DIET_CATEGORY, data);
     return response;
   } catch (error) {}
 };

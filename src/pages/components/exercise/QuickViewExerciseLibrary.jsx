@@ -3,15 +3,12 @@ import { FaPlus } from "react-icons/fa6";
 import { GoSearch } from "react-icons/go";
 import { RiDeleteBinLine } from "react-icons/ri";
 import { BiEdit } from "react-icons/bi";
-import CustomSelect from "../common/CustomSelect";
-import ExerciseLibraryImg from "../../../assets/ExerciseLibrary.png";
 import { Card } from "@/components/ui/card";
 import { BsCheckLg } from "react-icons/bs";
 import { FiPlay } from "react-icons/fi";
 import { ROUTES } from "@/utils/constants";
 import { useNavigate } from "react-router-dom";
 import ModalEditExercise from "./ModalEditExercise";
-import { showAlertDelete } from "./AlertDelete";
 import ModalEditExerciseRight from "./ModalEditExerciseRight";
 import InfiniteScroll from "react-infinite-scroll-component";
 import useDebounce from "../common/debounce/useDebounce";
@@ -25,15 +22,8 @@ import toastr from "toastr";
 import { SweetDelete } from "../common/modal/SweetDelete";
 import ModalCommonVideo from "./ModalCommonVideo";
 
-export default function QuickViewExerciseLibrary({ editExerciseKey }) {
+export default function QuickViewExerciseLibrary() {
   const navigate = useNavigate();
-
-  const [level, setLevel] = useState("");
-  const [equipment, setEquipment] = useState("");
-  const [targetBody, setTargetBody] = useState("");
-  const [category, setCategory] = useState("");
-  const [tags, setTags] = useState("");
-  const [selectedIndexes, setSelectedIndexes] = useState([]);
 
   const [editModalData, setEditModalData] = useState({
     show: false,
@@ -55,7 +45,6 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
     url: "",
   });
 
-  console.log(exerciseData, "exerciseData");
   const debouncedInput = useDebounce(searchKey, 500);
   const isSearching = debouncedInput;
 
@@ -73,11 +62,19 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
     handleGetExerciseList();
   }, [offset, debouncedInput]);
 
-  const handleGetExerciseList = async ({ reset = false } = {}) => {
+  const handleGetExerciseList = async ({
+    reset = false,
+    forceOffset = null,
+  } = {}) => {
     if (loading) return;
     setLoading(true);
 
-    const currentOffset = reset ? 0 : offset;
+    const currentOffset =
+      forceOffset !== null ? forceOffset : reset ? 0 : offset;
+
+    if (currentOffset === 0) {
+      setOffset(0);
+    }
 
     let params = {
       limit,
@@ -90,21 +87,18 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
       if (response?.settings?.success == SETTINGS.ONE) {
         const responseData = response?.settings?.data;
 
-        // if (offset == 0) {
-        if (currentOffset == 0) {
+        if (currentOffset === 0) {
           setExerciseData(responseData);
         } else {
           setExerciseData((prev) => [...prev, ...responseData]);
         }
 
         setTotalRecords(response?.settings?.total_records);
-        // toastr.success(`Total records found: ${response?.total_records}`);
-        setLoading(false);
       } else {
         setExerciseData([]);
-        setLoading(false);
       }
     } catch (error) {
+    } finally {
       setLoading(false);
     }
   };
@@ -113,83 +107,10 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
     setOffset((prev) => prev + 1);
   };
 
-  const handleAddFeed = () => {
-    showAlertDelete({
-      title: "Are you sure?",
-      text: "You want to delete exercise?",
-      icon: "warning",
-    });
-    return;
-  };
-
   const [showEditScreen, setShowEditScreen] = useState({
     show: false,
     value: "",
   });
-
-  const categoryData = [
-    {
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Abs",
-    },
-    {
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Back",
-    },
-    {
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Forearm",
-    },
-    {
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Chest",
-    },
-    {
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Triceps",
-    },
-    {
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Biceps",
-    },
-    {
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Obliques",
-    },
-    {
-      exerciseImg: ExerciseLibraryImg,
-      exercisename: "Quadriceps",
-    },
-  ];
-  const onChangeLevel = (selectedOption) => {
-    setLevel(selectedOption);
-  };
-  const onChangeEquipment = (selectedOption) => {
-    setEquipment(selectedOption.value);
-  };
-  const onChangeTargetBody = (selectedOption) => {
-    setTargetBody(selectedOption.value);
-  };
-  const onChangeCategory = (selectedOption) => {
-    setCategory(selectedOption.value);
-  };
-  const onChangeTags = (selectedOption) => {
-    setTags(selectedOption.value);
-  };
-  const levels = [
-    { value: "selectLevel", label: "Select Level" },
-    { value: "basic", label: "Basic" },
-    { value: "moderate", label: "Moderate" },
-    { value: "advance", label: "Advance" },
-    { value: "allLevels", label: "All Levels" },
-  ];
-  const equipments = [
-    { value: "abdominalBench", label: "Abdominal Bench" },
-    { value: "barbells", label: "Barbells" },
-    { value: "moderate", label: "Moderate" },
-    { value: "advance", label: "Advance" },
-    { value: "allLevels", label: "All Levels" },
-  ];
 
   const handleCancel = () => {
     setSelectedItems([]);
@@ -215,7 +136,7 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
         setSelectedItems([]);
         toastr.success(response?.settings?.message);
       } else {
-        // toastr.error(response?.settings?.message);
+        toastr.error(response?.settings?.message);
       }
     } catch (error) {}
   };
@@ -529,6 +450,7 @@ export default function QuickViewExerciseLibrary({ editExerciseKey }) {
               editModalData={editModalData}
               setEditModalData={setEditModalData}
               handleGetExerciseList={handleGetExerciseList}
+              setOffset={setOffset}
             />
           )}
 
