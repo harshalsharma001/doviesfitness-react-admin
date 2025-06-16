@@ -1,6 +1,7 @@
 import {
   ADD_BODYPARTS_MASTER,
   ADD_DIET_CATEGORY,
+  ADD_DIET_PLAN,
   ADD_EQUIPMENT_MASTER,
   ADD_EXERCISE_CATEGORY,
   ADD_FEED_CONTENT,
@@ -8,6 +9,7 @@ import {
   ADD_GUEST_MASTER,
   ADD_SLIDERS_MASTER,
   ADD_TAG_MASTER,
+  ADD_VIDEO_TITLE,
   ADMIN_LOGIN,
   ADMIN_LOGOUT,
   BODYPARTS_MASTER_LIST,
@@ -17,19 +19,24 @@ import {
   DELETE_BODYPARTS_MASTER,
   DELETE_BY_ADMIN,
   DELETE_DIET_CATEGORY,
+  DELETE_DIET_PLAN,
   DELETE_EQUIPMENT_MASTER,
   DELETE_EXERCISE_CATEGORY,
   DELETE_GOODFOR_MASTER,
   DELETE_GUEST_MASTER,
   DELETE_SLIDERS_MASTER,
   DELETE_TAG_MASTER,
+  DELETE_VIDEO_TITLE,
+  EDIT_DIET_PLAN,
   EDIT_EXERCISE,
   EDIT_EXERCISE_CATEGORY,
   EDIT_PROFILE,
+  EDIT_VIDEO_TITLE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
   GET_ALLOWED_USERS_LIST,
   GET_DIET_CATEGORY,
+  GET_DIET_PLAN_LIST,
   GET_EXERCISE_CATEGORY,
   GET_EXERCISE_LIST,
   GET_FEED_CONTENT,
@@ -38,6 +45,7 @@ import {
   GET_GUEST_MASTER,
   GET_SLIDERS_MASTER,
   GET_TAG_MASTER,
+  GET_VIDEO_TITLE,
   UPDATE_BODYPART_MASTER,
   UPDATE_DIET_CATEGORY,
   UPDATE_EQUIPMENT_MASTER,
@@ -436,6 +444,72 @@ export const getDietPlanCategory = async (data) => {
 export const deleteDietCategory = async (data) => {
   try {
     const response = await postMethod(DELETE_DIET_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get diet plan list
+export const getDietPlanList = async (data) => {
+  try {
+    const response = await getMethod(GET_DIET_PLAN_LIST, data, {
+      skipLoader: true,
+    });
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete diet plan
+export const deleteDietPlan = async (data) => {
+  try {
+    const response = await postMethod(DELETE_DIET_PLAN, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add diet plan
+export const addDietPlan = async (data) => {
+  try {
+    const response = await postMethod(ADD_DIET_PLAN, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit diet plan
+export const editDietPlan = async (data) => {
+  try {
+    const response = await postMethod(EDIT_DIET_PLAN, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add video title
+export const addVideoTitle = async (data) => {
+  try {
+    const response = await postMethod(ADD_VIDEO_TITLE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get video title
+export const getVideoTitle = async (data) => {
+  try {
+    const response = await getMethod(GET_VIDEO_TITLE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit video title
+export const editVideoTitle = async (data) => {
+  try {
+    const response = await postMethod(EDIT_VIDEO_TITLE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete video title
+export const deleteVideoTitle = async (data) => {
+  try {
+    const response = await postMethod(DELETE_VIDEO_TITLE, data);
     return response;
   } catch (error) {}
 };

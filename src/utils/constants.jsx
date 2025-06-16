@@ -20,7 +20,9 @@ export const ROUTES = {
   EQUIPMENT_MASTER: "/masters/equipmentmaster",
   BODYPARTS_MASTER: "/masters/bodypartsmaster",
   DIET_PLAN: "/dietPlan",
+  DIET_PLANS: "/dietPlans",
   ADD_DIET_PLAN: "/addDietPlan",
+  STREAM_VIDEO_TITLE: "/stream/videoTitleList",
 };
 
 export const cleanInputSpaces = (e) => {

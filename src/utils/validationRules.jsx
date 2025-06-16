@@ -60,4 +60,7 @@ export const validationRules = {
   bodyPartName: {
     required: "Please fill body part master name",
   },
+  titleName: {
+    required: "Please enter title name",
+  },
 };

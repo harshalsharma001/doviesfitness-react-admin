@@ -56,7 +56,7 @@ export const sidebarOptions = [
     label: "Diet Plan",
     children: [
       { label: "Create New Diet Plan", link: ROUTES.ADD_DIET_PLAN },
-      { label: "Diet Plans" },
+      { label: "Diet Plans", link: ROUTES.DIET_PLANS },
       { label: "Diet Plan Category", link: ROUTES.DIET_PLAN },
     ],
     icon: <CiApple />,
@@ -65,6 +65,7 @@ export const sidebarOptions = [
     label: "Stream",
     children: [
       { label: "Video Title List" },
+      // { label: "Video Title List", link: ROUTES.STREAM_VIDEO_TITLE },
       { label: "Other Media Title List" },
       { label: "New Tags" },
       { label: "Video Category" },

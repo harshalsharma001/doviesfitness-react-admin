@@ -38,14 +38,14 @@ export default function DietPlanCategory() {
     try {
       const response = await getDietPlanCategory(data);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const rawList = response?.data?.categoryList;
+        const rawList = response?.settings?.data?.categoryList;
 
         if (offset == 0) {
           setDietCategory(rawList);
         } else {
           setDietCategory((prev) => [...prev, ...rawList]);
         }
-        setTotalRecords(response?.data?.totalRecords);
+        setTotalRecords(response?.settings?.totalRecords);
         setLoading(false);
       }
     } catch (error) {

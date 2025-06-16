@@ -10,20 +10,27 @@ import CustomSelect from "../common/CustomSelect";
 import CropperModal from "../common/CropperModal";
 import { showAlert } from "@/utils/sweetAlert";
 import {
+  addDietPlan,
+  editDietPlan,
   fetchAllowUsersLists,
   getDietPlanCategory,
 } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import { FaPlus } from "react-icons/fa6";
 import toastr from "toastr";
-import { cleanInputSpaces } from "@/utils/constants";
+import { cleanInputSpaces, ROUTES } from "@/utils/constants";
 import useDebounce from "../common/debounce/useDebounce";
+import { useLocation, useNavigate } from "react-router-dom";
 
 export default function NewDietPlan() {
+  const location = useLocation();
+  const navigate = useNavigate();
+
   const {
     control,
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm();
 
@@ -36,6 +43,7 @@ export default function NewDietPlan() {
   const [imageSrc, setImageSrc] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [pdfFile, setPdfFile] = useState(null);
+  const [pdfName, setPdfName] = useState("");
   const [showCropper, setShowCropper] = useState({
     show: false,
     imageSrc: "",
@@ -55,6 +63,47 @@ export default function NewDietPlan() {
     getDietCategoryData();
   }, []);
 
+  useEffect(() => {
+    if (location.state) {
+      const data = location.state;
+
+      setValue("dietPlanName", data.vDietName);
+      setValue("description", data.vDescription);
+      setDisplayNewsFeed(data.eIsFeatured);
+      setSelectedAccessLevel(data.eAccessLevel);
+      setStatus(data.eStatus);
+
+      var selectedCatIds = data.iDietPlanCategoryId.split(",");
+      var selectedCatOptions = categoryOptions.filter((option) =>
+        selectedCatIds.includes(option.value)
+      );
+      setValue("category", selectedCatOptions);
+
+      setImageSrc(data.vImage);
+
+      const fileName = data.vPdf.split("diet_pdf/")[1];
+      setPdfFile(data.vPdf);
+      setPdfName(fileName);
+    } else {
+      setImageSrc(null);
+      setValue("dietPlanName", "");
+      setValue("category", []);
+      setPdfFile(null);
+      setValue("description", "");
+      setSelectedAccessLevel("Free");
+      setDisplayNewsFeed("Yes");
+      setStatus("Active");
+      setSelectedUser([]);
+    }
+  }, [location.state, categoryOptions]);
+
+  useEffect(() => {
+    if (location.state) {
+      let params = {};
+      fetchOptions(params, "edit");
+    }
+  }, []);
+
   //get exercise category
   const getDietCategoryData = async () => {
     let params = { limit: "", offset: "" };
@@ -62,7 +111,7 @@ export default function NewDietPlan() {
     try {
       const response = await getDietPlanCategory(params);
       if (response?.settings?.success == SETTINGS.ONE) {
-        const responseData = response?.data?.categoryList;
+        const responseData = response?.settings?.data?.categoryList;
 
         const categoryList = responseData.map((item) => ({
           label: item.vName,
@@ -83,24 +132,33 @@ export default function NewDietPlan() {
     let params = { search: debouncedInput };
     // let params = { search: debouncedInput, limit: "", offset: "" };
 
-    const fetchOptions = async () => {
-      try {
-        const response = await fetchAllowUsersLists(params, true);
-        const responseData = response?.settings?.data?.users;
-        const formatted = responseData.map((item) => ({
-          label: item.text,
-          value: item.id,
-        }));
-
-        setUserOptions(formatted);
-      } catch (error) {
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchOptions();
+    fetchOptions(params);
   }, [debouncedInput]);
+
+  const fetchOptions = async (params, type = "") => {
+    try {
+      const response = await fetchAllowUsersLists(params, true);
+      const responseData = response?.settings?.data?.users;
+      const formatted = responseData.map((item) => ({
+        label: item.text,
+        value: item.id,
+      }));
+
+      if (type == "edit") {
+        var selectedUsers = location.state.vallowedUsers.split(",");
+        var selectedUserOptions = formatted.filter((option) =>
+          selectedUsers.includes(option.value)
+        );
+        setSelectedUser(selectedUserOptions);
+        setUserOptions([]);
+      } else {
+        setUserOptions(formatted);
+      }
+    } catch (error) {
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleAccessLevelChange = (e) => {
     setSelectedAccessLevel(e.target.value);
@@ -115,7 +173,7 @@ export default function NewDietPlan() {
   };
 
   const onError = (errors) => {
-    if (!imageFile) {
+    if (!imageSrc) {
       showAlert({
         title: "error",
         text: "Please Select Image",
@@ -210,6 +268,7 @@ export default function NewDietPlan() {
       }
 
       setPdfFile(file);
+      setPdfName(file?.name);
       setShowError("");
     }
   };
@@ -219,14 +278,52 @@ export default function NewDietPlan() {
     filePdfRef.current.value = "";
   };
 
-  const onSubmit = (data) => {
-    console.log("Form data:", data);
+  const onSubmit = async (data) => {
+    if (!imageSrc) {
+      showAlert({
+        title: "error",
+        text: "Please Select Image",
+        icon: "error",
+      });
+      return;
+    }
+
     if (showError || !pdfFile) {
       setShowError("Please select pdf file");
       return;
     }
 
-    alert("all done");
+    const { dietPlanName, category, description } = data;
+
+    const formData = new FormData();
+
+    location.state && formData.append("id", location.state.iDietPlanId);
+
+    formData.append("image", imageFile);
+    formData.append("name", dietPlanName);
+    formData.append("categoryId", category.map((item) => item.value).join(","));
+    formData.append("pdf", pdfFile);
+    formData.append("description", description);
+    formData.append("accessLevel", selectedAccessLevel);
+    formData.append("isFeatured", displayNewsFeed);
+    formData.append("status", status);
+    formData.append(
+      "allowedUsers",
+      selectedUser.map((item) => item.value).join(",")
+    );
+
+    try {
+      const response = location.state
+        ? await editDietPlan(formData)
+        : await addDietPlan(formData);
+
+      if (response?.settings?.success == SETTINGS.ONE) {
+        toastr.success(response?.settings?.message);
+        navigate(ROUTES.DIET_PLANS);
+      } else {
+        toastr.error(response?.settings?.message);
+      }
+    } catch (error) {}
   };
 
   const handleKeyDown = (e) => {
@@ -245,6 +342,10 @@ export default function NewDietPlan() {
     return "No results found";
   };
 
+  const handleCancelClick = () => {
+    navigate(ROUTES.DIET_PLANS);
+  };
+
   return (
     <div className="mx-auto">
       <div
@@ -257,7 +358,7 @@ export default function NewDietPlan() {
           className="text-white font-comfortaa text-[18px] sm:text-[24px]"
           style={{ fontWeight: "700" }}
         >
-          Add Diet Plan
+          {location.state ? "Edit" : "Add"} Diet Plan
         </div>
       </div>
       <form
@@ -332,7 +433,7 @@ export default function NewDietPlan() {
                               text-white text-[14px] font-semibold bg-[#5ED84F]
                             focus:shadow-none hover:bg-[#5ED84F] font-muli rounded`}
                 >
-                  Save
+                  {location.state ? "Update" : "Save"}
                   <LiaCheckSolid color="white" />
                 </Button>
 
@@ -341,6 +442,7 @@ export default function NewDietPlan() {
                   className={` !px-5 !py-5.5 !w-25 ml-1 gap-2 mt-2.5
                               text-white text-[14px] font-semibold bg-[#FA626B]
                              focus:shadow-none hover:bg-[#FA626B] font-muli rounded`}
+                  onClick={handleCancelClick}
                 >
                   Cancel
                   <RxCross2 color="white" />
@@ -435,9 +537,7 @@ export default function NewDietPlan() {
                   <Input
                     type="text"
                     disabled
-                    placeholder={
-                      pdfFile ? pdfFile.name : "Please select pdf file."
-                    }
+                    placeholder={pdfName ? pdfName : "Please select pdf file."}
                     className=" py-5 text-base border-[#cacfe7] mt-2 pl-5 rounded !shadow-none
                  text-[#3B4781] placeholder:text-[black] [placeholder-font-weight:800] border-[1px]  focus:border-[#6967CE] focus-visible:outline-none bg-[#eceff1]"
                   />
@@ -470,6 +570,7 @@ export default function NewDietPlan() {
               min-h-[60px]"
                     rows="4"
                     onInput={cleanInputSpaces}
+                    {...register("description")}
                   />
                 </div>
 

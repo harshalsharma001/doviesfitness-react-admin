@@ -26,6 +26,8 @@ import EquipmentMaster from "@/pages/components/masters/equipmentMaster/Equipmen
 import BodyPartsMaster from "@/pages/components/masters/bodyPartMaster/BodyPartMaster";
 import NewDietPlan from "@/pages/components/dietPlan/NewDietPlan";
 import DietPlanCategory from "@/pages/components/dietPlan/DietPlanCategory";
+import DietPlans from "@/pages/components/dietPlan/DietPlans";
+import VideoTitle from "@/pages/components/stream/videoTitle/VideoTitle";
 
 const routes = [
   {
@@ -299,6 +301,34 @@ const routes = [
         element: (
           <PrivateRoute>
             <DietPlanCategory />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.DIET_PLANS,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <DietPlans />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_VIDEO_TITLE,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <VideoTitle />
           </PrivateRoute>
         ),
       },
