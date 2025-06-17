@@ -28,6 +28,17 @@ import NewDietPlan from "@/pages/components/dietPlan/NewDietPlan";
 import DietPlanCategory from "@/pages/components/dietPlan/DietPlanCategory";
 import DietPlans from "@/pages/components/dietPlan/DietPlans";
 import VideoTitle from "@/pages/components/stream/videoTitle/VideoTitle";
+import MediaTitle from "@/pages/components/stream/otherMedia/MediaTitle";
+import NewTags from "@/pages/components/stream/newTags/NewTags";
+import VideoCategory from "@/pages/components/stream/videoCategory/VideoCategory";
+import AddVideo from "@/pages/components/stream/addVideo/AddVideo";
+import OtherPdf from "@/pages/components/stream/otherPdf/OtherPdf";
+import AddPdf from "@/pages/components/stream/otherPdf/AddPdf";
+import SearchTags from "@/pages/components/stream/searchTags/SearchTags";
+import StreamCollection from "@/pages/components/stream/streamCollection/StreamCollection";
+import AddCollection from "@/pages/components/stream/streamCollection/AddCollection";
+import CategoryDetails from "@/pages/components/stream/videoCategory/CategoryDetails";
+import Users from "@/pages/components/users/users";
 
 const routes = [
   {
@@ -329,6 +340,160 @@ const routes = [
         element: (
           <PrivateRoute>
             <VideoTitle />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_MEDIA_TITLE,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <MediaTitle />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_NEW_TAGS,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <NewTags />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_VIDEO_CATEGORY,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <VideoCategory />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_VIDEO_CATEGORY_DETAIL,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <CategoryDetails />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_ADD_VIDEO,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <AddVideo />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_COLLECTION,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <StreamCollection />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.ADD_STREAM_COLLECTION,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <AddCollection />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_OTHER_PDF,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <OtherPdf />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_ADD_PDF,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <AddPdf />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.STREAM_SEARCH_TAGS,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <SearchTags />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.USERS,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <Users />
           </PrivateRoute>
         ),
       },

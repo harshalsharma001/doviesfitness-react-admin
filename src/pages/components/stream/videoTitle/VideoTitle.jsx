@@ -87,7 +87,7 @@ export default function VideoTitle() {
 
   const handleDeleteTitle = () => {
     if (!selectedRows.length) {
-      toastr.warning("Please select atleast one title");
+      toastr.warning("Please select atleast one video title");
       return;
     }
     SweetDelete({

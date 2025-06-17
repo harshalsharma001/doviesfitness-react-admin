@@ -22,7 +22,6 @@ export default function GuestModal({
   setGuestModal,
   guestMasters,
 }) {
-  console.log(guestModal, "guestModal");
   const {
     register,
     handleSubmit,

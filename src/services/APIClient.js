@@ -7,14 +7,21 @@ import {
   ADD_FEED_CONTENT,
   ADD_GOODFOR_MASTER,
   ADD_GUEST_MASTER,
+  ADD_MEDIA_TITLE,
+  ADD_OTHER_PDF,
+  ADD_SEARCH_TAG,
   ADD_SLIDERS_MASTER,
+  ADD_STREAM_TAGS,
   ADD_TAG_MASTER,
+  ADD_VIDEO_CATEGORY,
+  ADD_VIDEO_STREAM,
   ADD_VIDEO_TITLE,
   ADMIN_LOGIN,
   ADMIN_LOGOUT,
   BODYPARTS_MASTER_LIST,
   CHANGE_PASSWORD,
   CREATE_EXERCISE,
+  CREATE_STREAM_COLLECTION,
   DASHBOARD_DETAILS,
   DELETE_BODYPARTS_MASTER,
   DELETE_BY_ADMIN,
@@ -24,13 +31,26 @@ import {
   DELETE_EXERCISE_CATEGORY,
   DELETE_GOODFOR_MASTER,
   DELETE_GUEST_MASTER,
+  DELETE_MEDIA_TITLE,
+  DELETE_OTHER_PDF,
+  DELETE_SEARCH_TAG,
   DELETE_SLIDERS_MASTER,
+  DELETE_STREAM_COLLECTION,
+  DELETE_STREAM_TAGS,
   DELETE_TAG_MASTER,
+  DELETE_VIDEO_CATEGORY,
   DELETE_VIDEO_TITLE,
   EDIT_DIET_PLAN,
   EDIT_EXERCISE,
   EDIT_EXERCISE_CATEGORY,
+  EDIT_MEDIA_TITLE,
+  EDIT_OTHER_PDF,
   EDIT_PROFILE,
+  EDIT_SEARCH_TAG,
+  EDIT_STREAM_COLLECTION,
+  EDIT_STREAM_TAGS,
+  EDIT_VIDEO_CATEGORY,
+  EDIT_VIDEO_STREAM,
   EDIT_VIDEO_TITLE,
   EQUIPMENT_MASTER_LIST,
   FETCH_PROFILE,
@@ -43,9 +63,14 @@ import {
   GET_FEED_DETAILS,
   GET_GOODFOR_MASTER,
   GET_GUEST_MASTER,
+  GET_MEDIA_TITLE,
+  GET_SEARCH_TAGS,
   GET_SLIDERS_MASTER,
+  GET_STREAM_COLLECTIONS,
+  GET_STREAM_TAGS,
   GET_TAG_MASTER,
   GET_VIDEO_TITLE,
+  OTHER_PDF_LIST,
   UPDATE_BODYPART_MASTER,
   UPDATE_DIET_CATEGORY,
   UPDATE_EQUIPMENT_MASTER,
@@ -56,6 +81,7 @@ import {
   UPDATE_PAYPAL,
   UPDATE_TAG_MASTER,
   UPDATE_VISIBILITY,
+  VIDEO_CATEGORY_LIST,
 } from "./APIEndPoints";
 import { deleteMethod, getMethod, postMethod } from "./APIInstance";
 
@@ -510,6 +536,214 @@ export const editVideoTitle = async (data) => {
 export const deleteVideoTitle = async (data) => {
   try {
     const response = await postMethod(DELETE_VIDEO_TITLE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get media title
+export const getMediaTitle = async (data) => {
+  try {
+    const response = await getMethod(GET_MEDIA_TITLE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit media title
+export const editMediaTitle = async (data) => {
+  try {
+    const response = await postMethod(EDIT_MEDIA_TITLE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add media title
+export const addMediaTitle = async (data) => {
+  try {
+    const response = await postMethod(ADD_MEDIA_TITLE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete media title
+export const deleteMediaTitle = async (data) => {
+  try {
+    const response = await postMethod(DELETE_MEDIA_TITLE, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get stream tags
+export const getStreamTags = async (data) => {
+  try {
+    const response = await getMethod(GET_STREAM_TAGS, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add stream tags
+export const addStreamTags = async (data) => {
+  try {
+    const response = await postMethod(ADD_STREAM_TAGS, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit stream tags
+export const editStreamTags = async (data) => {
+  try {
+    const response = await postMethod(EDIT_STREAM_TAGS, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete stream tags
+export const deleteStreamTags = async (data) => {
+  try {
+    const response = await postMethod(DELETE_STREAM_TAGS, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get video category
+export const getVideoCategory = async (data) => {
+  try {
+    const response = await getMethod(VIDEO_CATEGORY_LIST, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add video category
+export const addVideoCategory = async (data) => {
+  try {
+    const response = await postMethod(ADD_VIDEO_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit video category
+export const editVideoCategory = async (data) => {
+  try {
+    const response = await postMethod(EDIT_VIDEO_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete video category
+export const deleteVideoCategory = async (data) => {
+  try {
+    const response = await postMethod(DELETE_VIDEO_CATEGORY, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get other pdf
+export const getOtherPdfList = async (data) => {
+  try {
+    const response = await getMethod(OTHER_PDF_LIST, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete other pdf
+export const deleteOtherPdf = async (data) => {
+  try {
+    const response = await postMethod(DELETE_OTHER_PDF, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add other pdf
+export const addOtherPdf = async (data) => {
+  try {
+    const response = await postMethod(ADD_OTHER_PDF, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit other pdf
+export const editOtherPdf = async (data) => {
+  try {
+    const response = await postMethod(EDIT_OTHER_PDF, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add search tag
+export const addSearchTag = async (data) => {
+  try {
+    const response = await postMethod(ADD_SEARCH_TAG, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit search tag
+export const editSearchTag = async (data) => {
+  try {
+    const response = await postMethod(EDIT_SEARCH_TAG, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get search tags
+export const getSearchTags = async (data) => {
+  try {
+    const response = await getMethod(GET_SEARCH_TAGS, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete search tags
+export const deleteSearchTags = async (data) => {
+  try {
+    const response = await postMethod(DELETE_SEARCH_TAG, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get stream collections
+export const getStreamCollections = async (data) => {
+  try {
+    const response = await getMethod(GET_STREAM_COLLECTIONS, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Create stream collection
+export const createStreamCollection = async (data) => {
+  try {
+    const response = await postMethod(CREATE_STREAM_COLLECTION, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Update stream collection
+export const editStreamCollection = async (data) => {
+  try {
+    const response = await postMethod(EDIT_STREAM_COLLECTION, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete stream collection
+export const deleteStreamCollection = async (data) => {
+  try {
+    const response = await postMethod(DELETE_STREAM_COLLECTION, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add video stream
+export const addVideoStream = async (data) => {
+  try {
+    const response = await postMethod(ADD_VIDEO_STREAM, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Edit video stream
+export const editVideoStream = async (data) => {
+  try {
+    const response = await postMethod(EDIT_VIDEO_STREAM, data);
     return response;
   } catch (error) {}
 };

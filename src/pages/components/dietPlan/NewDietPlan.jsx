@@ -275,6 +275,7 @@ export default function NewDietPlan() {
 
   const handleRemovePDF = () => {
     setPdfFile(null);
+    setPdfName("");
     filePdfRef.current.value = "";
   };
 

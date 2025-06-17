@@ -594,7 +594,7 @@ export default function ExerciseLibrary() {
                             id: category.iExercisesId,
                           });
                         }}
-                        className="p-2.5 rounded z-1 bg-[#6967CE] text-white hover:brightness-110 transition-all duration-200"
+                        className="p-2.5 rounded bg-[#6967CE] text-white hover:brightness-110 transition-all duration-200"
                       >
                         <BiEdit size={16} />
                       </button>

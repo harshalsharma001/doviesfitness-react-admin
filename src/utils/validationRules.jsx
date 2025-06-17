@@ -38,6 +38,10 @@ export const validationRules = {
   },
   categoryName: {
     required: "Please fill category name",
+    minLength: {
+      value: 2,
+      message: "Minimum length should be 2.",
+    },
   },
   guestName: {
     required: "Please fill guest name",
@@ -46,7 +50,11 @@ export const validationRules = {
     required: "Please fill sub title",
   },
   tagName: {
-    required: "Please fill tag master name",
+    required: "Please enter tag name.",
+    minLength: {
+      value: 2,
+      message: "Minimum length should be 2.",
+    },
   },
   goodForName: {
     required: "Please fill good for master name",
@@ -62,5 +70,31 @@ export const validationRules = {
   },
   titleName: {
     required: "Please enter title name",
+    minLength: {
+      value: 2,
+      message: "Minimum length should be 2",
+    },
+  },
+  pdfName: {
+    required: "Please fill pdf name",
+  },
+  collectionTitle: {
+    required: "Collection title field is required.",
+  },
+  collectionSubTitle: {
+    required: "Collection subtitle field is required.",
+  },
+  sequenceNumber: {
+    required: "Sequence number field is required.",
+  },
+  videoTitle: {
+    required: "Video title is required.",
+    minLength: {
+      value: 2,
+      message: "Video title can't be lesser than 2 characters.",
+    },
+  },
+  videoDescription: {
+    required: "Video description is required.",
   },
 };

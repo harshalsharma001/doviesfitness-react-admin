@@ -23,6 +23,17 @@ export const ROUTES = {
   DIET_PLANS: "/dietPlans",
   ADD_DIET_PLAN: "/addDietPlan",
   STREAM_VIDEO_TITLE: "/stream/videoTitleList",
+  STREAM_MEDIA_TITLE: "/stream/mediaTitleList",
+  STREAM_NEW_TAGS: "/stream/streamTags",
+  STREAM_VIDEO_CATEGORY: "/stream/videoCategory",
+  STREAM_VIDEO_CATEGORY_DETAIL: "/stream/videoCategoryDetail",
+  STREAM_ADD_VIDEO: "/stream/addVideo",
+  STREAM_OTHER_PDF: "/stream/otherPdf",
+  STREAM_ADD_PDF: "/stream/otherPdf/add",
+  STREAM_SEARCH_TAGS: "/stream/searchTags",
+  STREAM_COLLECTION: "/stream/streamCollection",
+  ADD_STREAM_COLLECTION: "/stream/streamCollection/add",
+  USERS: "/users",
 };
 
 export const cleanInputSpaces = (e) => {

@@ -67,7 +67,7 @@ export default function AddExercise() {
 
       setExerciseValue("exerciseName", data.vExerciseName);
       setExerciseValue("description", data.vDescription);
-      // setSelectedLevel(data.eExerciseLevel);
+      setSelectedLevel(data.eExerciseLevel);
       setSelectedAccessLevel(data.eAccessLevel);
       setSelectedStatus(data.eStatus);
       setSelectedNotification(data.allowNotification);
