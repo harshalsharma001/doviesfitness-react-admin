@@ -57,6 +57,7 @@ const customStyles = {
   }),
   menu: (base) => ({
     ...base,
+    zIndex: 99,
   }),
   multiValue: (base) => ({
     ...base,
@@ -96,6 +97,7 @@ const CustomSelect = ({
   noOptionsMessage,
   isAstrick = false,
   menuPlacement = "auto",
+  maxMenuHeight = 180,
   ...rest
 }) => {
   return (
@@ -117,7 +119,7 @@ const CustomSelect = ({
         hideSelectedOptions={hideSelectedOptions}
         noOptionsMessage={noOptionsMessage}
         styles={customStyles}
-        maxMenuHeight={180}
+        maxMenuHeight={maxMenuHeight}
         menuPlacement={menuPlacement}
         components={{
           ...animatedComponents,

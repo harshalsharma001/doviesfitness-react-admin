@@ -97,4 +97,13 @@ export const validationRules = {
   videoDescription: {
     required: "Video description is required.",
   },
+  userName: {
+    required: "Please fill user name",
+  },
+  password: {
+    required: "Please fill password",
+  },
+  startDate: {
+    required: "Please select start date",
+  },
 };

@@ -39,6 +39,7 @@ import StreamCollection from "@/pages/components/stream/streamCollection/StreamC
 import AddCollection from "@/pages/components/stream/streamCollection/AddCollection";
 import CategoryDetails from "@/pages/components/stream/videoCategory/CategoryDetails";
 import Users from "@/pages/components/users/users";
+import AddUser from "@/pages/components/users/AddUser";
 
 const routes = [
   {
@@ -494,6 +495,20 @@ const routes = [
         element: (
           <PrivateRoute>
             <Users />
+          </PrivateRoute>
+        ),
+      },
+    ],
+  },
+  {
+    path: ROUTES.ADD_USERS,
+    element: <Layout />,
+    children: [
+      {
+        index: true,
+        element: (
+          <PrivateRoute>
+            <AddUser />
           </PrivateRoute>
         ),
       },

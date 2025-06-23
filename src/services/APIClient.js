@@ -13,6 +13,7 @@ import {
   ADD_SLIDERS_MASTER,
   ADD_STREAM_TAGS,
   ADD_TAG_MASTER,
+  ADD_USER,
   ADD_VIDEO_CATEGORY,
   ADD_VIDEO_STREAM,
   ADD_VIDEO_TITLE,
@@ -38,6 +39,7 @@ import {
   DELETE_STREAM_COLLECTION,
   DELETE_STREAM_TAGS,
   DELETE_TAG_MASTER,
+  DELETE_USERS,
   DELETE_VIDEO_CATEGORY,
   DELETE_VIDEO_TITLE,
   EDIT_DIET_PLAN,
@@ -53,6 +55,8 @@ import {
   EDIT_VIDEO_STREAM,
   EDIT_VIDEO_TITLE,
   EQUIPMENT_MASTER_LIST,
+  EXPORT_CSV,
+  EXPORT_WEB_CSV,
   FETCH_PROFILE,
   GET_ALLOWED_USERS_LIST,
   GET_DIET_CATEGORY,
@@ -68,7 +72,9 @@ import {
   GET_SLIDERS_MASTER,
   GET_STREAM_COLLECTIONS,
   GET_STREAM_TAGS,
+  GET_SUBSCRIPTION_LIST,
   GET_TAG_MASTER,
+  GET_USERS_LIST,
   GET_VIDEO_TITLE,
   OTHER_PDF_LIST,
   UPDATE_BODYPART_MASTER,
@@ -744,6 +750,54 @@ export const addVideoStream = async (data) => {
 export const editVideoStream = async (data) => {
   try {
     const response = await postMethod(EDIT_VIDEO_STREAM, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get users data
+export const getUsersData = async (data) => {
+  try {
+    const response = await getMethod(GET_USERS_LIST, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Delete users data
+export const deleteUsersData = async (data) => {
+  try {
+    const response = await postMethod(DELETE_USERS, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Get Subscription List
+export const getSubscriptionList = async (data) => {
+  try {
+    const response = await getMethod(GET_SUBSCRIPTION_LIST, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Export CSV
+export const exportCSV = async (data) => {
+  try {
+    const response = await getMethod(EXPORT_CSV, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Export Web Subscription
+export const exportWebSubscription = async (data) => {
+  try {
+    const response = await getMethod(EXPORT_WEB_CSV, data);
+    return response;
+  } catch (error) {}
+};
+
+//API: Add user
+export const addUser = async (data) => {
+  try {
+    const response = await postMethod(ADD_USER, data);
     return response;
   } catch (error) {}
 };

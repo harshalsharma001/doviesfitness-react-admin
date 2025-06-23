@@ -34,6 +34,7 @@ export const ROUTES = {
   STREAM_COLLECTION: "/stream/streamCollection",
   ADD_STREAM_COLLECTION: "/stream/streamCollection/add",
   USERS: "/users",
+  ADD_USERS: "/users/addUser",
 };
 
 export const cleanInputSpaces = (e) => {
