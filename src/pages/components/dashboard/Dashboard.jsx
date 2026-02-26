@@ -39,6 +39,7 @@ export default function Dashboard() {
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#fa626b",
       dataKey: "exercisesCount",
+      link: ROUTES.EXERCISE_LIBRARY,
     },
     {
       title: "Workout",
@@ -60,6 +61,7 @@ export default function Dashboard() {
       icon: <Users className="text-gray-600" size={24} />,
       borderColor: "#28afd0",
       dataKey: "dietPlanCount",
+      link: ROUTES.DIET_PLANS,
     },
     {
       title: "News feed",

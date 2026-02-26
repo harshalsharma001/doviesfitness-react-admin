@@ -5,12 +5,18 @@ import { RxCross2 } from "react-icons/rx";
 import CustomSelect from "../common/CustomSelect";
 import CropperModal from "../common/CropperModal";
 import { showAlert } from "@/utils/sweetAlert";
+// import Blocker from "../common/Blocker/Blocker";
+import { ROUTES } from "@/utils/constants";
+import { useNavigate } from "react-router-dom";
 
 export default function ImageType({
   handleCreateFeed,
   createdOptions,
+  feedData,
   setCallChildFunction,
 }) {
+  const navigate = useNavigate();
+
   const [options, setOptions] = useState({
     type: "square",
     allowComment: "Yes",
@@ -26,8 +32,23 @@ export default function ImageType({
   });
 
   useEffect(() => {
-    setImageSrc(null);
+    if (feedData) {
+      setOptions({
+        type: feedData?.nf_size == "squre" ? "square" : "portrait",
+        allowComment: feedData.nf_comment_allow,
+        newTag: feedData.nf_IsDisplayNewTag,
+        allowNotification: feedData.nf_is_NotificationAllow,
+        featured: feedData.nf_is_featured,
+      });
+      setDescText(feedData.nf_description);
+      setSelected([
+        { value: feedData.nf_iCreatorId, label: feedData.dg_guest_name },
+      ]);
+      setImageSrc(feedData.nf_image);
+    }
+  }, []);
 
+  useEffect(() => {
     if (options.type == "portrait") {
       setAspectRatio(3 / 4);
     } else {
@@ -127,6 +148,7 @@ export default function ImageType({
       imageFile,
       contentType: "image",
       id: selected[0].value,
+      feedId: feedData?.nf_news_feed_id || false,
     });
   };
 
@@ -146,8 +168,13 @@ export default function ImageType({
   //   setChildFunction(() => childFunction);
   // }, [setChildFunction]);
 
+  const handleCancelClick = () => {
+    navigate(ROUTES.NEWS_FEED);
+  };
+
   return (
     <>
+      {/* <Blocker /> */}
       <div className="-mt-6 mx-8 my-8">
         <div className="grid grid-cols-12 gap-x-6 gap-y-4">
           {/* Left Section - Image Upload (4 columns on md+, full width on mobile) */}
@@ -211,9 +238,10 @@ export default function ImageType({
                     name="type"
                     value="square"
                     checked={options.type === "square"}
-                    onChange={(e) =>
-                      setOptions((prev) => ({ ...prev, type: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      setOptions((prev) => ({ ...prev, type: e.target.value }));
+                      setImageSrc(null);
+                    }}
                   />
                   Square
                 </label>
@@ -223,9 +251,10 @@ export default function ImageType({
                     name="type"
                     value="portrait"
                     checked={options.type === "portrait"}
-                    onChange={(e) =>
-                      setOptions((prev) => ({ ...prev, type: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      setOptions((prev) => ({ ...prev, type: e.target.value }));
+                      setImageSrc(null);
+                    }}
                   />
                   Portrait
                 </label>
@@ -324,9 +353,12 @@ export default function ImageType({
                   className="bg-[#5ed84f] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer"
                   onClick={handleAddFeed}
                 >
-                  Save <IoMdCheckmark size={22} />
+                  {feedData ? "Update" : "Save"} <IoMdCheckmark size={22} />
                 </button>
-                <button className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer">
+                <button
+                  className="bg-[#fa626b] text-white px-4 py-3 rounded flex items-center gap-1 cursor-pointer"
+                  onClick={handleCancelClick}
+                >
                   Cancel <RxCross2 size={22} />
                 </button>
               </div>

@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import React, { useEffect, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa6";
@@ -13,6 +12,7 @@ import { SweetDelete } from "../../common/modal/SweetDelete";
 import Pagination from "../../common/pagination/Pagination";
 import BodyPartModal from "./BodyPartMasterModal";
 import toastr from "toastr";
+
 export default function BodyPartsMaster() {
   const [bodyPartsModal, setBodyPartsModal] = useState({
     show: false,
@@ -20,14 +20,15 @@ export default function BodyPartsMaster() {
   });
   const [bodyPartList, setBodyPartList] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [limit] = useState(10);
+  const [limit] = useState(15);
   const [offset, setOffset] = useState(0);
   const [totalRecords, setTotalRecords] = useState(0);
-  console.log("totalRecords", totalRecords);
 
   const handlePageChange = ({ selected }) => {
     setOffset(selected);
+    setSelectedRows([]);
   };
+
   const handleAddBodyParts = () => {
     setBodyPartsModal((pre) => ({ ...pre, show: true }));
   };
@@ -35,16 +36,14 @@ export default function BodyPartsMaster() {
   const handleEditBodyParts = (item) => {
     setBodyPartsModal((pre) => ({ ...pre, show: true, isEdit: true, item }));
   };
+
   useEffect(() => {
     getBodyPartData();
   }, [offset]);
-  //   const [formValues, setFormValues] = useState({
-  //     name: "",
-  //     status: "Active",
-  //   });
 
   const allSelected =
     bodyPartList.length > 0 && selectedRows.length === bodyPartList.length;
+
   const handleSelectAll = (e) => {
     if (e.target.checked) {
       setSelectedRows(bodyPartList.map((r) => r.iBodypartMasterId));
@@ -52,6 +51,7 @@ export default function BodyPartsMaster() {
       setSelectedRows([]);
     }
   };
+
   const handleSelectRow = (iBodypartMasterId) => {
     setSelectedRows((prev) =>
       prev.includes(iBodypartMasterId)
@@ -65,12 +65,10 @@ export default function BodyPartsMaster() {
     let data = { limit, offset };
     try {
       const response = await handleFetchBodyPartData(data);
-      console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
         const rawList = response?.settings?.data?.bodyParts;
-        console.log("Raw List:", rawList);
         setBodyPartList(rawList);
-        setTotalRecords(response?.data?.totalRecords);
+        setTotalRecords(response?.settings?.totalRecords);
       }
     } catch (error) {}
   };
@@ -97,7 +95,6 @@ export default function BodyPartsMaster() {
 
     try {
       const response = await deleteBodyPartMaster(formaData);
-      console.log(response, "response");
 
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
@@ -113,8 +110,6 @@ export default function BodyPartsMaster() {
 
   return (
     <>
-      {/* Header */}
-
       <div
         className="h-auto top-0 w-full z-0 p-8"
         style={{
@@ -213,7 +208,7 @@ export default function BodyPartsMaster() {
                       <BiEdit
                         onClick={() => handleEditBodyParts(item)}
                         size={20}
-                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100"
+                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 cursor-pointer"
                       />
                     </td>
                   </tr>

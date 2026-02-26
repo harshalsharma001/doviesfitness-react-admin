@@ -103,8 +103,10 @@ export default function Login() {
               Admin Login
             </div>
             <div>
-              dovies Doviesss
-              <br /> dovies@123 doviess@1234
+              dovies
+              {/* Doviesss */}
+              <br /> dovies@1234
+              {/* doviess@1234 */}
             </div>
             <div
               className={`overflow-hidden text-sm text-center text-[#fa626b] font-medium rounded-md  transform transition-[transform,max-height,padding] duration-700 

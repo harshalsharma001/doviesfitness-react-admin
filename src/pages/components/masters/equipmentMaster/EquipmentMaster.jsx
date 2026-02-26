@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import React, { useEffect, useState } from "react";
 import { AiOutlineDelete } from "react-icons/ai";
 import { FaPlus } from "react-icons/fa6";
@@ -13,6 +12,7 @@ import { formatDate } from "@/helper/dateFormatter";
 import { SweetDelete } from "../../common/modal/SweetDelete";
 import Pagination from "../../common/pagination/Pagination";
 import EquipMentModal from "./EquipmentMasterModal";
+
 export default function EquipmentMaster() {
   const [equipmentModal, setEquipmentModal] = useState({
     show: false,
@@ -20,13 +20,13 @@ export default function EquipmentMaster() {
   });
   const [equipmentList, setEquipmentList] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [limit] = useState(10);
+  const [limit] = useState(15);
   const [offset, setOffset] = useState(0);
   const [totalRecords, setTotalRecords] = useState(0);
-  console.log("totalRecords", totalRecords);
 
   const handlePageChange = ({ selected }) => {
     setOffset(selected);
+    setSelectedRows([]);
   };
 
   useEffect(() => {
@@ -35,6 +35,7 @@ export default function EquipmentMaster() {
 
   const allSelected =
     equipmentList.length > 0 && selectedRows.length === equipmentList.length;
+
   const handleSelectAll = (e) => {
     if (e.target.checked) {
       setSelectedRows(equipmentList.map((r) => r.iEquipmentMasterId));
@@ -42,6 +43,7 @@ export default function EquipmentMaster() {
       setSelectedRows([]);
     }
   };
+
   const handleSelectRow = (iEquipmentMasterId) => {
     setSelectedRows((prev) =>
       prev.includes(iEquipmentMasterId)
@@ -55,12 +57,10 @@ export default function EquipmentMaster() {
     let data = { limit, offset };
     try {
       const response = await handleFetchEquipmentData(data);
-      console.log("API Response:", response);
       if (response?.settings?.success == SETTINGS.ONE) {
         const rawList = response?.settings?.data?.listing;
-        console.log("Raw List:", rawList);
         setEquipmentList(rawList);
-        setTotalRecords(response?.data?.totalRecords);
+        setTotalRecords(response?.settings?.totalRecords);
       }
     } catch (error) {}
   };
@@ -95,7 +95,6 @@ export default function EquipmentMaster() {
 
     try {
       const response = await deleteEquipmentMaster(formaData);
-      console.log(response, "response");
 
       if (response?.settings?.success == SETTINGS.ONE) {
         toastr.success(response?.settings?.message);
@@ -111,8 +110,6 @@ export default function EquipmentMaster() {
 
   return (
     <>
-      {/* Header */}
-
       <div
         className="h-auto top-0 w-full z-0 p-8"
         style={{
@@ -213,7 +210,7 @@ export default function EquipmentMaster() {
                       <BiEdit
                         onClick={() => handleEditEquipment(item)}
                         size={20}
-                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100"
+                        className="text-[#6B6F80] opacity-0 group-hover:opacity-100 cursor-pointer"
                       />
                     </td>
                   </tr>
@@ -229,6 +226,7 @@ export default function EquipmentMaster() {
           />
         </div>
       </div>
+
       <EquipMentModal
         equipmentModal={equipmentModal}
         setEquipmentModal={setEquipmentModal}

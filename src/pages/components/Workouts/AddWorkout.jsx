@@ -23,6 +23,8 @@ import {
 } from "@/components/ui/dialog";
 import { AiOutlineCloseCircle } from "react-icons/ai";
 import CustomSelectTime from "../common/CustomSelectTime";
+import CropperModal from "../common/CropperModal";
+import { showAlert } from "@/utils/sweetAlert";
 
 export default function AddWorkout() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -85,6 +87,16 @@ export default function AddWorkout() {
   const [selectedNumbers1, setSelectedNumbers1] = useState(defaultValue2);
   const [selectedNumbers2, setSelectedNumbers2] = useState(defaultValue2);
   const [selectedNumbers3, setSelectedNumbers3] = useState(defaultValue3);
+
+  const fileInputRef = useRef(null);
+  const [imageSrc, setImageSrc] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const [showCropper, setShowCropper] = useState({
+    show: false,
+    imageSrc: "",
+    type: "",
+  });
+
   const handleSelectedImageAsChange = (e) => {
     setSelectedImageAs(e.target.value);
   };
@@ -201,6 +213,79 @@ export default function AddWorkout() {
     }, 5); // adjust delay as needed
   };
 
+  const onError = (errors) => {
+    if (!imageFile) {
+      showAlert({
+        title: "error",
+        text: "Please Select Image",
+        icon: "error",
+      });
+    }
+    // console.log(errors, "errors");
+  };
+
+  const handleImageChange = (event) => {
+    const fileInput = event.target;
+    const file = fileInput.files[0];
+
+    if (file) {
+      const fileUrl = URL.createObjectURL(file);
+
+      // Run only in the browser
+      if (typeof window !== "undefined") {
+        const img = document.createElement("img");
+        img.src = fileUrl;
+
+        img.onload = () => {
+          const { width, height } = img;
+
+          // Validate image dimensions
+          if (width < 768 || height < 1024) {
+            showAlert({
+              title: "Oops!",
+              text: "Image dimensions is not acceptable. Please upload at least 768 X 1024 dimensions image.",
+              icon: "error",
+            });
+
+            setShowCropper({
+              show: false,
+              imageSrc: "",
+            });
+            fileInput.value = "";
+            return;
+          }
+
+          // Set the image for cropping or further processing
+          setShowCropper({
+            show: true,
+            imageSrc: fileUrl,
+          });
+
+          // Reset file input value to allow reselecting the same file
+          fileInput.value = "";
+        };
+
+        img.onerror = () => {
+          fileInput.value = "";
+        };
+      }
+    } else {
+      fileInput.value = "";
+    }
+  };
+
+  const handleCropDone = async (file, url) => {
+    setImageSrc(url);
+    setImageFile(file);
+    setShowCropper(() => ({
+      show: false,
+      imageSrc: "",
+    }));
+  };
+  const handleRemoveImage = () => {
+    setImageSrc(null);
+  };
+
   return (
     <div className="mx-auto">
       {/* Header */}
@@ -217,11 +302,11 @@ export default function AddWorkout() {
           Add Workout
         </div>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-12 gap-x-2 gap-y-4">
+      <form onSubmit={handleSubmit(onSubmit, onError)}>
+        <div className="grid grid-cols-12 gap-y-4">
           <div className="flex flex-col col-span-12 lg:col-span-8 relative ">
             <div
-              className="bg-[#FFFFFF] rounded  p-6 -mt-10 mx-8  flex-col flex-1 "
+              className="bg-[#FFFFFF] rounded  p-6 -mt-8 mx-8  flex-col flex-1 "
               style={{
                 boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
               }}
@@ -277,19 +362,48 @@ export default function AddWorkout() {
                 <>
                   <div className="flex justify-center items-center ">
                     <div
-                      className=" w-full max-w-sm border-2 border-dashed bg-[#f4f5fa] border-[#6967ce]  mt-4 flex flex-col items-center justify-center text-center"
+                      className="aspect-[3/4] w-full max-w-[400px] border-2 border-dashed bg-[#f4f5fa] border-[#6967ce]  mt-4 flex flex-col items-center justify-center text-center cursor-pointer"
                       style={{ minHeight: "500px" }}
+                      onClick={() =>
+                        !imageSrc ? fileInputRef.current?.click() : null
+                      }
                     >
-                      <FiUploadCloud size={65} color="#6967ce" />
+                      {!imageSrc ? (
+                        <div>
+                          <FiUploadCloud size={65} color="#6967ce" />
+                        </div>
+                      ) : (
+                        <img src={imageSrc} alt="loading" />
+                      )}
+
+                      {/* Hidden file input */}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        ref={fileInputRef}
+                        onChange={handleImageChange}
+                        style={{ display: "none" }}
+                      />
                     </div>
                   </div>
-                  <div
-                    className="text-[#6B6F80] font-muli flex items-center justify-center mt-5"
-                    style={{ fontSize: "12px", fontWeight: 400 }}
-                  >
-                    {" "}
-                    Please upload at least 768 X 1024 dimensions image.
-                  </div>
+
+                  {imageSrc ? (
+                    <div className="flex justify-end mt-3 max-w-[400px] m-auto">
+                      <button
+                        className="bg-[#fa626b] text-white px-2.5 py-1 rounded flex items-center gap-1 cursor-pointer text-sm font-semibold justify-end"
+                        onClick={handleRemoveImage}
+                      >
+                        <RxCross2 size={16} /> Remove Image
+                      </button>
+                    </div>
+                  ) : (
+                    <div
+                      className="text-[#6B6F80] font-muli flex items-center justify-center mt-2"
+                      style={{ fontSize: "12px", fontWeight: 400 }}
+                    >
+                      Please upload at least 768 X 1024 dimensions image.
+                    </div>
+                  )}
                 </>
               )}
             </div>
@@ -301,24 +415,23 @@ export default function AddWorkout() {
           >
             <div className="lg:w-[256px] lg:fixed mx-8 lg:mx-0 ">
               <div
-                className="  border-l p-6 lg:mr-8 bg-[#ffffff]  lg:-mt-10 rounded "
+                className="  border-l p-5 lg:mr-8 bg-[#ffffff]  lg:-mt-8 rounded "
                 style={{
                   boxShadow: "0 0 10px rgba(0, 0, 0, 0.1)",
                   minHeight: "40px",
                 }}
               >
-                {" "}
-                <div className="flex justify-between">
+                <div className="flex justify-between gap-1 items-center">
                   <div
-                    className="text-[#464855] font-comfortaa"
-                    style={{ fontWeight: 700, fontSize: "16px" }}
+                    className="text-[#464855] font-comfortaa text-[18px]"
+                    style={{ fontWeight: 700 }}
                   >
                     Add Exercises
                   </div>
 
                   <Button
                     type="submit"
-                    className={` !px-3 !py-2  gap-2 ml-3
+                    className={` !px-3 !py-2  gap-2
                   text-[#fff] text-[14px] font-semibold bg-[#5ED84F]
                 focus:shadow-none hover:bg-[#5ED84F]  rounded`}
                   >
@@ -968,6 +1081,13 @@ export default function AddWorkout() {
           </Dialog>
         </div>
       </form>
+
+      <CropperModal
+        showCropper={showCropper}
+        setShowCropper={setShowCropper}
+        handleCropDone={handleCropDone}
+        aspectRatio={3 / 4}
+      />
     </div>
   );
 }

@@ -55,24 +55,25 @@ export const sidebarOptions = [
   {
     label: "Diet Plan",
     children: [
-      { label: "Create New Diet Plan" },
-      { label: "Diet Plans" },
-      { label: "Diet Plan Category" },
+      { label: "Create New Diet Plan", link: ROUTES.ADD_DIET_PLAN },
+      { label: "Diet Plans", link: ROUTES.DIET_PLANS },
+      { label: "Diet Plan Category", link: ROUTES.DIET_PLAN },
     ],
     icon: <CiApple />,
   },
   {
     label: "Stream",
     children: [
-      { label: "Video Title List" },
-      { label: "Other Media Title List" },
-      { label: "New Tags" },
-      { label: "Video Category" },
-      { label: "Add Video" },
+      { label: "Video Title List", link: ROUTES.STREAM_VIDEO_TITLE },
+      { label: "Other Media Title List", link: ROUTES.STREAM_MEDIA_TITLE },
+      { label: "New Tags", link: ROUTES.STREAM_NEW_TAGS },
+      { label: "Video Category", link: ROUTES.STREAM_VIDEO_CATEGORY },
+      { label: "Add Video", link: ROUTES.STREAM_ADD_VIDEO },
       { label: "Create Stream" },
       { label: "Stream List" },
-      { label: "Stream Collection" },
-      { label: "Other PDF" },
+      { label: "Stream Collection", link: ROUTES.STREAM_COLLECTION },
+      { label: "Search Tags", link: ROUTES.STREAM_SEARCH_TAGS },
+      { label: "Other PDF", link: ROUTES.STREAM_OTHER_PDF },
     ],
     icon: <LuAirplay />,
   },
@@ -98,7 +99,10 @@ export const sidebarOptions = [
   },
   {
     label: "Users",
-    children: [{ label: "User List" }, { label: "Delete Users List" }],
+    children: [
+      { label: "User List", link: ROUTES.USERS },
+      { label: "Delete Users List" },
+    ],
     icon: <FiUser />,
   },
   {

@@ -271,3 +271,7 @@ button {
   border: 1px solid #e3ebf3;
   border-bottom: 1px solid transparent !important;
 }
+
+.tableCommonBorder td {
+  border: 1px solid #e3ebf3;
+}

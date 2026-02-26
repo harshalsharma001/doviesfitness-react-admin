@@ -7,6 +7,7 @@ import { getFeedListning } from "@/services/APIClient";
 import { SETTINGS } from "@/utils/statusCodes";
 import { sanitizeUrl } from "@/helper/sanitizeUrl";
 import InfiniteScroll from "react-infinite-scroll-component";
+import MiniLoader from "../common/loader/MiniLoader";
 
 export default function NewsFeed() {
   const navigate = useNavigate();
@@ -30,11 +31,21 @@ export default function NewsFeed() {
       const response = await getFeedListning(params);
       if (response?.settings?.success == SETTINGS.ONE) {
         const responseData = response?.settings?.data;
-        setFeedData(responseData);
-        setOffset((prev) => prev + 1);
+        if (offset == 0) {
+          setFeedData(responseData);
+        } else {
+          setFeedData((prev) => [...prev, ...responseData]);
+        }
         setTotalRecords(response?.settings?.totalRecords);
+        setLoading(false);
       }
-    } catch (error) {}
+    } catch (error) {
+      setLoading(false);
+    }
+  };
+
+  const handleNextScroll = () => {
+    setOffset((prev) => prev + 1);
   };
 
   return (
@@ -62,15 +73,15 @@ export default function NewsFeed() {
       </div>
       <div className="-mt-6 px-8">
         <InfiniteScroll
+          scrollableTarget="scrollableFeed" // 👈 Important
           dataLength={feedData.length}
-          next={() => setOffset((prev) => prev + 1)}
-          // hasMore={feedData.length < totalRecords}
-          // hasMore={true}
-          loader={<p className="text-center py-4">Loading...</p>}
+          next={handleNextScroll}
+          hasMore={feedData.length < totalRecords}
+          loader={loading && <MiniLoader />}
           // endMessage={
           //   <p className="text-center py-4 text-gray-500">No more feeds.</p>
           // }
-          scrollThreshold="50%" // 👈 Trigger API when 50% of scroll is reached
+          scrollThreshold="95%" // 👈 Trigger API when 95% of scroll is reached
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-x-7 gap-y-4">
             {feedData.map((val, i) => (

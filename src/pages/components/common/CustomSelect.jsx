@@ -57,6 +57,7 @@ const customStyles = {
   }),
   menu: (base) => ({
     ...base,
+    zIndex: 99,
   }),
   multiValue: (base) => ({
     ...base,
@@ -96,12 +97,13 @@ const CustomSelect = ({
   noOptionsMessage,
   isAstrick = false,
   menuPlacement = "auto",
+  maxMenuHeight = 180,
   ...rest
 }) => {
   return (
     <>
       <label
-        className="block  text-[18px] text-[#2b335e] font-muli mb-1"
+        className="block  text-[18px] text-[#2b335e] font-muli mb-2"
         style={{ fontWeight: 400 }}
       >
         {label}
@@ -117,7 +119,7 @@ const CustomSelect = ({
         hideSelectedOptions={hideSelectedOptions}
         noOptionsMessage={noOptionsMessage}
         styles={customStyles}
-        maxMenuHeight={180}
+        maxMenuHeight={maxMenuHeight}
         menuPlacement={menuPlacement}
         components={{
           ...animatedComponents,
